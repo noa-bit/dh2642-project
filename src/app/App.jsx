@@ -1,41 +1,40 @@
-
 import { observer } from "mobx-react-lite";
 import { createHashRouter, RouterProvider } from "react-router-dom";
 
-
-// LEO TESTING
-
-// Some basic functionalities, I want to try how the API might be used. 
-
 import { MainPresenter } from "../presenters/mainPresenter.jsx";
 import { DocPresenter } from "../presenters/docPresenter.jsx";
+import { PartyPresenter } from "../presenters/partyPresenter.jsx";
+import { RepPresenter } from "../presenters/repPresenter.jsx";
 
-const App = observer( 
-
-
-  function AppRoot(props){
-    function makeRouter(model){
-
+const App = observer(
+  function AppRoot(props) {
+    function makeRouter(model) {
       return createHashRouter([
-        { 
+        {
           path: "/",
-          element: <MainPresenter model={props.model}/>,
+          element: <MainPresenter model={model} />,
         },
         {
           path: "/doc",
-          element: <DocPresenter model={props.model}/>,
-        }
-      ])
+          element: <DocPresenter model={model} />,
+        },
+        {
+          path: "/party",
+          element: <PartyPresenter model={model} />,
+        },
+        {
+          path: "/rep",
+          element: <RepPresenter model={model} />,
+        },
+      ]);
     }
 
     return (
       <div>
-        <RouterProvider router={makeRouter(props.model)}/>
+        <RouterProvider router={makeRouter(props.model)} />
       </div>
     );
   }
+);
 
-)
-// END LEO TESTING
-
-export {App};
+export { App };
