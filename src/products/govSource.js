@@ -4,44 +4,68 @@ import { PROXY_URL } from "./apiConfig.js";
 const DOC_LIST_URL = PROXY_URL + "dokumentlista/";
 const DOC_URL = PROXY_URL + "dokument/";
 const VOTE_URL = PROXY_URL + "voteringlista/";
+const PERSON_LIST_URL = PROXY_URL + "personlista/";
 
-
-function respToJsonACB(resp){ 
-  if(!resp.ok){
-    throw new Error("rejected promise")
+// Hanterar svar från API
+function respToJsonACB(resp) {
+  if (!resp.ok) {
+    throw new Error("Kunde inte hämta data från Riksdagens API");
   }
-  return resp.json(); }
 
-function errorACB(error){
+  return resp.json();
+}
+
+// Hanterar fel
+function errorACB(error) {
   throw error;
 }
 
+// Hämtar dokumentlista
+export function searchDocumentList(searchParams) {
+  const url =
+    DOC_LIST_URL + "?" +
+    new URLSearchParams(searchParams).toString();
 
-export function searchDocumentList(searchParams){
+  console.log(url);
 
-  // For debuging 
-  console.log( DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString());
-
-  return fetch(DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString())
+  return fetch(url)
     .then(respToJsonACB)
     .catch(errorACB);
 }
 
-export function searchVoteList(searchParams){
-  console.log( VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString());
+// Hämtar omröstningslista
+export function searchVoteList(searchParams) {
+  const url =
+    VOTE_URL + "?" +
+    new URLSearchParams(searchParams).toString();
 
-  return fetch(VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString())
+  console.log(url);
+
+  return fetch(url)
     .then(respToJsonACB)
     .catch(errorACB);
-
 }
 
-export function searchDocument(doc_name){
-  
-  console.log( DOC_URL + doc_name + ".json");
+// Hämtar ett specifikt dokument
+export function searchDocument(doc_name) {
+  const url = DOC_URL + doc_name + ".json";
 
-  return fetch(DOC_URL + doc_name + ".json")
+  console.log(url);
+
+  return fetch(url)
     .then(respToJsonACB)
     .catch(errorACB);
-  
+}
+
+// Hämtar personlista från Riksdagen
+export function searchPersonList(searchParams) {
+  const url =
+    PERSON_LIST_URL + "?" +
+    new URLSearchParams(searchParams).toString();
+
+  console.log(url);
+
+  return fetch(url)
+    .then(respToJsonACB)
+    .catch(errorACB);
 }

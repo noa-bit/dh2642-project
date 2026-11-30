@@ -1,5 +1,9 @@
+
 import { observer } from "mobx-react-lite";
-import { createHashRouter, RouterProvider } from "react-router-dom";
+import {
+  createHashRouter,
+  RouterProvider
+} from "react-router-dom";
 
 import { MainPresenter } from "../presenters/mainPresenter.jsx";
 import { DocPresenter } from "../presenters/docPresenter.jsx";
@@ -24,6 +28,10 @@ const App = observer(
         },
         {
           path: "/rep",
+          element: <RepPresenter model={model} />,
+        },
+        {
+          path: "/rep/:personId",
           element: <RepPresenter model={model} />,
         },
       ]);

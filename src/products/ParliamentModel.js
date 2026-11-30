@@ -1,4 +1,4 @@
-import { searchDocumentList, searchVoteList, searchDocument } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
 
@@ -7,17 +7,24 @@ export const model = {
   // search params 
   docSearchParams: { sok: "", utformat: "json", doktyp: ""},
   voteSearchParams: { sz: "5000", utformat: "json"},
+  personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
+
+
 
   // promise states
   votingDocsPromiseState: {},
   votingListPromiseState: {},
   docPromiseState: {},
+  personPromiseState: {},
+
 
   // data structures for gathering data from fetches
   votingDocsArr: [],
   votesArr: [],
+  peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
+  currentPerson: {},
 
   //Dummy stuff
   //Dummy attribute
@@ -116,6 +123,53 @@ export const model = {
 
   setCurrentDoc(doc){ this.currentDoc = doc; },
 
-  
+  searchForPerson(personId) {
+  resolvePromise(
+    searchPersonList(this.personSearchParams),
+    this.personPromiseState,
+    () => {
+      if (this.personPromiseState.data) {
+        const people =
+          this.personPromiseState.data.personlista.person;
+
+        const personArray = Array.isArray(people)
+          ? people
+          : [people];
+
+        const foundPerson = personArray.find(
+          person => person.intressent_id === personId
+        );
+
+        this.setCurrentPerson(foundPerson || {});
+      }
+    }
+  );
+},
+
+setCurrentPerson(person) {
+  this.currentPerson = person;
+},
+
+searchForPeople() {
+  resolvePromise(
+    searchPersonList({
+      utformat: "json",
+      rdlstatus: "tjanst"
+    }),
+    this.personPromiseState,
+    () => {
+      if (this.personPromiseState.data) {
+        const people =
+          this.personPromiseState.data.personlista.person;
+
+        this.peopleArr = Array.isArray(people)
+          ? people
+          : people
+            ? [people]
+            : [];
+      }
+    }
+  );
+},
 
 }
