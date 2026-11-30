@@ -5,6 +5,7 @@ import { MainPresenter } from "../presenters/mainPresenter.jsx";
 import { DocPresenter } from "../presenters/docPresenter.jsx";
 import { PartyPresenter } from "../presenters/partyPresenter.jsx";
 import { RepPresenter } from "../presenters/repPresenter.jsx";
+import { MenuPresenter } from "../presenters/MenuPresenter.jsx";
 
 const App = observer(
   function AppRoot(props) {
@@ -31,6 +32,7 @@ const App = observer(
 
     return (
       <div>
+        <MenuPresenter model={props.model} />
         <RouterProvider router={makeRouter(props.model)} />
       </div>
     );
