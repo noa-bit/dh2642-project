@@ -5,7 +5,7 @@ import { MainPresenter } from "../presenters/mainPresenter.jsx";
 import { DocPresenter } from "../presenters/docPresenter.jsx";
 import { PartyPresenter } from "../presenters/partyPresenter.jsx";
 import { RepPresenter } from "../presenters/repPresenter.jsx";
-import { MenuPresenter } from "../presenters/MenuPresenter.jsx";
+import { MenuPresenter } from "../presenters/menuPresenter.jsx";
 
 const App = observer(
   function AppRoot(props) {

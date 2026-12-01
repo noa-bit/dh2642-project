@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { useState, useEffect } from "react";
-import { MenuView } from "../views/MenuView.jsx";
+import { MenuView } from "../views/menuView.jsx";
 
 function getCurrentPath() {
   return window.location.hash.slice(1) || "/";
