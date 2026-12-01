@@ -19,6 +19,8 @@ export const model = {
   currentDocHtml: "",
   currentDoc: {},
 
+  selectedMemberSeat: 1,
+
   
   setDoktyp(type) { this.docSearchParams["doktyp"] = type; },
 
@@ -97,6 +99,10 @@ export const model = {
   setCurrentDocHtml(docHtml){ this.currentDocHtml = docHtml; },
 
   setCurrentDoc(doc){ this.currentDoc = doc; },
+
+  setSelectedMemberSeat(seat){
+    this.selectedMemberSeat = seat;
+  }
 
   
 

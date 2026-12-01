@@ -37,3 +37,40 @@ body{
     font-weight: bold;
     text-decoration: underline;
 }
+
+.sidebar{
+  flex: 0 0 200px; 
+}
+
+.main-content{ 
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.flexParent{
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.button-grid{
+  display: grid;
+  grid-template-columns: repeat(20, 32px);
+  gap: 4px;
+}
+
+.vote-yes{
+  background-color: green;
+}
+.vote-no{
+  background-color: red;
+}
+.vote-abstains{
+  background-color: yellow;
+}
+.vote-absent{
+  background-color: grey;
+}
