@@ -4,6 +4,11 @@ html{
 
 body{
     margin: 0;
+    font-family: "Roboto", sans-serif;
+}
+
+button{
+    font-family: inherit;
 }
 
 .menuFrame{
@@ -16,33 +21,33 @@ body{
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
-}
 
-.menuButtonGroup{
-    display: flex;
-    gap: 10px;
-}
+    .menuButtonGroup{
+        display: flex;
+        gap: 10px;
+    }
 
-.menuImage{
-    width: 40px;
-    height: 40px;
-}
+    .menuImage{
+        width: 40px;
+        height: 40px;
+    }
 
-.menuButtons{
-    border: none;
-    background-color: transparent;
-}
+    .menuButtons{
+        border: none;
+        background-color: transparent;
+    }
 
-.menuButtonActive{
-    font-weight: bold;
-    text-decoration: underline;
+    .menuButtonActive{
+        font-weight: bold;
+        text-decoration: none;
+    }
 }
 
 .sidebar{
-  flex: 0 0 200px; 
+  flex: 0 0 200px;
 }
 
-.main-content{ 
+.main-content{
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -56,21 +61,83 @@ body{
   gap: 1rem;
 }
 
-.button-grid{
-  display: grid;
-  grid-template-columns: repeat(20, 32px);
-  gap: 4px;
+@media (max-width: 1200px){
+  .flexParent{
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar{
+    flex: none;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .main-content{
+    padding: 0 8px;
+  }
 }
 
-.vote-yes{
-  background-color: green;
+@media (max-width: 600px){
+  .main-content{
+    padding: 0 4px;
+  }
 }
-.vote-no{
-  background-color: red;
-}
-.vote-abstains{
-  background-color: yellow;
-}
-.vote-absent{
-  background-color: grey;
+
+.votingMap{
+  --sidebar-space: calc(200px + 1rem);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  translate: calc(var(--sidebar-space) / -2) 0;
+
+  .seatFan{
+    position: relative;
+    width: calc(100% - var(--sidebar-space));
+    max-width: 1150px;
+  }
+
+  .seatFan button{
+    position: absolute;
+    width: var(--ball-size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  .seatFan button:hover{
+    transform: scale(1.5);
+    z-index: 1;
+  }
+
+  .seatFan:has(button:hover) button:not(:hover){
+    opacity: 0.4;
+  }
+
+  .vote-yes{
+    background-color: 137d3a;
+  }
+  .vote-no{
+    background-color: red;
+  }
+  .vote-abstains{
+    background-color: #d1be13;
+  }
+  .vote-absent{
+    background-color: silver;
+  }
+
+  @media (max-width: 1200px){
+    translate: none;
+
+    .seatFan{
+      width: 100%;
+    }
+  }
+
 }
