@@ -1,6 +1,7 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
+import { runInAction } from "mobx";
 
 export const model = {
 
@@ -159,17 +160,27 @@ searchForPeople() {
     this.personPromiseState,
     () => {
       if (this.personPromiseState.data) {
-        const people =
-          this.personPromiseState.data.personlista.person;
-
-        this.peopleArr = Array.isArray(people)
+        const people = this.personPromiseState.data.personlista.person;
+        const personArray = Array.isArray(people)
           ? people
           : people
             ? [people]
             : [];
+
+        runInAction(() => {
+          this.peopleArr = personArray;
+        });
+
+        console.log("Antal personer:", personArray.length);
+        console.log("Första personen:", personArray[0]);
+        console.log("Uppdrag:", personArray[0]?.uppdrag);
       }
     }
   );
+},
+
+getCurrentMembers() {
+  return this.peopleArr;
 },
 
 }

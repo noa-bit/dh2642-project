@@ -11,7 +11,7 @@ export const MainPresenter = observer(function MainPresenter(props) {
   return (
     <MainView
       votingDocsArr={props.model.votingDocsArr}
-      peopleArr={props.model.peopleArr}
+      peopleArr={props.model.getCurrentMembers()}
       onSearchForVotingsACB={onSearchForVotingsACB}
       onChooseDocumentACB={onChooseDocumentACB}
     />

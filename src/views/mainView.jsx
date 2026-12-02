@@ -4,14 +4,19 @@ import { OpenRepButton } from "./OpenRepButton.jsx";
 export function MainView(props) {
   const [searchText, setSearchText] = useState("");
 
-  const filteredPeople = props.peopleArr.filter(person => {
-    const fullName =
-      `${person.tilltalsnamn || ""} ${person.efternamn || ""}`;
+const filteredPeople = (props.peopleArr || []).filter(person => {
+  const fullName = `${person.tilltalsnamn || ""} ${person.efternamn || ""}`;
 
-    return fullName
-      .toLowerCase()
-      .includes(searchText.toLowerCase());
-  });
+  // Filtrera bort personer som saknar parti
+  const hasParty = person.parti && person.parti.trim() !== "";
+
+  // Filtrera på namn
+  const matchesSearch = fullName
+    .toLowerCase()
+    .includes(searchText.toLowerCase());
+
+  return hasParty && matchesSearch;
+});
 
   return (
     <div>
