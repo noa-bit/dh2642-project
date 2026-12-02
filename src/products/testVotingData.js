@@ -16,6 +16,14 @@ const PARTIES = [
 
 export const NUMBER_OF_SEATS = 349;
 
+// Rubriken som visas ovanför röstkartan tills en riktig votering är vald
+export const testVotingQuestion = "Voting question XXXXX";
+
+// Beskrivningen som visas under röstkartan tills en riktig votering är vald
+export const testVotingDescription =
+  "Utskottet föreslår att riksdagen godkänner regeringens förslag om ökade anslag till försvaret under 2027. " +
+  "Ja innebär att riksdagen bifaller utskottets förslag, nej att förslaget avslås.";
+
 function makeTestMembers() {
   const members = [];
   PARTIES.forEach(function addPartyACB(party) {

@@ -1,23 +1,11 @@
 export function MemberVoteView(props){
-  if (props.currentDoc?.ledamoter){
-    return(
-      <div>
-        {getMemberVoteDetails(props.selectedMemberSeat-1)}
-      </div>
-    );
-  } else {
-    return (
-      <div> waiting </div>
-    );
+  if (!props.member) {
+    return null;
   }
 
-  function getMemberVoteDetails(index){
-    const member = props.currentDoc.ledamoter[index];
-
-    return (
-      <div>
-        Ledamot {member.namn}, på bänk {member.bank}, röstade: {member.rost}
-      </div>
-    );
-  }
+  return (
+    <div>
+      Ledamot {props.member.namn}, på bänk {props.member.bank}, röstade: {props.member.rost}
+    </div>
+  );
 }

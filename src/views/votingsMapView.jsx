@@ -2,57 +2,47 @@ import { fanLayout } from "../fanLayout.js";
 
 // ===== Ändra solfjäderns form här =====
 //
-// Undersidan är alltid rak: alla rader slutar på samma vågräta linje.
-//
 // rows:        Antal rader (bågar). Fler rader = färre bollar per rad.
 // innerRadius: Hur stort hålet i mitten är, där yttersta raden = 1 (mellan 0 och 1).
 //              Högre = större hål och tunnare solfjäder.
-// flatness:    0 = halvcirkel. Högre (upp mot 0.9) = flackare och bredare båge.
+// spanDegrees: Hur många grader tårtbiten är. 180 = halvcirkel, lägre = smalare tårtbit.
 
-// Formen på små skärmar (mobil): en halvbåge
-const SMALL_SCREEN_FAN = {
-  rows: 11,
-  innerRadius: 0.35,
-  flatness: 0,
+// Samma form på alla skärmar. Storleken anpassas efter fönstret i style.css (.seatFan).
+const FAN_SETTINGS = {
+  rows: 9,
+  innerRadius: 0.5,
+  spanDegrees: 160,
 };
-
-// Formen på stora skärmar: bredare och flackare
-const LARGE_SCREEN_FAN = {
-  rows: 13,
-  innerRadius: 0.4,
-  flatness: 0.75,
-};
-
-// Under SMALL_SCREEN_WIDTH används SMALL_SCREEN_FAN, över LARGE_SCREEN_WIDTH används LARGE_SCREEN_FAN.
-// Däremellan glider formen gradvis från den ena till den andra.
-const SMALL_SCREEN_WIDTH = 500;
-const LARGE_SCREEN_WIDTH = 1400;
-
-function fanSettingsForWidth(screenWidth) {
-  const t = Math.min(1, Math.max(0, (screenWidth - SMALL_SCREEN_WIDTH) / (LARGE_SCREEN_WIDTH - SMALL_SCREEN_WIDTH)));
-  function mixACB(key) {
-    return SMALL_SCREEN_FAN[key] + (LARGE_SCREEN_FAN[key] - SMALL_SCREEN_FAN[key]) * t;
-  }
-  return {
-    rows: Math.round(mixACB("rows")),
-    innerRadius: mixACB("innerRadius"),
-    flatness: mixACB("flatness"),
-  };
-}
 
 export function VotingsMapView(props){
-    const layout = fanLayout(props.members.length, fanSettingsForWidth(props.screenWidth));
+    const layout = fanLayout(props.members.length, FAN_SETTINGS);
 
     return (
       <div className="votingMap">
-        {props.isTestData && <div>Test View VotingMap</div>}
-        <div
-          className="seatFan"
-          style={{ aspectRatio: layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
-          {props.members.map(getVotedButtonACB)}
+        <div className="voteLegend">
+          {getLegendItem("Ja", "vote-yes")}
+          {getLegendItem("Nej", "vote-no")}
+          {getLegendItem("Avstår", "vote-abstains")}
+          {getLegendItem("Frånvarande", "vote-absent")}
+        </div>
+        <div className="seatFanArea">
+          <div
+            className="seatFan"
+            style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
+            {props.members.map(getVotedButtonACB)}
+          </div>
         </div>
       </div>
     );
+
+    function getLegendItem(label, voteClass){
+      return (
+        <span className="voteLegendItem">
+          <span className={"voteLegendDot " + voteClass}/>
+          {label} {props.voteCounts[label]}
+        </span>
+      );
+    }
 
     function getVotedButtonACB(member, index){
       const vote_type = (member.rost === "Ja") ? "vote-yes" :
@@ -66,9 +56,20 @@ export function VotingsMapView(props){
           key={member.bank}
           className={vote_type}
           style={{ left: seat.left + "%", top: seat.top + "%" }}
-          title={member.namn + " (" + member.parti + "): " + member.rost}
           aria-label={member.namn + " (" + member.parti + "): " + member.rost}
-          onClick={() => {onMemberVoteClickACB(member.bank);}}/>
+          onClick={() => {onMemberVoteClickACB(member.bank);}}>
+          <span className="seatTooltip" aria-hidden="true">
+            <img className="seatTooltipImage" src="/placeholder.svg" alt=""/>
+            <span className="seatTooltipName">{member.namn}</span>
+            <span className="seatTooltipParty">
+              <img className="seatTooltipPartyLogo" src="/placeholder.svg" alt=""/>
+              {member.parti}
+            </span>
+            <span className="seatTooltipVote">
+              Bänk {member.bank}, röstade: <span className={"seatTooltipVoteValue " + vote_type}>{member.rost}</span>
+            </span>
+          </span>
+        </button>
       );
 
       function onMemberVoteClickACB(bank){

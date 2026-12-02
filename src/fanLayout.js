@@ -1,13 +1,14 @@
 // Räknar ut var varje plats ska ligga i en solfjäder (bågar, som i riksdagens plenisal).
 // Returnerar positioner i procent, så att solfjädern kan skalas med CSS.
-// Inställningarna (rows, innerRadius, flatness) förklaras i votingsMapView.jsx.
+// Inställningarna (rows, innerRadius, spanDegrees, flatness) förklaras i votingsMapView.jsx.
 //
-// Alla bågar skärs av vid samma vågräta linje, så att undersidan blir rak.
-// flatness = 0 ger en halvcirkel. Högre flatness lyfter linjen, så att bara
-// den övre delen av bågarna används: flackare och bredare.
+// spanDegrees: om den finns täcker alla bågar samma vinkel (t.ex. 160),
+// så att solfjädern blir en tårtbit med raka kanter ut från mitten.
+// Annars används flatness: alla bågar skärs av vid samma vågräta linje.
+// flatness = 0 ger en halvcirkel, högre = flackare och bredare.
 
 export function fanLayout(numberOfSeats, settings) {
-  const { rows, innerRadius, flatness } = settings;
+  const { rows, innerRadius, flatness = 0, spanDegrees } = settings;
 
   // Den raka linjen i botten, mätt uppåt från cirkelns mittpunkt
   const baseline = innerRadius * flatness;
@@ -18,8 +19,11 @@ export function fanLayout(numberOfSeats, settings) {
     radii.push(innerRadius + (1 - innerRadius) * i / (rows - 1));
   }
 
-  // Varje båge går från linjen på vänster sida till linjen på höger sida
-  const spans = radii.map(function spanACB(r) { return Math.PI - 2 * Math.asin(baseline / r); });
+  // Vinkeln varje båge täcker
+  const spans = radii.map(function spanACB(r) {
+    if (spanDegrees) return spanDegrees * Math.PI / 180;
+    return Math.PI - 2 * Math.asin(baseline / r);
+  });
   const lengths = radii.map(function lengthACB(r, i) { return r * spans[i]; });
 
   // Längre bågar får fler platser
@@ -40,12 +44,13 @@ export function fanLayout(numberOfSeats, settings) {
     const start = Math.PI / 2 + spans[rowIndex] / 2;
     for (let j = 0; j < count; j++) {
       const angle = start - spans[rowIndex] * j / (count - 1);
-      seats.push({ r: r, x: r * Math.cos(angle), y: -r * Math.sin(angle) });
+      seats.push({ r: r, angle: angle, x: r * Math.cos(angle), y: -r * Math.sin(angle) });
     }
   });
 
-  // Numrera platserna från vänster till höger, så att bänk 1, 2, 3 ... bildar "tårtbitar"
-  seats.sort(function byXACB(a, b) { return (a.x - b.x) || (a.r - b.r); });
+  // Numrera platserna efter vinkel, från vänster till höger, så att platser som
+  // ligger efter varandra bildar "tårtbitar" med raka kanter ut från mitten
+  seats.sort(function byAngleACB(a, b) { return (b.angle - a.angle) || (a.r - b.r); });
 
   // Ram runt alla platser, med en halv boll marginal på varje sida
   const xs = seats.map(function xACB(s) { return s.x; });

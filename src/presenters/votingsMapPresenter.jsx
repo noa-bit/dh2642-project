@@ -1,14 +1,9 @@
 import { observer } from "mobx-react-lite";
-import { useState, useEffect } from "react";
 import { VotingsMapView } from "../views/votingsMapView.jsx";
 import { testMembers } from "../products/testVotingData.js";
 
 export const VotingsMapPresenter = observer(
   function VotingsMapPresenter(props){
-    const [screenWidth, setScreenWidth] = useState(window.innerWidth);
-
-    useEffect(listenToResizeACB, []);
-
     const realMembers = props.currentDoc?.ledamoter;
     const isTestData = !(realMembers?.length > 0);
     const members = isTestData ? testMembers : realMembers;
@@ -16,11 +11,20 @@ export const VotingsMapPresenter = observer(
     return (
       <VotingsMapView
         members={[...members].sort(byBankACB)}
+        voteCounts={countVotes(members)}
         isTestData={isTestData}
-        screenWidth={screenWidth}
         selectSeatACB={selectSeatACB}
         selectedSeat={props.selectedSeat}/>
     );
+
+    function countVotes(list){
+      const counts = { "Ja": 0, "Nej": 0, "Avstår": 0, "Frånvarande": 0 };
+      list.forEach(function countACB(member){
+        const key = (member.rost in counts) ? member.rost : "Frånvarande";
+        counts[key] = counts[key] + 1;
+      });
+      return counts;
+    }
 
     function byBankACB(a, b){
       return a.bank - b.bank;
@@ -28,16 +32,6 @@ export const VotingsMapPresenter = observer(
 
     function selectSeatACB(seat){
       props.selectMemberSeatACB(seat);
-    }
-
-    function listenToResizeACB(){
-      function resizedACB(){
-        setScreenWidth(window.innerWidth);
-      }
-      window.addEventListener("resize", resizedACB);
-      return function stopListeningACB(){
-        window.removeEventListener("resize", resizedACB);
-      };
     }
   }
 );

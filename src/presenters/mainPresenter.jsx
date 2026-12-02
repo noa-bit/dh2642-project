@@ -1,26 +1,22 @@
 import { observer } from "mobx-react-lite";
-import { MainView } from "../views/mainView.jsx";
-import { MemberVoteView } from "../views/memberVoteView.jsx";
-import { SidebarVotingsCalendarPresenter } from "../presenters/sidebarVotingsCalendarPresenter.jsx"
 import { VotingsDocSummaryPresenter } from "../presenters/votingsDocSummaryPresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
+import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import "/style.css";
+
+// Sidebaren (SidebarVotingsCalendarPresenter) är borttagen från startsidan för att matcha designen.
+// Lägg tillbaka den här, och sätt --sidebar-space till calc(200px + 1rem) i style.css (.timeline,
+// .votingQuestion, .votingMap), om den behövs igen.
 
 export const MainPresenter = observer(
   function MainPresenter(props){
 
     return (
       <div className="flexparent">
-        <aside className="sidebar">
-          <SidebarVotingsCalendarPresenter
-            model={props.model}/>
-        </aside>
         <main className="main-content">
+          <TimelinePresenter/>
           <VotingsDocSummaryPresenter
             currentDoc={props.model.currentDoc}/>
-          <MemberVoteView
-            currentDoc={props.model.currentDoc}
-            selectedMemberSeat={props.model.selectedMemberSeat}/>
           <VotingsMapPresenter
             currentDoc={props.model.currentDoc}
             selectMemberSeatACB={selectMemberSeatACB}/>
