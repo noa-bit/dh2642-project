@@ -45,3 +45,19 @@ export function searchDocument(doc_name){
     .catch(errorACB);
   
 }
+
+export function searchPersonList(searchParams) {
+  const PERSON_LIST_URL = PROXY_URL + "personlista/";
+
+  console.log(
+    PERSON_LIST_URL + "?" +
+    new URLSearchParams(searchParams).toString()
+  );
+
+  return fetch(
+    PERSON_LIST_URL + "?" +
+    new URLSearchParams(searchParams).toString()
+  )
+    .then(respToJsonACB)
+    .catch(errorACB);
+}

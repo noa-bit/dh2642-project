@@ -1,26 +1,50 @@
-import { searchDocumentList, searchVoteList, searchDocument } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
+import { runInAction } from "mobx";
 
 export const model = {
 
   // search params 
   docSearchParams: { sok: "", utformat: "json", doktyp: ""},
   voteSearchParams: { sz: "5000", utformat: "json"},
+  personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
+
+
 
   // promise states
   votingDocsPromiseState: {},
   votingListPromiseState: {},
   docPromiseState: {},
+  personPromiseState: {},
+
 
   // data structures for gathering data from fetches
   votingDocsArr: [],
   votesArr: [],
+  peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
+  currentPerson: {},
 
-  selectedMemberSeat: 1,
+  //Dummy stuff
+  //Dummy attribute
+  doWeHaveAGovYet : false,
 
+  //Dummy methods
+  setHaveGov(val){
+
+    if (!(typeof val === "boolean")){
+      throw "setHaveGov did not recieve a bool";
+      return;
+    }
+
+    this.doWeHaveAGovYet = val;
+  },
+
+  sayHello(){ console.log("Hello from parliament!"); },
+
+  //END Dummy stuff
   
   setDoktyp(type) { this.docSearchParams["doktyp"] = type; },
 
@@ -100,10 +124,68 @@ export const model = {
 
   setCurrentDoc(doc){ this.currentDoc = doc; },
 
-  setSelectedMemberSeat(seat){
-    this.selectedMemberSeat = seat;
-  }
+  searchForPerson(personId) {
+  resolvePromise(
+    searchPersonList(this.personSearchParams),
+    this.personPromiseState,
+    () => {
+      if (this.personPromiseState.data) {
+        const people =
+          this.personPromiseState.data.personlista.person;
 
-  
+        const personArray = Array.isArray(people)
+          ? people
+          : [people];
+
+        const foundPerson = personArray.find(
+          person => person.intressent_id === personId
+        );
+
+        this.setCurrentPerson(foundPerson || {});
+      }
+    }
+  );
+},
+
+setCurrentPerson(person) {
+  this.currentPerson = person;
+},
+
+searchForPeople() {
+  resolvePromise(
+    searchPersonList(this.personSearchParams),
+    this.personPromiseState,
+    () => {
+      if (this.personPromiseState.data) {
+        const people =
+          this.personPromiseState.data.personlista.person;
+
+        const personArray = Array.isArray(people)
+          ? people
+          : people
+            ? [people]
+            : [];
+
+        runInAction(() => {
+          this.peopleArr = personArray;
+        });
+
+        console.log("Första personens fält:", Object.keys(personArray[0] || {}));
+        console.log("Första personen som JSON:", JSON.stringify(personArray[0], null, 2));
+        console.log("Andra personen:", personArray[1]);
+        console.log("Antal personer:", this.peopleArr.length);
+        console.log("Första personen:", this.peopleArr[0]);
+        console.log(
+          "Uppdrag:",
+          this.peopleArr[0]?.personuppdrag?.uppdrag
+        );
+      }
+    }
+  );
+},
+
+getCurrentMembers() {
+  return this.peopleArr;
+},
 
 }
