@@ -1,3 +1,4 @@
+
 import { observer } from "mobx-react-lite";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect } from "react";
@@ -18,21 +19,21 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const { partyCode } = useParams();
   const navigate = useNavigate();
 
+  const selectedParty =
+    parties.find(party => party.code === partyCode) || parties[0];
+
   useEffect(() => {
     if (props.model.peopleArr.length === 0) {
       props.model.searchForPeople();
     }
+
+    if (props.model.votesArr.length === 0) {
+      props.model.searchForVoteList();
+    }
   }, [props.model]);
 
-  const selectedParty =
-    parties.find(party => party.code === partyCode) || parties[0];
-
   const allMembers = props.model.peopleArr || [];
-
-  console.log(
-    "Personernas status:",
-    [...new Set(allMembers.map(person => person.status))]
-  );
+  const allVotes = props.model.votesArr || [];
 
   const partyMembers = allMembers.filter(person => {
     const hasCurrentChamberAssignment =
@@ -41,20 +42,57 @@ const PartyPresenter = observer(function PartyPresenter(props) {
         uppdrag.roll_kod === "Riksdagsledamot" &&
         uppdrag.tom >= "2026-12-03"
       );
+
     return (
       person.parti === selectedParty.code &&
       hasCurrentChamberAssignment
     );
   });
 
-  console.log("Valt parti:", selectedParty);
-  console.log("Antal personer:", allMembers.length);
-  console.log("Första personen:", allMembers[0]);
-  console.log(
-    "Alla partikoder:",
-    [...new Set(allMembers.map(person => person.parti))]
-  );
-  console.log("Antal i partiet:", partyMembers.length);
+  const latestVotings = [
+    ...new Map(
+      allVotes.map(vote => [
+        vote.votering_id,
+        {
+          votering_id: vote.votering_id,
+          systemdatum: vote.systemdatum,
+          beteckning: vote.beteckning,
+          punkt: vote.punkt,
+          avser: vote.avser
+        }
+      ])
+    ).values()
+  ]
+    .sort((a, b) =>
+      new Date(b.systemdatum) - new Date(a.systemdatum)
+    )
+    .slice(0, 3)
+    .map(voting => {
+      const partyVotes = allVotes.filter(
+        vote =>
+          vote.votering_id === voting.votering_id &&
+          vote.parti === selectedParty.code
+      );
+
+      const counts = {
+        Ja: 0,
+        Nej: 0,
+        "Avstår": 0,
+        "Frånvarande": 0
+      };
+
+      partyVotes.forEach(vote => {
+        if (Object.hasOwn(counts, vote.rost)) {
+          counts[vote.rost]++;
+        }
+      });
+
+      return {
+        ...voting,
+        counts,
+        total: partyVotes.length
+      };
+    });
 
   function onChoosePartyACB(code) {
     navigate(`/party/${code}`);
@@ -65,6 +103,7 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       parties={parties}
       selectedParty={selectedParty}
       partyMembers={partyMembers}
+      latestVotings={latestVotings}
       onChoosePartyACB={onChoosePartyACB}
     />
   );

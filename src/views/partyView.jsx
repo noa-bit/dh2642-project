@@ -1,8 +1,10 @@
+
 import { OpenRepButton } from "./OpenRepButton.jsx";
 
 function PartyView(props) {
   const selectedParty = props.selectedParty;
   const partyMembers = props.partyMembers || [];
+  const latestVotings = props.latestVotings || [];
 
   return (
     <div className="party-view">
@@ -41,6 +43,25 @@ function PartyView(props) {
         <p>
           Antal ledamöter: <strong>{partyMembers.length}</strong>
         </p>
+
+        <h2>Partiets tre senaste voteringar</h2>
+
+        {latestVotings.length > 0 ? (
+          latestVotings.map(voting => (
+            <div key={voting.votering_id}>
+              <h3>{voting.beteckning}</h3>
+              <p>Datum: {voting.systemdatum}</p>
+              <p>Avser: {voting.avser}</p>
+              <p>Ja: {voting.counts.Ja}</p>
+              <p>Nej: {voting.counts.Nej}</p>
+              <p>Avstår: {voting.counts["Avstår"]}</p>
+              <p>Frånvarande: {voting.counts["Frånvarande"]}</p>
+              <p>Totalt antal röster: {voting.total}</p>
+            </div>
+          ))
+        ) : (
+          <p>Inga voteringar har hämtats ännu.</p>
+        )}
       </section>
 
       {/* Lista över partiets ledamöter */}

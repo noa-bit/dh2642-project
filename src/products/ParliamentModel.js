@@ -75,17 +75,51 @@ export const model = {
   },
 
   searchForVoteList(){
-    
-
     resolvePromise(
       searchVoteList(this.voteSearchParams),
       this.votingListPromiseState,
       ()=>{
         if(this.votingListPromiseState.data){
-          this.setVotesArr(this.votingListPromiseState.data.voteringlista.votering);
-        }
-      });
+          this.setVotesArr(
+            this.votingListPromiseState.data.voteringlista.votering
+          );
+          
+                    console.log(
+            "RÖSTALTERNATIV:",
+            [...new Set(this.votesArr.map(vote => vote.rost))]
+          );
 
+          console.log(
+            "DE FÖRSTA 10 RÖSTPOSTERNA:",
+            this.votesArr.slice(0, 10).map(vote => ({
+              votering_id: vote.votering_id,
+              datum: vote.systemdatum,
+              namn: vote.namn,
+              parti: vote.parti,
+              rost: vote.rost,
+              votering: vote.votering
+            }))
+          );
+
+          const uniqueVotings = [
+            ...new Map(
+              this.votesArr.map(vote => [vote.votering_id, vote])
+            ).values()
+          ];
+
+          console.log(
+            "DE 10 FÖRSTA UNIKA VOTERINGARNA:",
+            uniqueVotings.slice(0, 10).map(vote => ({
+              votering_id: vote.votering_id,
+              datum: vote.systemdatum,
+              beteckning: vote.beteckning,
+              punkt: vote.punkt,
+              avser: vote.avser
+            }))
+          );
+        }
+      }
+    );
   },
 
   searchForDocument(id){
@@ -169,16 +203,6 @@ searchForPeople() {
         runInAction(() => {
           this.peopleArr = personArray;
         });
-
-        console.log("Första personens fält:", Object.keys(personArray[0] || {}));
-        console.log("Första personen som JSON:", JSON.stringify(personArray[0], null, 2));
-        console.log("Andra personen:", personArray[1]);
-        console.log("Antal personer:", this.peopleArr.length);
-        console.log("Första personen:", this.peopleArr[0]);
-        console.log(
-          "Uppdrag:",
-          this.peopleArr[0]?.personuppdrag?.uppdrag
-        );
       }
     }
   );
