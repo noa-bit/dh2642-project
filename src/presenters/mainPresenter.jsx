@@ -1,4 +1,5 @@
 import { observer } from "mobx-react-lite";
+import { useState } from "react";
 import { VotingsDocSummaryPresenter } from "../presenters/votingsDocSummaryPresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
@@ -10,19 +11,27 @@ import "/style.css";
 
 export const MainPresenter = observer(
   function MainPresenter(props){
+    // Röstkartans bredd i pixlar, så att kalendern kan göras lika bred
+    const [fanWidth, setFanWidth] = useState(null);
 
     return (
       <div className="flexparent">
         <main className="main-content">
-          <TimelinePresenter/>
+          <TimelinePresenter
+            width={fanWidth}/>
           <VotingsDocSummaryPresenter
             currentDoc={props.model.currentDoc}/>
           <VotingsMapPresenter
             currentDoc={props.model.currentDoc}
-            selectMemberSeatACB={selectMemberSeatACB}/>
+            selectMemberSeatACB={selectMemberSeatACB}
+            onFanWidthChangeACB={fanWidthChangedACB}/>
         </main>
       </div>
     );
+
+    function fanWidthChangedACB(width){
+      setFanWidth(width);
+    }
 
     function selectMemberSeatACB(seat){
       console.log("From mainPresenter "+seat);

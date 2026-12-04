@@ -1,10 +1,10 @@
 :root{
     --text-color: #0d1b36;
-    --calendar-box: #eceff3;
-    --calendar-box-hover: #edeeef;
-    --calendar-box-selected: #d1d4db;
-    --calendar-muted-text: #7a8696;
-    --calendar-disabled: #c3cad3;
+    --calendar-box: #f0f0f0;
+    --calendar-box-hover: #e6e6e6;
+    --calendar-box-selected: #d6d6d6;
+    --calendar-muted-text: #8a8a8a;
+    --calendar-disabled: #cccccc;
 }
 
 html{
@@ -131,15 +131,16 @@ button{
     justify-content: center;
     align-items: center;
     gap: 8px;
-    width: 100%;
+    width: min(100%, 476px);
+    max-width: 100%;
   }
 
   .timelineTrack{
     container-type: inline-size;
     display: flex;
     justify-content: space-between;
-    width: calc(100% - var(--sidebar-space) - 64px);
-    max-width: 420px;
+    flex: 1;
+    min-width: 0;
     border-bottom: 1px solid var(--text-color);
   }
 
@@ -204,10 +205,6 @@ button{
 
   @media (max-width: 1200px){
     translate: none;
-
-    .timelineTrack{
-      width: calc(100% - 64px);
-    }
   }
 }
 
@@ -439,5 +436,4 @@ button{
       );
     }
   }
-
 }

@@ -39,6 +39,7 @@ export const TimelinePresenter = observer(
         selected={selectedDate}
         week={weekNumber(selectedDate)}
         next={next}
+        width={props.width}
         onPreviousACB={onPreviousACB}
         onNextACB={onNextACB}
         onSelectDateACB={onSelectDateACB}/>

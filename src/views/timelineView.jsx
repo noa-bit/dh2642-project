@@ -3,7 +3,9 @@ export function TimelineView(props){
       <div className="timeline">
         <div className="timelineWeek">vecka {props.week}</div>
 
-        <div className="timelineRow">
+        <div
+          className="timelineRow"
+          style={props.width ? { width: props.width + "px" } : undefined}>
           <button
             className="timelineArrow"
             onClick={props.onPreviousACB}

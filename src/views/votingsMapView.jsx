@@ -11,7 +11,7 @@ import { fanLayout } from "../fanLayout.js";
 const FAN_SETTINGS = {
   rows: 9,
   innerRadius: 0.5,
-  spanDegrees: 160,
+  spanDegrees: 180,
 };
 
 export function VotingsMapView(props){
@@ -27,6 +27,7 @@ export function VotingsMapView(props){
         </div>
         <div className="seatFanArea">
           <div
+            ref={props.fanRef}
             className="seatFan"
             style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
             {props.members.map(getVotedButtonACB)}
