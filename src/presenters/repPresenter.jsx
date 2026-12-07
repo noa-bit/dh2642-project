@@ -15,11 +15,27 @@ const RepPresenter = observer(function RepPresenter(props) {
     }
   }, [props.model, personId]);
 
+  // Alla personer från API:et
+  const allPeople = props.model.peopleArr || [];
+
+  // Filtrera fram personer som har ett aktivt uppdrag
+  // som riksdagsledamot
+  const today = new Date().toISOString().slice(0, 10);
+
+  const currentMembers = allPeople.filter(person =>
+    person.personuppdrag?.uppdrag?.some(uppdrag =>
+      uppdrag.typ === "kammaruppdrag" &&
+      uppdrag.roll_kod === "Riksdagsledamot" &&
+      (!uppdrag.tom || uppdrag.tom >= today)
+    )
+  );
+
+  // Hitta vald ledamot
   const person = personId
     ? (
         props.model.currentPerson?.intressent_id === personId
           ? props.model.currentPerson
-          : props.model.peopleArr.find(
+          : allPeople.find(
               p => p.intressent_id === personId
             )
       )
@@ -29,7 +45,7 @@ const RepPresenter = observer(function RepPresenter(props) {
     <RepView
       person={person}
       personId={personId}
-      people={props.model.peopleArr}
+      people={currentMembers}
     />
   );
 });
