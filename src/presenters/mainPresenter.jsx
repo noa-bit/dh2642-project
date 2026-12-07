@@ -35,6 +35,7 @@ export const MainPresenter = observer(
           <VotingsMapPresenter
             currentDoc={props.model.currentDoc}
             selectMemberSeatACB={selectMemberSeatACB}
+            selectedSeat={props.model.selectedMemberSeat}
           />
         </main>
       </div>
