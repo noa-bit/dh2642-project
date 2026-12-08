@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite";
-import { SidebarVotingsCalendarView } from "../views/SidebarVotingsCalendarView.jsx";
+import { SidebarVotingsCalendarView } from "../views/sidebarVotingsCalendarView.jsx";
 
 export const SidebarVotingsCalendarPresenter = observer(
   function SidebarVotingsCalendarPresenter(props) {
