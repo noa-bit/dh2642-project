@@ -82,7 +82,9 @@ const PartyPresenter = observer(function PartyPresenter(props) {
           systemdatum: vote.systemdatum,
           beteckning: vote.beteckning,
           punkt: vote.punkt,
-          avser: vote.avser
+          dok_id: vote.dok_id,
+          hangar_id: vote.hangar_id,
+          rm: vote.rm
         }
       ])
     ).values()
