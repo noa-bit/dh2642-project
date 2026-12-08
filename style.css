@@ -74,3 +74,148 @@ body{
 .vote-absent{
   background-color: grey;
 }
+
+.party-view {
+  padding: 20px;
+}
+
+.party-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 30px;
+}
+
+.party-button {
+  padding: 12px 22px;
+  border: 2px solid #444;
+  border-radius: 6px;
+  background-color: white;
+  color: #222;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.party-button:hover:not(:disabled) {
+  background-color: #e5e5e5;
+}
+
+.party-button.active,
+.party-button:disabled {
+  background-color: #333;
+  color: white;
+  border-color: #333;
+  cursor: default;
+  opacity: 1;
+}
+
+.party-information {
+  padding: 20px;
+  background-color: #f2f2f2;
+  border-radius: 8px;
+  margin-bottom: 30px;
+}
+
+.party-member {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+}
+
+
+.rep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.rep-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.rep-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.rep-card-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.rep-card-no-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  color: #666;
+}
+
+.rep-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 5px;
+  text-align: center;
+}
+
+.rep-card-info strong {
+  font-size: 14px;
+}
+
+.rep-card-info span {
+  font-size: 13px;
+  color: #666;
+}
+
+
+/* Partiledarens porträttkort */
+.rep-card.leader-card {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.rep-card.leader-card .rep-card-image {
+  aspect-ratio: 1 / 1;
+}
+
+.rep-card.leader-card .rep-card-info strong {
+  font-size: 18px;
+}
+
+.rep-card.leader-card .rep-card-info span {
+  font-size: 15px;
+}
+
+@media (max-width: 500px) {
+  .rep-card.leader-card {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
+
+.voting-description {
+  font-size: 12px;
+  color: #666;
+  margin: 4px 0 12px 0;
+  line-height: 1.4;
+}
