@@ -15,10 +15,10 @@ src:
 - index.jsx: Entry point. Loads style.css, renders App with the MobX model into the root div, and exposes the model as window.myModel for debugging.
 
 src/app:
-- App.jsx: Root component. Shows the menu on every page and sets up the hash router with the routes / (home), /doc, /party, /party/:partyCode, /rep and /rep/:personId.
+- app.jsx: Root component. Shows the menu on every page and sets up the hash router with the routes / (home), /doc, /party, /party/:partyCode, /rep and /rep/:personId.
 
 src/presenters:
-- MenuPresenter.jsx: Tracks which page is active by listening to changes in the URL hash, and gives MenuView the current path and a navigation callback.
+- menuPresenter.jsx: Tracks which page is active by listening to changes in the URL hash, and gives MenuView the current path and a navigation callback.
 - docPresenter.jsx: Passes the chosen voting document from the model to DocView (route /doc).
 - mainPresenter.jsx: The home page. Places the votings sidebar next to the document summary, the member vote details and the seat map, and fetches the list of members when it loads.
 - partyPresenter.jsx: Reads the party code from the URL (S by default) and fetches members and votes if they aren't loaded yet. It then works out the party's current members and its vote counts in the three most recent fetched votings, and passes them to PartyView.
@@ -28,17 +28,17 @@ src/presenters:
 - votingsMapPresenter.jsx: Passes the chosen voting document to VotingsMapView and forwards seat clicks to mainPresenter.
 
 src/products:
-- ParliamentModel.js: The application model. Holds search parameters, promise states and fetched data (voting documents, votes, members, the chosen document and person), plus the methods that fetch from the Riksdag API and store the results.
+- parliamentModel.js: The application model. Holds search parameters, promise states and fetched data (voting documents, votes, members, the chosen document and person), plus the methods that fetch from the Riksdag API and store the results.
 - apiConfig.js: The base URL of the Riksdag open-data API, exported as PROXY_URL. Requests currently go straight to the API, not through a proxy.
 - firebaseConfig.js: Firebase project settings and initializeApp. Nothing imports it yet, so the running app doesn't use Firebase.
 - govSource.js: Fetch functions for the API's document list, single documents, vote list and person list. Each returns the parsed JSON and throws an error if the response isn't OK.
-- mobxReactiveModel.js: Wraps the model from ParliamentModel.js in a MobX observable so the views re-render when it changes.
+- mobxReactiveModel.js: Wraps the model from parliamentModel.js in a MobX observable so the views re-render when it changes.
 - resolvePromise.js: Stores a promise and its result or error in a promise-state object, ignores results from outdated promises, and runs a callback when the data arrives.
 - utilities.js: Contains parseHtmlToJson, which turns a voting document's HTML into an object with the heading, date, per-party results, and each member's seat and vote.
 
 src/views:
-- MenuView.jsx: The top menu with Home, Reps and Party buttons and a placeholder logo. The current page's button is highlighted.
-- OpenRepButton.jsx: A "Visa politiker" button that opens a member's page (/rep/:personId). Used in PartyView and RepView.
+- menuView.jsx: The top menu with Home, Reps and Party buttons and a placeholder logo. The current page's button is highlighted.
+- openRepButton.jsx: A "Visa politiker" button that opens a member's page (/rep/:personId). Used in PartyView and RepView.
 - docView.jsx: An early demo page at /#/doc that shows the chosen document's heading and the votes of two fixed members. It isn't linked from the menu.
 - mainView.jsx: An older home view with a search button and a list of voting documents. mainPresenter imports it but no longer renders it, since the sidebar view took over that role.
 - memberVoteView.jsx: Shows the name, seat and vote of the member in the selected seat, or a message if no document or seat has been chosen.
