@@ -34,21 +34,45 @@ const PartyPresenter = observer(function PartyPresenter(props) {
 
   const allMembers = props.model.peopleArr || [];
   const allVotes = props.model.votesArr || [];
+  const today = new Date().toISOString().slice(0, 10);
 
-  const partyMembers = allMembers.filter(person => {
-    const hasCurrentChamberAssignment =
-      person.personuppdrag?.uppdrag?.some(uppdrag =>
-        uppdrag.typ === "kammaruppdrag" &&
-        uppdrag.roll_kod === "Riksdagsledamot" &&
-        uppdrag.tom >= "2026-12-03"
-      );
-
-    return (
-      person.parti === selectedParty.code &&
-      hasCurrentChamberAssignment
+  // Kontrollera om personen är aktiv partiledare
+  function isPartyLeader(person) {
+    return person.personuppdrag?.uppdrag?.some(uppdrag =>
+      uppdrag.typ === "partiuppdrag" &&
+      uppdrag.roll_kod === "Partiledare" &&
+      (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today) &&
+      (!uppdrag.from || uppdrag.from.slice(0, 10) <= today)
     );
-  });
+  }
 
+  // Hämta partiets nuvarande riksdagsledamöter
+  const partyMembers = allMembers
+    .filter(person => {
+      const hasCurrentChamberAssignment =
+        person.personuppdrag?.uppdrag?.some(uppdrag =>
+          uppdrag.typ === "kammaruppdrag" &&
+          uppdrag.roll_kod === "Riksdagsledamot" &&
+          (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today)
+        );
+
+      return (
+        person.parti === selectedParty.code &&
+        hasCurrentChamberAssignment
+      );
+    })
+    .sort((a, b) => {
+      // Partiledaren först
+      if (isPartyLeader(a) && !isPartyLeader(b)) return -1;
+      if (!isPartyLeader(a) && isPartyLeader(b)) return 1;
+
+      return (a.efternamn || "").localeCompare(
+        b.efternamn || "",
+        "sv"
+      );
+    });
+
+  // Hämta partiets tre senaste voteringar
   const latestVotings = [
     ...new Map(
       allVotes.map(vote => [

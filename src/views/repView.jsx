@@ -1,10 +1,8 @@
 
-import { OpenRepButton } from "./OpenRepButton.jsx";
-
 function RepView(props) {
   const person = props.person;
 
-  // Visa listan över alla ledamöter
+  // Visa lista över alla nuvarande riksdagsledamöter
   if (!props.personId) {
     const people = [...(props.people || [])].sort((a, b) =>
       (a.efternamn || "").localeCompare(b.efternamn || "", "sv")
@@ -17,21 +15,46 @@ function RepView(props) {
         {people.length === 0 ? (
           <p>Hämtar ledamöter...</p>
         ) : (
-          <div className="rep-list">
+          <div className="rep-grid">
             {people.map(person => (
-              <div
+              <button
                 key={person.intressent_id}
-                className="rep-list-item"
+                className={
+                  person.personuppdrag?.uppdrag?.some(uppdrag =>
+                    uppdrag.typ === "partiuppdrag" &&
+                    uppdrag.roll_kod === "Partiledare" &&
+                    (!uppdrag.tom ||
+                      uppdrag.tom.slice(0, 10) >= new Date().toISOString().slice(0, 10)) &&
+                    (!uppdrag.from ||
+                      uppdrag.from.slice(0, 10) <= new Date().toISOString().slice(0, 10))
+                  )
+                    ? "rep-card leader-card"
+                    : "rep-card"
+                }
+                onClick={() =>
+                  window.location.hash =
+                    `/rep/${encodeURIComponent(person.intressent_id)}`
+                }
               >
-                <span>
-                  {person.tilltalsnamn} {person.efternamn}
-                  {" – "}{person.parti}
-                </span>
+                {person.bild_url_192 ? (
+                  <img
+                    src={person.bild_url_192}
+                    alt={`Porträtt av ${person.tilltalsnamn} ${person.efternamn}`}
+                    className="rep-card-image"
+                  />
+                ) : (
+                  <div className="rep-card-no-image">
+                    Ingen bild
+                  </div>
+                )}
 
-                <OpenRepButton
-                  personId={person.intressent_id}
-                />
-              </div>
+                <div className="rep-card-info">
+                  <strong>
+                    {person.tilltalsnamn} {person.efternamn}
+                  </strong>
+                  <span>{person.parti}</span>
+                </div>
+              </button>
             ))}
           </div>
         )}
@@ -39,7 +62,7 @@ function RepView(props) {
     );
   }
 
-  // Visa en individuell ledamot
+  // Visa individuell ledamot
   if (!person || !person.intressent_id) {
     return (
       <div>

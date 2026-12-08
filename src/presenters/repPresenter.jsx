@@ -15,29 +15,46 @@ const RepPresenter = observer(function RepPresenter(props) {
     }
   }, [props.model, personId]);
 
-  // Alla personer från API:et
   const allPeople = props.model.peopleArr || [];
-
-  // Filtrera fram personer som har ett aktivt uppdrag
-  // som riksdagsledamot
   const today = new Date().toISOString().slice(0, 10);
 
-  const currentMembers = allPeople.filter(person =>
-    person.personuppdrag?.uppdrag?.some(uppdrag =>
-      uppdrag.typ === "kammaruppdrag" &&
-      uppdrag.roll_kod === "Riksdagsledamot" &&
-      (!uppdrag.tom || uppdrag.tom >= today)
+  // Kontrollera om personen är aktiv partiledare
+  function isPartyLeader(person) {
+    return person.personuppdrag?.uppdrag?.some(uppdrag =>
+      uppdrag.typ === "partiuppdrag" &&
+      uppdrag.roll_kod === "Partiledare" &&
+      (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today) &&
+      (!uppdrag.from || uppdrag.from.slice(0, 10) <= today)
+    );
+  }
+
+  // Filtrera fram nuvarande riksdagsledamöter
+  const currentMembers = allPeople
+    .filter(person =>
+      person.personuppdrag?.uppdrag?.some(uppdrag =>
+        uppdrag.typ === "kammaruppdrag" &&
+        uppdrag.roll_kod === "Riksdagsledamot" &&
+        (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today)
+      )
     )
-  );
+    .sort((a, b) => {
+      // Partiledare först
+      if (isPartyLeader(a) && !isPartyLeader(b)) return -1;
+      if (!isPartyLeader(a) && isPartyLeader(b)) return 1;
+
+      // Därefter alfabetiskt
+      return (a.efternamn || "").localeCompare(
+        b.efternamn || "",
+        "sv"
+      );
+    });
 
   // Hitta vald ledamot
   const person = personId
     ? (
         props.model.currentPerson?.intressent_id === personId
           ? props.model.currentPerson
-          : allPeople.find(
-              p => p.intressent_id === personId
-            )
+          : allPeople.find(p => p.intressent_id === personId)
       )
     : null;
 

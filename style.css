@@ -125,3 +125,90 @@ body{
   padding: 12px;
   border-bottom: 1px solid #ddd;
 }
+
+
+.rep-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+  padding: 20px 0;
+}
+
+.rep-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.rep-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.rep-card-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.rep-card-no-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  color: #666;
+}
+
+.rep-card-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 5px;
+  text-align: center;
+}
+
+.rep-card-info strong {
+  font-size: 14px;
+}
+
+.rep-card-info span {
+  font-size: 13px;
+  color: #666;
+}
+
+
+/* Partiledarens porträttkort */
+.rep-card.leader-card {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.rep-card.leader-card .rep-card-image {
+  aspect-ratio: 1 / 1;
+}
+
+.rep-card.leader-card .rep-card-info strong {
+  font-size: 18px;
+}
+
+.rep-card.leader-card .rep-card-info span {
+  font-size: 15px;
+}
+
+@media (max-width: 500px) {
+  .rep-card.leader-card {
+    grid-column: span 1;
+    grid-row: span 1;
+  }
+}
