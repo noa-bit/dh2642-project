@@ -1021,3 +1021,106 @@ body:has(.rep-overlay:not(.inline)) {
     padding-top: 0;
   }
 }
+
+
+.calendarContainer {
+  position: relative;
+  display: inline-block;
+}
+
+.calendarToggle {
+  padding: 9px 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.calendarToggle:hover {
+  background: #f2f2f2;
+}
+
+.calendar {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  width: 280px;
+  padding: 14px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.calendarHeader h3 {
+  margin: 0;
+  font-size: 16px;
+  text-transform: capitalize;
+}
+
+.calendarHeader button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+  padding: 4px 10px;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendarWeekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 6px 0;
+}
+
+.calendarDay {
+  height: 32px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.calendarDay:hover:not(:disabled) {
+  background: #e8e8e8;
+}
+
+.calendarDay.selected {
+  background: #2563eb;
+  color: white;
+}
+
+.calendarDay.today {
+  outline: 1px solid #2563eb;
+  outline-offset: -2px;
+}
+
+.calendarDay:disabled {
+  cursor: default;
+}
+
+.timelineRow {
+  position: relative;
+}
+
+.calendarContainer {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  transform: translateY(-50%);
+}

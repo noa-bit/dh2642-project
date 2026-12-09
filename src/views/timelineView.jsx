@@ -1,3 +1,5 @@
+import { CalendarPresenter } from "../presenters/calendarPresenter.jsx";
+
 export function TimelineView(props){
     return (
       <div className="timeline">
@@ -27,6 +29,12 @@ export function TimelineView(props){
             aria-label="Nästa datum">
             <svg viewBox="0 0 10 16" aria-hidden="true"><polyline points="2,2 8,8 2,14"/></svg>
           </button>
+
+          <CalendarPresenter
+            selectedDate={props.selected}
+            availableDates={props.availableDates}
+            onSelectDateACB={props.onSelectDateACB}
+          />
         </div>
       </div>
     );
