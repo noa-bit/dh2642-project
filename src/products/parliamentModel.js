@@ -1,14 +1,33 @@
-import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
+
+import {
+  searchDocumentList,
+  searchVoteList,
+  searchDocument,
+  searchPersonList
+} from "./govSource.js";
+
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
 import { runInAction } from "mobx";
 
 export const model = {
 
-  // search params 
-  docSearchParams: { sok: "", utformat: "json", doktyp: ""},
-  voteSearchParams: { sz: "5000", utformat: "json"},
-  personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
+  // search params
+  docSearchParams: {
+    sok: "",
+    utformat: "json",
+    doktyp: ""
+  },
+
+  voteSearchParams: {
+    sz: "5000",
+    utformat: "json"
+  },
+
+  personSearchParams: {
+    utformat: "json",
+    rdlstatus: "tjanst"
+  },
 
   // promise states
   votingDocsPromiseState: {},
@@ -28,48 +47,60 @@ export const model = {
   selectedMemberSeat: 1,
   selectedDate: "",
 
-  setSelectedDate(date){ this.selectedDate = date; },
+  setSelectedDate(date) {
+    this.selectedDate = date;
+  },
 
+  setDoktyp(type) {
+    this.docSearchParams["doktyp"] = type;
+  },
 
-  
-  setDoktyp(type) { this.docSearchParams["doktyp"] = type; },
+  searchForVotingDocs() {
 
-  searchForVotingDocs(){
-   
     this.setDoktyp("votering");
 
-    //The search promise
-
-    //Saving it in the promiseState
     resolvePromise(
       searchDocumentList(this.docSearchParams),
       this.votingDocsPromiseState,
-      ()=>{
-        //Saving the specific data we are after in our votingDocsArr when the promiseState is done. 
-        if(this.votingDocsPromiseState.data){
-          this.setVotingDocsArr(this.votingDocsPromiseState.data.dokumentlista.dokument);
-        };
-   
-      });
+      () => {
+        if (this.votingDocsPromiseState.data) {
+          const documents =
+            this.votingDocsPromiseState.data.dokumentlista.dokument;
 
+          const documentsArray = Array.isArray(documents)
+            ? documents
+            : documents
+              ? [documents]
+              : [];
 
-    // I (Leo) am not sure how to do this the right way. PromiseState seems useful to gather data
-    // abt the (latest) fetch, but I think we need a bigger more "permanent" structure that collects
-    // data from multiple fetches, but does not remember everutyhin from every fetch. So now it is
-    // kind of duplicate (26 nov 12:13)
-    
+          this.setVotingDocsArr(documentsArray);
+
+          // Välj det senaste datumet med ett omröstningsprotokoll
+          const latestDate = documentsArray
+            .map(document => document.datum)
+            .filter(Boolean)
+            .sort()
+            .at(-1);
+
+          if (latestDate) {
+            this.setSelectedDate(latestDate);
+          }
+        }
+      }
+    );
   },
 
-  searchForVoteList(){
-    
+  searchForVoteList() {
 
     resolvePromise(
       searchVoteList(this.voteSearchParams),
       this.votingListPromiseState,
-      ()=>{
-        if(this.votingListPromiseState.data){
-          this.setVotesArr(this.votingListPromiseState.data.voteringlista.votering);
-                    
+      () => {
+        if (this.votingListPromiseState.data) {
+          this.setVotesArr(
+            this.votingListPromiseState.data.voteringlista.votering
+          );
+
           console.log(
             "RÖSTALTERNATIV:",
             [...new Set(this.votesArr.map(vote => vote.rost))]
@@ -89,7 +120,10 @@ export const model = {
 
           const uniqueVotings = [
             ...new Map(
-              this.votesArr.map(vote => [vote.votering_id, vote])
+              this.votesArr.map(vote => [
+                vote.votering_id,
+                vote
+              ])
             ).values()
           ];
 
@@ -106,80 +140,86 @@ export const model = {
         }
       }
     );
-
   },
 
-  searchForDocument(id){
+  searchForDocument(id) {
     resolvePromise(
       searchDocument(id),
       this.docPromiseState,
-      ()=>{
-        if(this.docPromiseState?.data?.dokumentstatus?.dokument?.html){
+      () => {
+        if (this.docPromiseState?.data?.dokumentstatus?.dokument?.html) {
+          this.setCurrentDocHtml(
+            this.docPromiseState.data.dokumentstatus.dokument.html
+          );
 
-          this.setCurrentDocHtml(this.docPromiseState.data.dokumentstatus.dokument.html);
-
-          this.setCurrentDoc(parseHtmlToJson(this.currentDocHtml));
+          this.setCurrentDoc(
+            parseHtmlToJson(this.currentDocHtml)
+          );
 
           this.currentDoc["dok_id"] = id;
-
         }
       }
     );
   },
 
-  setVotingDocsArr(arr){
+  setVotingDocsArr(arr) {
     this.votingDocsArr = [...arr];
   },
 
-  setVotesArr(arr){
+  setVotesArr(arr) {
     this.votesArr = [...arr];
   },
 
-  addToVotingsArr(arr){
-    this.votingDocsArr = [...this.votingDocsArr, ...arr];
+  addToVotingsArr(arr) {
+    this.votingDocsArr = [
+      ...this.votingDocsArr,
+      ...arr
+    ];
   },
 
-  getVotingsArr(){
+  getVotingsArr() {
     return [...this.votingDocsArr];
   },
 
-  setCurrentDocHtml(docHtml){ this.currentDocHtml = docHtml; },
+  setCurrentDocHtml(docHtml) {
+    this.currentDocHtml = docHtml;
+  },
 
-  setCurrentDoc(doc){ this.currentDoc = doc; },
+  setCurrentDoc(doc) {
+    this.currentDoc = doc;
+  },
 
-  setSelectedMemberSeat(seat){
+  setSelectedMemberSeat(seat) {
     this.selectedMemberSeat = seat;
   },
 
-  
   searchForPerson(personId) {
-  resolvePromise(
-    searchPersonList(this.personSearchParams),
-    this.personPromiseState,
-    () => {
-      if (this.personPromiseState.data) {
-        const people =
-          this.personPromiseState.data.personlista.person;
+    resolvePromise(
+      searchPersonList(this.personSearchParams),
+      this.personPromiseState,
+      () => {
+        if (this.personPromiseState.data) {
+          const people =
+            this.personPromiseState.data.personlista.person;
 
-        const personArray = Array.isArray(people)
-          ? people
-          : [people];
+          const personArray = Array.isArray(people)
+            ? people
+            : [people];
 
-        const foundPerson = personArray.find(
-          person => person.intressent_id === personId
-        );
+          const foundPerson = personArray.find(
+            person => person.intressent_id === personId
+          );
 
-        this.setCurrentPerson(foundPerson || {});
+          this.setCurrentPerson(foundPerson || {});
         }
       }
     );
   },
-
 
   setCurrentPerson(person) {
     this.currentPerson = person;
   },
-  
+
   searchForPeople() {
     resolvePromise(
       searchPersonList(this.personSearchParams),
@@ -205,5 +245,5 @@ export const model = {
 
   getCurrentMembers() {
     return this.peopleArr;
-  },
-}
+  }
+};

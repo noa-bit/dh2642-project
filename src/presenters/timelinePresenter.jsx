@@ -70,31 +70,30 @@ console.log("Valt datum:", model.selectedDate);
         ? dates[index + 1]
         : null;
 
-    return (
-      <div>
-        <div className="timelineWithCalendar">
-          <TimelineView
-            previous={previous}
-            selected={model.selectedDate}
-            week={weekNumber(model.selectedDate)}
-            next={next}
-            width={props.width}
-            availableDates={dates}
-            onPreviousACB={onPreviousACB}
-            onNextACB={onNextACB}
-            onSelectDateACB={onSelectDateACB}
-          />
-
-        </div>
-
-        <VotingsThisDayView
+  return (
+    <div className="timelinePresenter">
+      <div className="timelineWithCalendar">
+        <TimelineView
+          previous={previous}
+          selected={model.selectedDate}
+          week={weekNumber(model.selectedDate)}
+          next={next}
           width={props.width}
-          currentDoc={model.currentDoc}
-          votingDocsOnSelectedDay={votingDocsOnSelectedDay}
-          onChooseDocumentACB={onChooseDocumentACB}
+          availableDates={dates}
+          onPreviousACB={onPreviousACB}
+          onNextACB={onNextACB}
+          onSelectDateACB={onSelectDateACB}
         />
       </div>
-    );
+
+      <VotingsThisDayView
+        width={props.width}
+        currentDoc={model.currentDoc}
+        votingDocsOnSelectedDay={votingDocsOnSelectedDay}
+        onChooseDocumentACB={onChooseDocumentACB}
+      />
+    </div>
+  );
 
     function onChooseDocumentACB(id) {
       model.searchForDocument(id);
