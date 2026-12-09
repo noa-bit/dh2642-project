@@ -17,15 +17,18 @@ export const MainPresenter = observer(
   function MainPresenter(props){
     // Röstkartans bredd i pixlar, så att kalendern kan göras lika bred
     const [fanWidth, setFanWidth] = useState(null);
-
+    
+    /*
     useEffect(() => {
       props.model.searchForPeople();
     }, [props.model]);
+    */
 
     return (
       <div className="flexparent">
         <main className="main-content">
           <button onClick={()=>{props.model.searchForVotingDocs()}}>DEBUG SEARCH FOR VOTINGS</button>
+          <button onClick={()=>{props.model.searchForPeople()}}>DEBUG SEARCH FOR PEOPLE</button>
           <TimelinePresenter
             model={props.model}
             currentDoc={props.model.currentDoc}

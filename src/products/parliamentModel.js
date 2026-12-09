@@ -1,4 +1,4 @@
-import { searchDocumentList, searchVoteList, searchDocument } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
 
@@ -18,6 +18,7 @@ export const model = {
   votesArr: [],
   currentDocHtml: "",
   currentDoc: {},
+  currentPerson: {},
 
   // For showing data
   selectedMemberSeat: 1,
@@ -64,8 +65,43 @@ export const model = {
       ()=>{
         if(this.votingListPromiseState.data){
           this.setVotesArr(this.votingListPromiseState.data.voteringlista.votering);
+                    
+          console.log(
+            "RÖSTALTERNATIV:",
+            [...new Set(this.votesArr.map(vote => vote.rost))]
+          );
+
+          console.log(
+            "DE FÖRSTA 10 RÖSTPOSTERNA:",
+            this.votesArr.slice(0, 10).map(vote => ({
+              votering_id: vote.votering_id,
+              datum: vote.systemdatum,
+              namn: vote.namn,
+              parti: vote.parti,
+              rost: vote.rost,
+              votering: vote.votering
+            }))
+          );
+
+          const uniqueVotings = [
+            ...new Map(
+              this.votesArr.map(vote => [vote.votering_id, vote])
+            ).values()
+          ];
+
+          console.log(
+            "DE 10 FÖRSTA UNIKA VOTERINGARNA:",
+            uniqueVotings.slice(0, 10).map(vote => ({
+              votering_id: vote.votering_id,
+              datum: vote.systemdatum,
+              beteckning: vote.beteckning,
+              punkt: vote.punkt,
+              avser: vote.avser
+            }))
+          );
         }
-      });
+      }
+    );
 
   },
 
@@ -109,10 +145,61 @@ export const model = {
 
   setSelectedMemberSeat(seat){
     this.selectedMemberSeat = seat;
-  }
-
-
+  },
 
   
+  searchForPerson(personId) {
+  resolvePromise(
+    searchPersonList(this.personSearchParams),
+    this.personPromiseState,
+    () => {
+      if (this.personPromiseState.data) {
+        const people =
+          this.personPromiseState.data.personlista.person;
 
+        const personArray = Array.isArray(people)
+          ? people
+          : [people];
+
+        const foundPerson = personArray.find(
+          person => person.intressent_id === personId
+        );
+
+        this.setCurrentPerson(foundPerson || {});
+        }
+      }
+    );
+  },
+
+
+  setCurrentPerson(person) {
+    this.currentPerson = person;
+  },
+  
+  searchForPeople() {
+    resolvePromise(
+      searchPersonList(this.personSearchParams),
+      this.personPromiseState,
+      () => {
+        if (this.personPromiseState.data) {
+          const people =
+            this.personPromiseState.data.personlista.person;
+
+          const personArray = Array.isArray(people)
+            ? people
+            : people
+              ? [people]
+              : [];
+
+          runInAction(() => {
+            this.peopleArr = personArray;
+          });
+        }
+      }
+    );
+  },
+
+  getCurrentMembers() {
+    return this.peopleArr;
+  },
 }

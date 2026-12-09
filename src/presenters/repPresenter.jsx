@@ -9,7 +9,7 @@ const RepPresenter = observer(function RepPresenter(props) {
   useEffect(() => {
     if (personId) {
       props.model.searchForPerson(personId);
-    } else if (props.model.peopleArr.length === 0) {
+    } else if (props.model.peopleArr?.length === 0) {
       props.model.searchForPeople();
     }
   }, [props.model, personId]);
