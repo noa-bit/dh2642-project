@@ -1,21 +1,25 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson } from "./utilities.js";
+import { runInAction } from "mobx";
 
 export const model = {
 
   // search params 
   docSearchParams: { sok: "", utformat: "json", doktyp: ""},
   voteSearchParams: { sz: "5000", utformat: "json"},
+  personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
 
   // promise states
   votingDocsPromiseState: {},
   votingListPromiseState: {},
   docPromiseState: {},
+  personPromiseState: {},
 
   // data structures for gathering data from fetches
   votingDocsArr: [],
   votesArr: [],
+  peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
   currentPerson: {},

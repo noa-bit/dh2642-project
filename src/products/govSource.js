@@ -4,6 +4,7 @@ import { PROXY_URL } from "./apiConfig.js";
 const DOC_LIST_URL = PROXY_URL + "dokumentlista/";
 const DOC_URL = PROXY_URL + "dokument/";
 const VOTE_URL = PROXY_URL + "voteringlista/";
+const PERSON_LIST_URL = PROXY_URL + "personlista/";
 
 
 function respToJsonACB(resp){ 
@@ -47,7 +48,6 @@ export function searchDocument(doc_name){
 }
 
 export function searchPersonList(searchParams) {
-  const PERSON_LIST_URL = PROXY_URL + "personlista/";
 
   console.log(
     PERSON_LIST_URL + "?" +
