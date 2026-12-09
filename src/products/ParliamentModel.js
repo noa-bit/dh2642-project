@@ -19,7 +19,12 @@ export const model = {
   currentDocHtml: "",
   currentDoc: {},
 
+  // For showing data
   selectedMemberSeat: 1,
+  selectedDate: "",
+
+  setSelectedDate(date){ this.selectedDate = date; },
+
 
   
   setDoktyp(type) { this.docSearchParams["doktyp"] = type; },
@@ -105,6 +110,8 @@ export const model = {
   setSelectedMemberSeat(seat){
     this.selectedMemberSeat = seat;
   }
+
+
 
   
 

@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useState } from "react";
 import { TimelineView } from "../views/timelineView.jsx";
 import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
 import { testTimelineEvents } from "../products/testTimelineData.js";
@@ -26,7 +25,7 @@ function weekNumber(dateString) {
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
     const today = todayAsString();
-    const [selectedDate, setSelectedDate] = useState(today);
+    //const [selectedDate, setSelectedDate] = useState(today);
 
     // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
     //const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
@@ -37,11 +36,11 @@ export const TimelinePresenter = observer(
     const votingDocsOnSelectedDay = [...new Set([...props.model.votingDocsArr])].filter(isSelectedDate);
 
     function isSelectedDate(votingDoc){
-      return votingDoc.datum === selectedDate;
+      return votingDoc.datum === props.model.selectedDate;
     }
 
 
-    const index = dates.indexOf(selectedDate);
+    const index = dates.indexOf(props.model.selectedDate);
     const previous = (index > 0) ? dates[index - 1] : null;
     const next = (index < dates.length - 1) ? dates[index + 1] : null;
 
@@ -49,8 +48,8 @@ export const TimelinePresenter = observer(
       <div>
         <TimelineView
           previous={previous}
-          selected={selectedDate}
-          week={weekNumber(selectedDate)}
+          selected={props.model.selectedDate}
+          week={weekNumber(props.model.selectedDate)}
           next={next}
           width={props.width}
           onPreviousACB={onPreviousACB}
@@ -74,13 +73,13 @@ export const TimelinePresenter = observer(
       return element.datum;
     }
     function onPreviousACB(){
-      if (previous) setSelectedDate(previous);
+      if (previous) props.modelsetSelectedDate(previous);
     }
     function onNextACB(){
-      if (next) setSelectedDate(next);
+      if (next) props.model.setSelectedDate(next);
     }
     function onSelectDateACB(date){
-      setSelectedDate(date);
+      props.model.setSelectedDate(date);
     }
   }
 );
