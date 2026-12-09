@@ -1,85 +1,191 @@
+
 import { observer } from "mobx-react-lite";
 import { TimelineView } from "../views/timelineView.jsx";
 import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
-import { testTimelineEvents } from "../products/testTimelineData.js";
 
-function todayAsString() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return now.getFullYear() + "-" + month + "-" + day;
-}
-
-// Veckonummer enligt ISO 8601 (som i svenska kalendrar: veckan börjar på måndag,
-// vecka 1 är veckan med årets första torsdag)
+// Veckonummer enligt ISO 8601
 function weekNumber(dateString) {
+  if (!dateString) return "";
+
   const date = new Date(dateString + "T12:00:00");
   const dayOfWeek = (date.getDay() + 6) % 7;
+
   date.setDate(date.getDate() - dayOfWeek + 3);
-  const firstThursday = new Date(date.getFullYear(), 0, 4, 12);
-  const firstThursdayDay = (firstThursday.getDay() + 6) % 7;
-  firstThursday.setDate(firstThursday.getDate() - firstThursdayDay + 3);
-  return 1 + Math.round((date - firstThursday) / (7 * 24 * 60 * 60 * 1000));
+
+  const firstThursday = new Date(
+    date.getFullYear(),
+    0,
+    4,
+    12
+  );
+
+  const firstThursdayDay =
+    (firstThursday.getDay() + 6) % 7;
+
+  firstThursday.setDate(
+    firstThursday.getDate() - firstThursdayDay + 3
+  );
+
+  return (
+    1 +
+    Math.round(
+      (date - firstThursday) /
+        (7 * 24 * 60 * 60 * 1000)
+    )
+  );
 }
 
 export const TimelinePresenter = observer(
-  function TimelinePresenter(props){
-    const today = todayAsString();
-    //const [selectedDate, setSelectedDate] = useState(today);
+  function TimelinePresenter(props) {
+    const model = props.model;
 
-    // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
-    //const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
-    
-    const dates = [...new Set([...props.model.votingDocsArr.map(getDateACB)])].sort();
-    
-    // To get the documents for the selected day. 
-    const votingDocsOnSelectedDay = [...new Set([...props.model.votingDocsArr])].filter(isSelectedDate);
+    const dates = [
+      ...new Set(
+        model.votingDocsArr
+          .map(doc => doc.datum)
+          .filter(Boolean)
+      )
+    ].sort();
 
-    function isSelectedDate(votingDoc){
-      return votingDoc.datum === props.model.selectedDate;
+    const selectedDate =
+      model.selectedDate ||
+      dates[dates.length - 1] ||
+      "";
+
+    // Filtrera efter utskott
+    let filteredDocuments = model.votingDocsArr.filter(
+      doc =>
+        !model.selectedCommittee ||
+        doc.organ === model.selectedCommittee
+    );
+
+    // Filtrera efter resultat
+    if (model.selectedResult) {
+      filteredDocuments = filteredDocuments.filter(
+        doc =>
+          documentHasResult(
+            doc,
+            model.selectedResult
+          )
+      );
     }
 
+    // Visa endast protokoll från valt datum
+    const votingDocsOnSelectedDay =
+      filteredDocuments.filter(
+        doc => doc.datum === selectedDate
+      );
 
-    const index = dates.indexOf(props.model.selectedDate);
-    const previous = (index > 0) ? dates[index - 1] : null;
-    const next = (index < dates.length - 1) ? dates[index + 1] : null;
+    const index = dates.indexOf(selectedDate);
+
+    const previous =
+      index > 0 ? dates[index - 1] : null;
+
+    const next =
+      index >= 0 && index < dates.length - 1
+        ? dates[index + 1]
+        : null;
 
     return (
       <div>
         <TimelineView
           previous={previous}
-          selected={props.model.selectedDate}
-          week={weekNumber(props.model.selectedDate)}
+          selected={selectedDate}
+          week={weekNumber(selectedDate)}
           next={next}
           width={props.width}
           onPreviousACB={onPreviousACB}
           onNextACB={onNextACB}
-          onSelectDateACB={onSelectDateACB}/>
+          onSelectDateACB={onSelectDateACB}
+        />
+
         <VotingsThisDayView
           width={props.width}
-          currentDoc={props.model.currentDoc}
-          votingDocsOnSelectedDay={votingDocsOnSelectedDay} 
+          currentDoc={model.currentDoc}
+          votingDocsOnSelectedDay={
+            votingDocsOnSelectedDay
+          }
           onChooseDocumentACB={onChooseDocumentACB}
-         />
+        />
       </div>
-      
     );
-    function onChooseDocumentACB(id){
-      console.log(id);
-      props.model.searchForDocument(id);
+
+    function documentHasResult(doc, selectedResult) {
+      const matchingVotes = model.votesArr.filter(
+        vote =>
+          vote.systemdatum?.slice(0, 10) === doc.datum &&
+          vote.beteckning === doc.beteckning
+      );
+
+      const votings = Object.values(
+        matchingVotes.reduce((result, vote) => {
+          if (!vote.votering_id) {
+            return result;
+          }
+
+          if (!result[vote.votering_id]) {
+            result[vote.votering_id] = {
+              ja: 0,
+              nej: 0
+            };
+          }
+
+          if (vote.rost === "Ja") {
+            result[vote.votering_id].ja++;
+          }
+
+          if (vote.rost === "Nej") {
+            result[vote.votering_id].nej++;
+          }
+
+          return result;
+        }, {})
+      );
+
+      if (votings.length === 0) {
+        return false;
+      }
+
+      // Ett matchande röstresultat räcker
+      if (selectedResult === "ja") {
+        return votings.some(
+          voting => voting.ja > voting.nej
+        );
+      }
+
+      if (selectedResult === "nej") {
+        return votings.some(
+          voting => voting.nej > voting.ja
+        );
+      }
+
+      if (selectedResult === "lika") {
+        return votings.some(
+          voting => voting.ja === voting.nej
+        );
+      }
+
+      return true;
     }
 
-    function getDateACB(element){
-      return element.datum;
+    function onChooseDocumentACB(id) {
+      model.searchForDocument(id);
     }
-    function onPreviousACB(){
-      if (previous) props.modelsetSelectedDate(previous);
+
+    function onPreviousACB() {
+      if (previous) {
+        model.setSelectedDate(previous);
+      }
     }
-    function onNextACB(){
-      if (next) props.model.setSelectedDate(next);
+
+    function onNextACB() {
+      if (next) {
+        model.setSelectedDate(next);
+      }
     }
-    function onSelectDateACB(date){
-      props.model.setSelectedDate(date);
+
+    function onSelectDateACB(date) {
+      model.setSelectedDate(date);
     }
   }
 );

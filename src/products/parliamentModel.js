@@ -28,9 +28,31 @@ export const model = {
   selectedMemberSeat: 1,
   selectedDate: "",
 
+  // Votings filters
+  selectedResult: "",
+  selectedCommittee: "",
+  selectedType: "",
+
   setSelectedDate(date){ this.selectedDate = date; },
 
+  // Votings filter methods
+  setSelectedResult(result) {
+    this.selectedResult = result;
+  },
 
+  setSelectedCommittee(committee) {
+    this.selectedCommittee = committee;
+  },
+
+  setSelectedType(type) {
+    this.selectedType = type;
+  },
+
+  resetVotingsFilters() {
+    this.selectedResult = "";
+    this.selectedCommittee = "";
+    this.selectedType = "";
+  },
   
   setDoktyp(type) { this.docSearchParams["doktyp"] = type; },
 
@@ -60,54 +82,44 @@ export const model = {
     
   },
 
-  searchForVoteList(){
-    
+ 
+searchForVoteList() {
+  console.log("STARTAR HÄMTNING AV RÖSTLISTA");
+  console.log("SÖKPARAMETRAR:", this.voteSearchParams);
 
-    resolvePromise(
-      searchVoteList(this.voteSearchParams),
-      this.votingListPromiseState,
-      ()=>{
-        if(this.votingListPromiseState.data){
-          this.setVotesArr(this.votingListPromiseState.data.voteringlista.votering);
-                    
-          console.log(
-            "RÖSTALTERNATIV:",
-            [...new Set(this.votesArr.map(vote => vote.rost))]
+  resolvePromise(
+    searchVoteList(this.voteSearchParams),
+    this.votingListPromiseState,
+    () => {
+      console.log(
+        "SVAR FRÅN RÖST-API:",
+        this.votingListPromiseState.data
+      );
+
+      const data = this.votingListPromiseState.data;
+
+      if (data) {
+        console.log("NYCKLAR I API-SVARET:", Object.keys(data));
+
+        const votes = data?.voteringlista?.votering;
+
+        console.log("RÖSTPOSTER FRÅN API:", votes);
+
+        if (votes) {
+          this.setVotesArr(
+            Array.isArray(votes) ? votes : [votes]
           );
 
           console.log(
-            "DE FÖRSTA 10 RÖSTPOSTERNA:",
-            this.votesArr.slice(0, 10).map(vote => ({
-              votering_id: vote.votering_id,
-              datum: vote.systemdatum,
-              namn: vote.namn,
-              parti: vote.parti,
-              rost: vote.rost,
-              votering: vote.votering
-            }))
-          );
-
-          const uniqueVotings = [
-            ...new Map(
-              this.votesArr.map(vote => [vote.votering_id, vote])
-            ).values()
-          ];
-
-          console.log(
-            "DE 10 FÖRSTA UNIKA VOTERINGARNA:",
-            uniqueVotings.slice(0, 10).map(vote => ({
-              votering_id: vote.votering_id,
-              datum: vote.systemdatum,
-              beteckning: vote.beteckning,
-              punkt: vote.punkt,
-              avser: vote.avser
-            }))
+            "ANTAL SPARADE RÖSTPOSTER:",
+            this.votesArr.length
           );
         }
       }
-    );
+    }
+  );
+},
 
-  },
 
   searchForDocument(id){
     resolvePromise(
@@ -121,6 +133,8 @@ export const model = {
           this.setCurrentDoc(parseHtmlToJson(this.currentDocHtml));
 
           this.currentDoc["dok_id"] = id;
+          console.log("PARSED PROTOKOLL:", this.currentDoc);
+          console.log("HTML PROTOKOLL:", this.currentDocHtml);
 
         }
       }
