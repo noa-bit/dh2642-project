@@ -1,10 +1,11 @@
 
 import { PROXY_URL } from "./apiConfig.js";
+import { RIKSDAGEN_URL } from "./apiConfig.js";
 
-const DOC_LIST_URL = PROXY_URL + "dokumentlista/";
-const DOC_URL = PROXY_URL + "dokument/";
-const VOTE_URL = PROXY_URL + "voteringlista/";
-const PERSON_LIST_URL = PROXY_URL + "personlista/";
+const DOC_LIST_URL = PROXY_URL + RIKSDAGEN_URL + "dokumentlista/";
+const DOC_URL = PROXY_URL + RIKSDAGEN_URL + "dokument/";
+const VOTE_URL = PROXY_URL + RIKSDAGEN_URL + "voteringlista/";
+const PERSON_LIST_URL = PROXY_URL + RIKSDAGEN_URL + "personlista/";
 
 
 function respToJsonACB(resp){ 
