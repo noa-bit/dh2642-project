@@ -1,6 +1,5 @@
-// functions/riksdagen/client.js
-// The only file that talks to data.riksdagen.se. Handles the API's quirks
-// so the type files get clean arrays and clear errors.
+//The only file that talks to data.riksdagen.se. 
+// Handles the API response so the type files get clean arrays and clear errors.
 
 const RIKSDAGEN_URL = "https://data.riksdagen.se/";
 const TIMEOUT_MS = 15000;

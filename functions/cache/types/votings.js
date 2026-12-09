@@ -1,6 +1,4 @@
-// functions/cache/types/votings.js
 // The votings type: how to fetch one voting and what to store.
-// The engine does everything generic: lock, status, fetchedAt, schemaVersion, writing.
 
 import { getDocument, getVoteRows } from "../../riksdagen/client.js";
 
