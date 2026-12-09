@@ -6,7 +6,7 @@ function OpenRepButton(props) {
 
   function openRep() {
     console.log("ID som skickas:", props.personId);
-    navigate(`/rep/${encodeURIComponent(props.personId)}`);
+    navigate({ search: `?rep=${encodeURIComponent(props.personId)}` });
   }
 
   return (

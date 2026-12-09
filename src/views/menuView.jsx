@@ -3,16 +3,16 @@ function MenuView(props) {
     props.onNavigateACB("/");
   }
 
-  function repsClickACB() {
-    props.onNavigateACB("/rep");
-  }
-
   function partyClickACB() {
     props.onNavigateACB("/party");
   }
 
   function buttonClass(path) {
-    if (props.currentPath === path) {
+    const active = path === "/"
+      ? props.currentPath === "/"
+      : props.currentPath.startsWith(path);
+
+    if (active) {
       return "menuButtons menuButtonActive";
     }
     return "menuButtons";
@@ -22,10 +22,9 @@ function MenuView(props) {
     <div className="menuFrame">
       <div className="menuButtonGroup">
         <button onClick={homeClickACB} className={buttonClass("/")}>Home</button>
-        <button onClick={repsClickACB} className={buttonClass("/rep")}>Reps</button>
         <button onClick={partyClickACB} className={buttonClass("/party")}>Party</button>
       </div>
-      <img className="menuImage" src="/placeholder.svg" alt="Logotyp" />
+      <img className="menuImage" src="/logo.svg" alt="Logotyp" />
     </div>
   );
 }

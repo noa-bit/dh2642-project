@@ -1,5 +1,5 @@
 import { observer } from "mobx-react-lite";
-import { createHashRouter, RouterProvider } from "react-router-dom";
+import { createHashRouter, RouterProvider, Outlet } from "react-router-dom";
 
 import { MainPresenter } from "../presenters/mainPresenter.jsx";
 import { DocPresenter } from "../presenters/docPresenter.jsx";
@@ -11,28 +11,31 @@ const App = observer(function AppRoot(props) {
   function makeRouter(model) {
     return createHashRouter([
       {
-        path: "/",
-        element: <MainPresenter model={model} />,
-      },
-      {
-        path: "/doc",
-        element: <DocPresenter model={model} />,
-      },
-      {
-        path: "/party",
-        element: <PartyPresenter model={model} />,
-      },
-      {
-        path: "/party/:partyCode",
-        element: <PartyPresenter model={model} />,
-      },
-      {
-        path: "/rep",
-        element: <RepPresenter model={model} />,
-      },
-      {
-        path: "/rep/:personId",
-        element: <RepPresenter model={model} />,
+        // Alla sidor kan visa en ledamot som overlay via ?rep=<id>
+        element: (
+          <>
+            <Outlet />
+            <RepPresenter model={model} />
+          </>
+        ),
+        children: [
+          {
+            path: "/",
+            element: <MainPresenter model={model} />,
+          },
+          {
+            path: "/doc",
+            element: <DocPresenter model={model} />,
+          },
+          {
+            path: "/party",
+            element: <PartyPresenter model={model} />,
+          },
+          {
+            path: "/party/:partyCode",
+            element: <PartyPresenter model={model} />,
+          },
+        ],
       },
     ]);
   }

@@ -5,6 +5,11 @@
     --calendar-box-selected: #d6d6d6;
     --calendar-muted-text: #8a8a8a;
     --calendar-disabled: #cccccc;
+    --radius: 3px;
+    --vote-yes: #43A968;
+    --vote-no: #E34545;
+    --vote-abstains: #F2C83E;
+    --vote-absent: #D9D9D9;
 }
 
 html{
@@ -47,8 +52,9 @@ button{
     }
 
     .menuImage{
-        width: 32px;
-        height: 32px;
+        display: block;
+        width: auto;
+        height: 24px;
     }
 
     .menuButtons{
@@ -149,7 +155,7 @@ button{
     max-width: 100px;
     padding: 4px 4px;
     border: none;
-    border-radius: 0;
+    border-radius: var(--radius);
     background-color: var(--calendar-box);
     color: var(--calendar-muted-text);
     font-family: inherit;
@@ -345,7 +351,7 @@ button{
     gap: 6px;
     min-width: 120px;
     padding: 12px 14px;
-    border-radius: 6px;
+    border-radius: var(--radius);
     background-color: #dcdcdc;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     color: var(--text-color);
@@ -373,7 +379,7 @@ button{
     width: 72px;
     height: 88px;
     margin-bottom: 4px;
-    border-radius: 4px;
+    border-radius: var(--radius);
     object-fit: cover;
   }
 
@@ -391,7 +397,7 @@ button{
   .seatTooltipPartyLogo{
     width: 18px;
     height: 18px;
-    border-radius: 3px;
+    border-radius: var(--radius);
     object-fit: contain;
   }
 
@@ -402,7 +408,7 @@ button{
 
   .seatTooltipVoteValue{
     padding: 1px 6px;
-    border-radius: 8px;
+    border-radius: var(--radius);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
     color: var(--text-color);
   }
@@ -413,16 +419,16 @@ button{
   }
 
   .vote-yes{
-    background-color: #43A968;
+    background-color: var(--vote-yes);
   }
   .vote-no{
-    background-color: #E34545;
+    background-color: var(--vote-no);
   }
   .vote-abstains{
-    background-color: #F2C83E;
+    background-color: var(--vote-abstains);
   }
   .vote-absent{
-    background-color: #D9D9D9;
+    background-color: var(--vote-absent);
   }
 
   @media (max-width: 1200px){
@@ -438,147 +444,580 @@ button{
   }
 }
 
+/* ===== Partivy ===== */
+
 .party-view {
-  padding: 20px;
+  --party-color: #E8112D;
+  --card-bg: #f0f0f0;
+  --card-bg-strong: #e2e2e2;
+  --muted-text: #6b6b6b;
+
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
 }
 
 .party-navigation {
   display: flex;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin: 20px 0 30px;
+  gap: 18px;
 }
 
-.party-button {
-  padding: 12px 22px;
-  border: 2px solid #444;
-  border-radius: 6px;
-  background-color: white;
-  color: #222;
-  font-weight: bold;
+.party-logo {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  /* Partifärgen bakom loggan, så att loggans mjuka kant inte får en ljus ring */
+  background-color: var(--logo-color);
+  color: var(--logo-text);
+  font-weight: 700;
+  font-size: 0.95rem;
   cursor: pointer;
-  transition: 0.2s;
+  opacity: 0.4;
+  transition: opacity 0.2s, transform 0.2s;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
 }
 
-.party-button:hover:not(:disabled) {
-  background-color: #e5e5e5;
+.party-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.party-button.active,
-.party-button:disabled {
-  background-color: #333;
-  color: white;
-  border-color: #333;
-  cursor: default;
+.party-logo:hover,
+.party-logo:focus-visible {
+  opacity: 0.8;
+  transform: scale(1.06);
+}
+
+.party-logo.active {
   opacity: 1;
+  cursor: default;
+  transform: none;
 }
 
-.party-information {
-  padding: 20px;
-  background-color: #f2f2f2;
-  border-radius: 8px;
-  margin-bottom: 30px;
+.party-header {
+  text-align: center;
+  margin: 28px 0 32px;
 }
 
-.party-member {
+.party-header h1 {
+  margin: 0;
+  font-size: 1.9rem;
+}
+
+.party-header p {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
+.party-section {
+  margin-bottom: 40px;
+}
+
+.party-section-title {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 15px;
-  padding: 12px;
-  border-bottom: 1px solid #ddd;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1.25rem;
 }
 
+.party-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--party-color);
+  color: var(--party-text, white);
+  font-size: 1rem;
+}
 
-.rep-grid {
+.party-empty {
+  color: var(--muted-text);
+}
+
+/* Voteringskort */
+
+.party-votings {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 20px;
-  padding: 20px 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.rep-card {
+.party-voting-card {
+  position: relative;
+  padding: 14px 12px 14px;
+  background-color: var(--card-bg-strong);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  color: var(--text-color);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.party-voting-card:hover {
+  background-color: var(--card-bg);
+  border-color: #e0e0e0;
+  color: var(--muted-text);
+}
+
+.party-voting-card .party-voting-swatch {
+  transition: opacity 0.2s;
+}
+
+.party-voting-card:hover .party-voting-swatch {
+  opacity: 0.55;
+}
+
+.party-voting-date {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.75rem;
+}
+
+.party-voting-card h3 {
+  margin: 14px 0 0;
+  font-size: 1.4rem;
+}
+
+.party-voting-point {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.party-voting-description {
+  margin: 6px 0 14px;
+  font-size: 0.85rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.party-voting-results {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.7rem;
+}
+
+.party-voting-results li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.party-voting-swatch {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.party-voting-swatch.vote-yes { background-color: var(--vote-yes); }
+.party-voting-swatch.vote-no { background-color: var(--vote-no); }
+.party-voting-swatch.vote-abstains { background-color: var(--vote-abstains); }
+.party-voting-swatch.vote-absent { background-color: var(--vote-absent); }
+
+/* Ledamotskort */
+
+.party-members-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.party-member-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  overflow: hidden;
-  background: white;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  background-color: var(--card-bg-strong);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  color: var(--text-color);
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
-.rep-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+.party-member-card:hover,
+.party-member-card:focus-visible {
+  background-color: var(--card-bg);
+  border-color: #e0e0e0;
+  color: var(--muted-text);
+  transform: translateY(-2px);
 }
 
-.rep-card-image {
+.party-member-card img,
+.party-member-card .party-member-no-image {
+  transition: opacity 0.2s;
+}
+
+.party-member-card:hover img,
+.party-member-card:focus-visible img,
+.party-member-card:hover .party-member-no-image,
+.party-member-card:focus-visible .party-member-no-image {
+  opacity: 0.55;
+}
+
+.party-member-card img,
+.party-member-no-image {
   width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 15%;
+  border-radius: var(--radius);
 }
 
-.rep-card-no-image {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+.party-member-no-image {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eee;
-  color: #666;
+  background-color: #ddd;
+  color: var(--muted-text);
+  font-size: 0.75rem;
 }
 
-.rep-card-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 12px 5px;
-  text-align: center;
+.party-member-card strong {
+  font-size: 0.7rem;
 }
 
-.rep-card-info strong {
-  font-size: 14px;
-}
-
-.rep-card-info span {
-  font-size: 13px;
-  color: #666;
-}
-
-
-/* Partiledarens porträttkort */
-.rep-card.leader-card {
+.party-member-card.leader {
   grid-column: span 2;
   grid-row: span 2;
+  justify-content: center;
+  padding: 14px 20px 20px;
 }
 
-.rep-card.leader-card .rep-card-image {
-  aspect-ratio: 1 / 1;
+.party-member-card.leader strong {
+  margin-top: 8px;
+  font-size: 1.2rem;
 }
 
-.rep-card.leader-card .rep-card-info strong {
-  font-size: 18px;
+.party-member-card.leader span {
+  margin-top: -4px;
+  font-size: 0.95rem;
 }
 
-.rep-card.leader-card .rep-card-info span {
-  font-size: 15px;
+.party-show-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0 auto;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  /* Ligger ovanpå ledamotsrutan så att den går att klicka även när den är öppen */
+  position: relative;
+  z-index: 11;
 }
 
-@media (max-width: 500px) {
-  .rep-card.leader-card {
-    grid-column: span 1;
-    grid-row: span 1;
+.party-show-more-arrow {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+@media (max-width: 760px) {
+  .party-votings {
+    grid-template-columns: 1fr;
+  }
+
+  .party-members-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-.voting-description {
-  font-size: 12px;
-  color: #666;
-  margin: 4px 0 12px 0;
-  line-height: 1.4;
+@media (max-width: 480px) {
+  .party-navigation {
+    gap: 10px;
+  }
+
+  .party-logo {
+    width: 38px;
+    height: 38px;
+    font-size: 0.8rem;
+  }
+
+  .party-members-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ===== Ledamot-overlay ===== */
+
+body:has(.rep-overlay:not(.inline)) {
+  overflow: hidden;
+}
+
+.rep-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(13, 27, 54, 0.35);
+}
+
+/* På partisidan: rutan läggs rakt över ledamöterna */
+.party-members-section {
+  position: relative;
+  scroll-margin-top: 20px;
+}
+
+.rep-overlay.inline {
+  /* top och height sätts inline till radparet man klickade i */
+  position: absolute;
+  left: 0;
+  right: 0;
+  /* Nollställ inset: 0 från .rep-overlay, annars täcker det osynliga lagret
+     allt under rutan och fångar klicken på ledamotskorten */
+  bottom: auto;
+  z-index: 10;
+  display: block;
+  padding: 0;
+  background-color: transparent;
+  scroll-margin-top: 20px;
+}
+
+.rep-overlay.inline .rep-modal {
+  width: 100%;
+  max-height: none;
+  box-shadow: none;
+}
+
+/* Rutan är exakt två ledamotsrader hög: bilden fyller höjden */
+.rep-overlay.inline.sized .rep-modal {
+  /* Minst två rader hög, men växer nedåt om innehållet behöver mer plats */
+  min-height: var(--rows-height);
+  padding: 16px;
+}
+
+.rep-overlay.inline.sized .rep-modal-content {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Bilden är lika hög som två rader (minus rutans padding) */
+.rep-overlay.inline.sized .rep-modal-image {
+  height: calc(var(--rows-height) - 32px);
+  width: auto;
+  max-width: 260px;
+}
+
+/* Lika bred som ledamotsrutnätet på partisidan (960px - 2 * 20px padding) */
+.rep-modal {
+  position: relative;
+  width: min(920px, 100%);
+  /* Overlayen ska aldrig gå att scrolla */
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 24px;
+  background-color: white;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.rep-modal-inner {
+  position: relative;
+}
+
+.rep-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: var(--calendar-box);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rep-close:hover {
+  background-color: var(--calendar-box-selected);
+}
+
+.rep-loading {
+  margin: 40px 0;
+  text-align: center;
+}
+
+.rep-modal-content {
+  display: grid;
+  /* Inforutornas underkant linjerar alltid med bildens underkant */
+  align-items: end;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.rep-modal-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius);
+}
+
+/* Omslaget ska inte påverka layouten: bilden beter sig som ett direkt barn */
+.rep-modal-image-wrap {
+  display: contents;
+}
+
+.rep-modal-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--calendar-box);
+  color: var(--calendar-muted-text);
+}
+
+.rep-modal-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 40px;
+}
+
+.rep-modal-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rep-modal-name h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.rep-modal-party-logo {
+  position: relative;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background-color: var(--party-color);
+  color: var(--party-text, white);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.rep-modal-party-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rep-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rep-tag {
+  padding: 6px 12px;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: var(--calendar-box);
+  font-size: 0.8rem;
+}
+
+.rep-modal-boxes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rep-box {
+  padding: 14px 14px 16px;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #e2e2e2;
+  font-size: 0.8rem;
+}
+
+.rep-box h3 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+}
+
+.rep-box p {
+  margin: 0 0 4px;
+}
+
+.rep-assignments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rep-assignments li {
+  position: relative;
+  padding-left: 16px;
+  margin-bottom: 4px;
+}
+
+.rep-assignments li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 7px;
+  height: 7px;
+  background-color: var(--party-color);
+}
+
+@media (max-width: 640px) {
+  .rep-modal-content,
+  .rep-modal-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-modal-image {
+    max-width: 200px;
+  }
+
+  .rep-modal-info {
+    padding-top: 0;
+  }
 }

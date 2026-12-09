@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 import { MenuView } from "../views/menuView.jsx";
 
 function getCurrentPath() {
-  return window.location.hash.slice(1) || "/";
+  // Ta bort ?rep=... så att menyn bara ser själva sidan
+  return window.location.hash.slice(1).split("?")[0] || "/";
 }
 
 const MenuPresenter = observer(function MenuPresenter(props) {

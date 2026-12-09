@@ -5,17 +5,17 @@ import { useEffect, useMemo, useState } from "react";
 import { PartyView } from "../views/partyView.jsx";
 import { searchDocument } from "../products/govSource.js";
 import { parseHtmlToJson } from "../products/utilities.js";
+import { parties, getAssignments, getLeaderRole } from "../products/parties.js";
+import { RepPresenter } from "./repPresenter.jsx";
 
-const parties = [
-  { code: "S", name: "Socialdemokraterna" },
-  { code: "M", name: "Moderaterna" },
-  { code: "SD", name: "Sverigedemokraterna" },
-  { code: "C", name: "Centerpartiet" },
-  { code: "V", name: "Vänsterpartiet" },
-  { code: "KD", name: "Kristdemokraterna" },
-  { code: "L", name: "Liberalerna" },
-  { code: "MP", name: "Miljöpartiet" }
-];
+// Antal ledamöter som visas från början och per klick på "visa mer"
+// Rutnätet har 6 kolumner och varje ledarkort tar 2x2 rutor. Från början visas
+// två fulla rader: 12 rutor minus 4 per ledare (1 ledare -> 8, 2 språkrör -> 4).
+const MEMBERS_PER_PAGE = 12;
+
+function initialMemberCount(leaderCount) {
+  return Math.max(MEMBERS_PER_PAGE - 4 * leaderCount, 0);
+}
 
 const PartyPresenter = observer(function PartyPresenter(props) {
   console.log("PARTYPRESENTER KÖRS!");
@@ -24,9 +24,19 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const navigate = useNavigate();
 
   const [documentTitles, setDocumentTitles] = useState({});
+  // Antal gånger man klickat "visa mer"
+  const [extraPages, setExtraPages] = useState(0);
+  // Var ledamotsrutan ska ligga i ledamotssektionen (px): alltid över ett radpar
+  const [repPosition, setRepPosition] = useState(null);
 
   const selectedParty =
-    parties.find(party => party.code === partyCode) || parties[0];
+    parties.find(party => party.code === partyCode) ||
+    parties.find(party => party.code === "S");
+
+  // Börja om med få ledamöter när man byter parti
+  useEffect(() => {
+    setExtraPages(0);
+  }, [selectedParty.code]);
 
   useEffect(() => {
     if (props.model.peopleArr.length === 0) {
@@ -45,18 +55,13 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   console.log("ANTAL RÖSTER I MODELLEN:", allVotes.length);
 
   function isPartyLeader(person) {
-    return person.personuppdrag?.uppdrag?.some(uppdrag =>
-      uppdrag.typ === "partiuppdrag" &&
-      uppdrag.roll_kod === "Partiledare" &&
-      (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today) &&
-      (!uppdrag.from || uppdrag.from.slice(0, 10) <= today)
-    );
+    return getLeaderRole(person) !== null;
   }
 
   const partyMembers = allMembers
     .filter(person => {
       const hasCurrentChamberAssignment =
-        person.personuppdrag?.uppdrag?.some(uppdrag =>
+        getAssignments(person).some(uppdrag =>
           uppdrag.typ === "kammaruppdrag" &&
           uppdrag.roll_kod === "Riksdagsledamot" &&
           (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today)
@@ -227,17 +232,65 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     rubrik: documentTitles[voting.dok_id] || null
   }));
 
+  // Partiledare, eller båda språkrören för MP, visas som stora kort först
+  const leaders = partyMembers
+    .filter(isPartyLeader)
+    .map(person => ({ person, role: getLeaderRole(person) }));
+  const otherMembers = partyMembers.filter(person => !isPartyLeader(person));
+  const visibleMembers =
+    initialMemberCount(leaders.length) + extraPages * MEMBERS_PER_PAGE;
+
   function onChoosePartyACB(code) {
     navigate(`/party/${code}`);
+  }
+
+  // Öppnar ledamotens overlay ovanpå partisidan
+  // Räknar ut vilket radpar (rad 1-2, 3-4, ...) kortet ligger i, så att
+  // ledamotsrutan alltid täcker exakt två rader i rutnätet
+  function getRowPairPosition(card) {
+    // offsetTop/offsetHeight påverkas inte av hover-lyftet (transform)
+    const cards = [...card.parentElement.children];
+    const rowTops = [...new Set(cards.map(c => c.offsetTop))].sort((a, b) => a - b);
+
+    const rowIndex = rowTops.indexOf(card.offsetTop);
+    const firstRow = rowIndex - (rowIndex % 2);
+    const lastRow = Math.min(firstRow + 1, rowTops.length - 1);
+
+    const top = rowTops[firstRow];
+    const bottom = Math.max(
+      ...cards
+        .filter(c => c.offsetTop === rowTops[lastRow])
+        .map(c => c.offsetTop + c.offsetHeight)
+    );
+
+    // Måtten avrundas till hela pixlar, så lägg till lite marginal
+    // så att inga kortkanter skymtar fram (mellanrummet mellan rader är 12px)
+    const margin = 2;
+    return { top: top - margin, height: bottom - top + 2 * margin };
+  }
+
+  function onChooseMemberACB(id, card) {
+    setRepPosition(card ? getRowPairPosition(card) : null);
+    navigate({ search: `?rep=${encodeURIComponent(id)}` });
+  }
+
+  function onShowMoreACB() {
+    setExtraPages(pages => pages + 1);
   }
 
   return (
     <PartyView
       parties={parties}
       selectedParty={selectedParty}
-      partyMembers={partyMembers}
+      leaders={leaders}
+      members={otherMembers.slice(0, visibleMembers)}
+      memberCount={partyMembers.length}
+      hasMoreMembers={otherMembers.length > visibleMembers}
       latestVotings={votingsWithTitles}
       onChoosePartyACB={onChoosePartyACB}
+      onChooseMemberACB={onChooseMemberACB}
+      onShowMoreACB={onShowMoreACB}
+      repOverlay={<RepPresenter model={props.model} inline position={repPosition} />}
     />
   );
 });
