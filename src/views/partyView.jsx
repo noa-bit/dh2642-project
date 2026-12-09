@@ -1,144 +1,152 @@
+import { portraitErrorACB } from "./portraitFallback.js";
 
 function PartyView(props) {
   const selectedParty = props.selectedParty;
-  const partyMembers = props.partyMembers || [];
+  const leaders = props.leaders || [];
+  const members = props.members || [];
   const latestVotings = props.latestVotings || [];
 
-  const today = new Date().toISOString().slice(0, 10);
-
-  function isPartyLeader(person) {
-    const assignments = person.personuppdrag?.uppdrag || [];
-
-    return assignments.some(uppdrag =>
-      uppdrag.typ === "partiuppdrag" &&
-      uppdrag.roll_kod === "Partiledare" &&
-      (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today) &&
-      (!uppdrag.from || uppdrag.from.slice(0, 10) <= today)
-    );
-  }
-
   return (
-    <div className="party-view">
-      <h1>Riksdagens partier</h1>
+    <div className="party-view" style={{ "--party-color": selectedParty.color, "--party-text": selectedParty.textColor }}>
+      <nav className="party-navigation">
+        {props.parties.map(renderPartyLogoCB)}
+      </nav>
 
-      <div className="party-navigation">
-        {props.parties.map(party => (
-          <button
-            key={party.code}
-            onClick={() => props.onChoosePartyACB(party.code)}
-            disabled={party.code === selectedParty.code}
-            className={
-              party.code === selectedParty.code
-                ? "party-button active"
-                : "party-button"
-            }
-          >
-            {party.code}
-          </button>
-        ))}
-      </div>
+      <header className="party-header">
+        <h1>{selectedParty.name} ({selectedParty.code})</h1>
+        <p>{selectedParty.description}</p>
+      </header>
 
-      <section className="party-information">
-        <h2>{selectedParty.name}</h2>
+      <section className="party-section">
+        <h2 className="party-section-title">
+          <span className="party-count">{latestVotings.length}</span>
+          Senaste voteringar
+        </h2>
 
-        <p>
-          Partiförkortning: <strong>{selectedParty.code}</strong>
-        </p>
-
-        <p>
-          Antal ledamöter: <strong>{partyMembers.length}</strong>
-        </p>
-
-        <h2>Partiets tre senaste voteringar</h2>
-
-
-          {latestVotings.length > 0 ? (
-            latestVotings.map(voting => (
-              <div
-                key={voting.votering_id}
-                className="latest-voting"
-              >
-                <h3>{voting.beteckning}</h3>
-
-                <p className="voting-date">
-                  {voting.systemdatum}
-                </p>
-
-                <p className="voting-description">
-                  {voting.rubrik || "Hämtar dokumentbeskrivning..."}
-                </p>
-
-                <p>Förslagspunkt: {voting.punkt}</p>
-
-                <div className="voting-results">
-                  <p>Ja: {voting.counts.Ja}</p>
-                  <p>Nej: {voting.counts.Nej}</p>
-                  <p>Avstår: {voting.counts["Avstår"]}</p>
-                  <p>Frånvarande: {voting.counts["Frånvarande"]}</p>
-                </div>
-              </div>
-            ))
-          ) : (
-            <p>Inga voteringar hittades.</p>
-          )}
-
-      </section>
-
-      <section className="party-members">
-        <h2>{selectedParty.name}s ledamöter</h2>
-
-        {partyMembers.length > 0 ? (
-          <div className="rep-grid">
-            {partyMembers.map(person => {
-              const leader = isPartyLeader(person);
-
-              return (
-                <button
-                  key={person.intressent_id}
-                  className={
-                    leader
-                      ? "rep-card leader-card"
-                      : "rep-card"
-                  }
-                  onClick={() =>
-                    window.location.hash =
-                      `/rep/${encodeURIComponent(person.intressent_id)}`
-                  }
-                >
-                  {person.bild_url_192 ? (
-                    <img
-                      src={person.bild_url_192}
-                      alt={`Porträtt av ${person.tilltalsnamn} ${person.efternamn}`}
-                      className="rep-card-image"
-                    />
-                  ) : (
-                    <div className="rep-card-no-image">
-                      Ingen bild
-                    </div>
-                  )}
-
-                  <div className="rep-card-info">
-                    <strong>
-                      {person.tilltalsnamn} {person.efternamn}
-                    </strong>
-                    <span>{person.parti}</span>
-
-                    {leader && (
-                      <span className="leader-label">
-                        Partiledare
-                      </span>
-                    )}
-                  </div>
-                </button>
-              );
-            })}
+        {latestVotings.length > 0 ? (
+          <div className="party-votings">
+            {latestVotings.map(renderVotingCB)}
           </div>
         ) : (
-          <p>Inga ledamöter hittades för detta parti.</p>
+          <p className="party-empty">Hämtar voteringar...</p>
+        )}
+      </section>
+
+      <section className="party-section party-members-section">
+        {props.repOverlay}
+
+        <h2 className="party-section-title">
+          <span className="party-count">{props.memberCount}</span>
+          Partimedlemmar
+        </h2>
+
+        {props.memberCount > 0 ? (
+          <div className="party-members-grid">
+            {leaders.map(leader => renderMemberCB(leader.person, leader.role))}
+            {members.map(member => renderMemberCB(member, null))}
+          </div>
+        ) : (
+          <p className="party-empty">Hämtar ledamöter...</p>
+        )}
+
+        {props.hasMoreMembers && (
+          <button
+            className="party-show-more"
+            onClick={props.onShowMoreACB}
+            data-keeps-rep-open
+          >
+            visa mer
+            <span className="party-show-more-arrow" aria-hidden="true" />
+          </button>
         )}
       </section>
     </div>
   );
+
+  function renderPartyLogoCB(party) {
+    const active = party.code === selectedParty.code;
+
+    return (
+      <button
+        key={party.code}
+        title={party.name}
+        aria-label={party.name}
+        aria-current={active ? "page" : undefined}
+        className={active ? "party-logo active" : "party-logo"}
+        style={{ "--logo-color": party.color, "--logo-text": party.textColor }}
+        onClick={() => props.onChoosePartyACB(party.code)}
+      >
+        <span className="party-logo-fallback">{party.code}</span>
+        <img
+          src={party.logo}
+          alt=""
+          onError={event => { event.currentTarget.style.display = "none"; }}
+        />
+      </button>
+    );
+  }
+
+  function renderVotingCB(voting) {
+    return (
+      <article key={voting.votering_id} className="party-voting-card">
+        <span className="party-voting-date">{voting.systemdatum?.slice(0, 10)}</span>
+        <h3>{voting.beteckning}</h3>
+        <p className="party-voting-point">Förslagspunkt {voting.punkt}</p>
+        <p className="party-voting-description">
+          {voting.rubrik || "Hämtar beskrivning..."}
+        </p>
+
+        <ul className="party-voting-results">
+          {renderResult("Ja", voting.counts.Ja, "vote-yes")}
+          {renderResult("Nej", voting.counts.Nej, "vote-no")}
+          {renderResult("Avstår", voting.counts["Avstår"], "vote-abstains")}
+          {renderResult("Frånvarande", voting.counts["Frånvarande"], "vote-absent")}
+        </ul>
+      </article>
+    );
+  }
+
+  function renderResult(label, count, voteClass) {
+    return (
+      <li>
+        <span className={"party-voting-swatch " + voteClass} />
+        {label} {count}
+      </li>
+    );
+  }
+
+  // leaderRole: "Partiledare"/"Språkrör" för stora kort, annars null
+  function renderMemberCB(person, leaderRole) {
+    const isLeader = Boolean(leaderRole);
+    const name = `${person.tilltalsnamn} ${person.efternamn}`;
+    const image = isLeader
+      ? person.bild_url_max || person.bild_url_192
+      : person.bild_url_192;
+
+    return (
+      <button
+        key={person.intressent_id}
+        className={isLeader ? "party-member-card leader" : "party-member-card"}
+        data-keeps-rep-open
+        onClick={event => props.onChooseMemberACB(person.intressent_id, event.currentTarget)}
+      >
+        {image ? (
+          <>
+            <img
+              src={image}
+              alt={`Porträtt av ${name}`}
+              onError={portraitErrorACB(isLeader ? person.bild_url_192 : null)}
+            />
+            <div className="party-member-no-image" style={{ display: "none" }}>Ingen bild</div>
+          </>
+        ) : (
+          <div className="party-member-no-image">Ingen bild</div>
+        )}
+        <strong>{name}</strong>
+        {isLeader && <span>{leaderRole}</span>}
+      </button>
+    );
+  }
 }
 
 export { PartyView };
