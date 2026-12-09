@@ -42,6 +42,7 @@ export function parseHtmlToJson(html) {
       };
     })
     .filter(Boolean);
+    
 
   return {
     rubrik: text(".votprot h2"),

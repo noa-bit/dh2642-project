@@ -75,6 +75,8 @@ export const model = {
 
           this.setCurrentDoc(parseHtmlToJson(this.currentDocHtml));
 
+          this.currentDoc["dok_id"] = id;
+
         }
       }
     );

@@ -18,6 +18,9 @@ export const MainPresenter = observer(
       <div className="flexparent">
         <main className="main-content">
           <TimelinePresenter
+            model={props.model}
+            currentDoc={props.model.currentDoc}
+            votingDocsArr={props.model.votingDocsArr}
             width={fanWidth}/>
           <VotingsDocSummaryPresenter
             currentDoc={props.model.currentDoc}/>

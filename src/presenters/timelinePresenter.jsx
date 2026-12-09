@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { useState } from "react";
 import { TimelineView } from "../views/timelineView.jsx";
+import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
 import { testTimelineEvents } from "../products/testTimelineData.js";
 
 function todayAsString() {
@@ -28,25 +29,49 @@ export const TimelinePresenter = observer(
     const [selectedDate, setSelectedDate] = useState(today);
 
     // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
-    const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
+    //const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
+    
+    const dates = [...new Set([...props.model.votingDocsArr.map(getDateACB)])].sort();
+    
+    // To get the documents for the selected day. 
+    const votingDocsOnSelectedDay = [...new Set([...props.model.votingDocsArr])].filter(isSelectedDate);
+
+    function isSelectedDate(votingDoc){
+      return votingDoc.datum === selectedDate;
+    }
+
+
     const index = dates.indexOf(selectedDate);
     const previous = (index > 0) ? dates[index - 1] : null;
     const next = (index < dates.length - 1) ? dates[index + 1] : null;
 
     return (
-      <TimelineView
-        previous={previous}
-        selected={selectedDate}
-        week={weekNumber(selectedDate)}
-        next={next}
-        width={props.width}
-        onPreviousACB={onPreviousACB}
-        onNextACB={onNextACB}
-        onSelectDateACB={onSelectDateACB}/>
+      <div>
+        <TimelineView
+          previous={previous}
+          selected={selectedDate}
+          week={weekNumber(selectedDate)}
+          next={next}
+          width={props.width}
+          onPreviousACB={onPreviousACB}
+          onNextACB={onNextACB}
+          onSelectDateACB={onSelectDateACB}/>
+        <VotingsThisDayView
+          width={props.width}
+          currentDoc={props.model.currentDoc}
+          votingDocsOnSelectedDay={votingDocsOnSelectedDay} 
+          onChooseDocumentACB={onChooseDocumentACB}
+         />
+      </div>
+      
     );
+    function onChooseDocumentACB(id){
+      console.log(id);
+      props.model.searchForDocument(id);
+    }
 
-    function getDateACB(event){
-      return event.date;
+    function getDateACB(element){
+      return element.datum;
     }
     function onPreviousACB(){
       if (previous) setSelectedDate(previous);
