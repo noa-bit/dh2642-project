@@ -1,6 +1,7 @@
 
 import { PROXY_URL } from "./apiConfig.js";
 import { RIKSDAGEN_URL } from "./apiConfig.js";
+import { GROUP_ID } from "./apiConfig.js";
 import { PROXY_KEY } from "./apiConfig.js"
 
 const DOC_LIST_URL = PROXY_URL + RIKSDAGEN_URL + "dokumentlista/";
