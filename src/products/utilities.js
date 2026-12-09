@@ -52,6 +52,7 @@ export function parseHtmlToJson(html) {
       };
     })
     .filter(Boolean);
+    
 
   return {
     rubrik,

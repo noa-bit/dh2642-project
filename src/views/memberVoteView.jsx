@@ -1,4 +1,3 @@
-
 export function MemberVoteView(props) {
   const members = props.currentDoc?.ledamoter;
 
