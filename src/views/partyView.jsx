@@ -37,7 +37,7 @@ function PartyView(props) {
 
         <h2 className="party-section-title">
           <span className="party-count">{props.memberCount}</span>
-          Partimedlemmar
+          Ledamöter
         </h2>
 
         {props.memberCount > 0 ? (
