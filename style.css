@@ -168,6 +168,33 @@ button{
     cursor: pointer;
   }
 
+  .timelineDocTrack{
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    border-bottom: 1px solid var(--text-color);
+  }
+
+  .timelineDocBox{
+    width: 30%;
+    max-width: 100px;
+    padding: 4px 4px;
+    border: none;
+    border-radius: var(--radius);
+    background-color: var(--calendar-box);
+    color: var(--calendar-muted-text);
+    font-family: inherit;
+    font-size: clamp(0.6rem, 3.4cqi, 0.78rem);
+    font-weight: 300;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+
   .timelineBox:hover{
     background-color: var(--calendar-box-hover);
   }

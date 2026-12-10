@@ -6,7 +6,7 @@ export function VotingsThisDayView(props){
           className="timelineRow"
           style={props.width ? { width: props.width + "px" } : undefined}>
 
-          <div className="timelineTrack">
+          <div className="timelineDocTrack">
             {props.votingDocsOnSelectedDay.map(getBox)}
           </div>
 
@@ -18,7 +18,7 @@ export function VotingsThisDayView(props){
       return (
         <button 
           key={doc.dok_id} 
-          className={ (doc.dok_id.toLowerCase() === props.currentDoc.dok_id) ? "timelineBox timelineSelected" : "timelineBox"}
+          className={ (doc.dok_id.toLowerCase() === props.currentDoc.dok_id) ? "timelineDocBox timelineSelected" : "timelineDocBox"}
           onClick={() => { onDocClickACB(doc) }}
           >
           {doc.dok_id}
@@ -30,24 +30,5 @@ export function VotingsThisDayView(props){
       }
 
     }
-    /*
-    function getBox(date, isSelected){
-      if (!date) {
-        return <div className="timelineBox timelineEmpty"/>;
-      }
-      return (
-        <button
-          className={isSelected ? "timelineBox timelineSelected" : "timelineBox"}
-          aria-current={isSelected ? "date" : undefined}
-          onClick={onBoxClickACB}>
-          {formatDate(date)}
-        </button>
-      );
-
-      function onBoxClickACB(){
-        props.onSelectDateACB(date);
-      }
-    }
-    */
 
 }
