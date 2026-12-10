@@ -63,3 +63,10 @@ export function parseHtmlToJson(html) {
     ledamoter
   };
 }
+
+
+export function getRiksdagenSearchLink(id){
+  const riksdagenSearchUrl = "https://www.riksdagen.se/sv/sok/"
+
+  return riksdagenSearchUrl + "?" + (new URLSearchParams({ avd: "dokument", sok: id})).toString();
+}
