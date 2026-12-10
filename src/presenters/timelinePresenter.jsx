@@ -2,13 +2,8 @@ import { observer } from "mobx-react-lite";
 import { TimelineView } from "../views/timelineView.jsx";
 import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
 import { testTimelineEvents } from "../products/testTimelineData.js";
+import { todayAsString } from "../products/utilities.js";
 
-function todayAsString() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return now.getFullYear() + "-" + month + "-" + day;
-}
 
 // Veckonummer enligt ISO 8601 (som i svenska kalendrar: veckan börjar på måndag,
 // vecka 1 är veckan med årets första torsdag)
@@ -24,7 +19,7 @@ function weekNumber(dateString) {
 
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
-    const today = todayAsString();
+    //const today = todayAsString();
     //const [selectedDate, setSelectedDate] = useState(today);
 
     // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
@@ -49,8 +44,8 @@ export const TimelinePresenter = observer(
         <TimelineView
           previous={previous}
           selected={props.model.selectedDate}
-          week={weekNumber(props.model.selectedDate)}
           next={next}
+          week={weekNumber(props.model.selectedDate)}
           width={props.width}
           onPreviousACB={onPreviousACB}
           onNextACB={onNextACB}

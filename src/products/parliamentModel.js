@@ -1,9 +1,11 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
-import { parseHtmlToJson } from "./utilities.js";
-import { runInAction } from "mobx";
+import { parseHtmlToJson, todayAsString } from "./utilities.js";
+import { when, runInAction } from "mobx";
 
 export const model = {
+
+
 
   // search params 
   docSearchParams: { sok: "", utformat: "json", doktyp: ""},
@@ -26,7 +28,31 @@ export const model = {
 
   // For showing data
   selectedMemberSeat: 1,
-  selectedDate: "",
+  selectedDate: todayAsString(),
+
+
+
+
+  initialize: async function () {
+    
+
+    // Ve import the data once
+    await this.searchForVotingDocs();
+    //await this.searchForPeople();
+
+    
+    // When we have gotten the votings we alter the date to be the date for the last voting
+    when(
+      () => this.votingDocsArr.length > 0,
+      () => {
+        console.log(this.votingDocsArr[0]?.datum);
+
+        this.setSelectedDate(this.votingDocsArr[0]?.datum);
+      }
+    );
+  },
+
+
 
   setSelectedDate(date){ this.selectedDate = date; },
 

@@ -27,9 +27,11 @@ export const MainPresenter = observer(
     return (
       <div className="flexparent">
         <main className="main-content">
-
+          
+          {/*
           <button onClick={()=>{props.model.searchForVotingDocs()}}>DEBUG SEARCH FOR VOTINGS</button>
           <button onClick={()=>{props.model.searchForPeople()}}>DEBUG SEARCH FOR PEOPLE</button>
+          */}
       
           <TimelinePresenter
             model={props.model}
