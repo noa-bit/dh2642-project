@@ -14,6 +14,16 @@ export function parseHtmlToJson(html) {
   const underrubrik =
     text(".votprot h3");
 
+  // Tabellrubriken har två rader (<b>...</b><br/>...): slå ihop dem med punkt
+  // i stället för utan mellanslag ("sakfråganUtskottets")
+  const caption = doc.querySelector(".vottabell caption");
+  const omrostning = caption
+    ? [...caption.childNodes]
+        .map(node => node.textContent.trim())
+        .filter(Boolean)
+        .join(". ")
+    : null;
+
   const datumRad = [...doc.querySelectorAll(".votprot p")]
     .map(p => p.textContent.trim())
     .find(p => p.startsWith("Datum:"));
@@ -58,7 +68,7 @@ export function parseHtmlToJson(html) {
     rubrik,
     underrubrik,
     datum: datumRad?.replace(/^Datum:\s*/, "") ?? null,
-    omrostning: text(".vottabell caption"),
+    omrostning,
     partier,
     ledamoter
   };
