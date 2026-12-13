@@ -1,5 +1,4 @@
 import { observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
 import { MainView } from "../views/mainView.jsx";
 import { MemberVoteView } from "../views/memberVoteView.jsx";
 import { SidebarVotingsCalendarPresenter } from "../presenters/sidebarVotingsCalendarPresenter.jsx";
@@ -15,8 +14,6 @@ import "/style.css";
 export const MainPresenter = observer(
 
   function MainPresenter(props){
-    // Röstkartans bredd i pixlar, så att kalendern kan göras lika bred
-    const [fanWidth, setFanWidth] = useState(null);
     
     /*
     useEffect(() => {
@@ -36,21 +33,17 @@ export const MainPresenter = observer(
           <TimelinePresenter
             model={props.model}
             currentDoc={props.model.currentDoc}
-            votingDocsArr={props.model.votingDocsArr}
-            width={fanWidth}/>
+            votingDocsArr={props.model.votingDocsArr}/>
           <VotingsDocSummaryPresenter
             currentDoc={props.model.currentDoc}/>
           <VotingsMapPresenter
             currentDoc={props.model.currentDoc}
-            selectMemberSeatACB={selectMemberSeatACB}
-            onFanWidthChangeACB={fanWidthChangedACB}/>
+            partyFilter={props.model.mapPartyFilter}
+            model={props.model}
+            selectMemberSeatACB={selectMemberSeatACB}/>
         </main>
       </div>
     );
-
-    function fanWidthChangedACB(width){
-      setFanWidth(width);
-    }
 
     function selectMemberSeatACB(seat){
       console.log("From mainPresenter "+seat);

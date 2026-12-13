@@ -8,7 +8,9 @@ export const model = {
 
 
   // search params 
-  docSearchParams: { sok: "", utformat: "json", doktyp: ""},
+  // sz: antal dokument per sökning (API:ets standard är bara 20, vilket gav
+  // några få datum i december). Sorterat på datum, nyast först.
+  docSearchParams: { sok: "", utformat: "json", doktyp: "", sz: "500", sort: "datum", sortorder: "desc"},
   voteSearchParams: { sz: "5000", utformat: "json"},
   personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
 
@@ -24,6 +26,10 @@ export const model = {
   peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
+  // id (t.ex. "he19sou3p3") för den votering som är vald, sätts direkt vid val
+  currentDocId: null,
+  // Partikod att framhäva i röstkartan ("" = alla partier)
+  mapPartyFilter: "",
   currentPerson: {},
 
   // For showing data
@@ -45,9 +51,11 @@ export const model = {
     when(
       () => this.votingDocsArr.length > 0,
       () => {
-        console.log(this.votingDocsArr[0]?.datum);
-
-        this.setSelectedDate(this.votingDocsArr[0]?.datum);
+        // Sidan öppnar alltid på det senaste datumet som har en votering
+        const latestDate = this.votingDocsArr
+          .map(doc => doc.datum)
+          .reduce((latest, date) => (date > latest ? date : latest));
+        this.chooseDate(latestDate);
       }
     );
   },
@@ -55,6 +63,57 @@ export const model = {
 
 
   setSelectedDate(date){ this.selectedDate = date; },
+
+  // Byter datum och laddar dagens första votering, så att röstkartan alltid
+  // visar en votering från det valda datumet
+  chooseDate(date){
+    this.setSelectedDate(date);
+
+    const questions = this.getQuestionsOnDate(date);
+    if (questions.length > 0) this.chooseDocument(questions[0].punkter[0].id);
+  },
+
+  // Väljer en votering (en förslagspunkt) och hämtar dess röster
+  chooseDocument(id){
+    this.currentDocId = id;
+    this.searchForDocument(id);
+  },
+
+  setMapPartyFilter(partyCode){
+    this.mapPartyFilter = partyCode;
+  },
+
+  // Grupperar dagens voteringar per fråga (betänkande). Varje voteringsdokument
+  // är en förslagspunkt; beteckning (t.ex. "SoU3") och riksmöte anger frågan och
+  // tempbeteckning punktens nummer (0 = ingen punkt, t.ex. statsministeromröstning).
+  getQuestionsOnDate(date){
+    const questions = new Map();
+
+    this.votingDocsArr
+      .filter(doc => doc.datum === date)
+      .forEach(doc => {
+        const key = doc.rm + ":" + doc.beteckning;
+
+        if (!questions.has(key)) {
+          questions.set(key, {
+            key,
+            beteckning: doc.beteckning,
+            label: doc.undertitel || (doc.titel || "").replace(/^Omröstning:\s*/, ""),
+            punkter: []
+          });
+        }
+
+        questions.get(key).punkter.push({
+          id: doc.id,
+          punkt: Number(doc.tempbeteckning) || 0
+        });
+      });
+
+    return [...questions.values()].map(question => ({
+      ...question,
+      punkter: [...question.punkter].sort((a, b) => a.punkt - b.punkt)
+    }));
+  },
 
 
   

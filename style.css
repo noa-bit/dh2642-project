@@ -6,6 +6,12 @@
     --calendar-muted-text: #8a8a8a;
     --calendar-disabled: #cccccc;
     --radius: 3px;
+
+    /* Startsidans mått, från skissen */
+    --home-width: 1040px;         /* hela innehållet, menyn och partisidan */
+    --home-column: 540px;         /* datumraden */
+    --home-column-inset: 28px;    /* pil + mellanrum: texten börjar i linje med datumrutorna */
+    --home-fan-width: 720px;      /* röstkartan */
     --vote-yes: #43A968;
     --vote-no: #E34545;
     --vote-abstains: #F2C83E;
@@ -39,7 +45,9 @@ button{
 .menuFrame{
     width: 100%;
     box-sizing: border-box;
-    padding: 6px 10px;
+    /* Linjen går över hela fönstret, men innehållet är lika brett som sidan
+       (--home-width, med 20px marginal som partisidan) */
+    padding: 6px max(10px, calc((100% - var(--home-width)) / 2 + 20px));
     border-bottom: 0.5px solid black;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -75,6 +83,11 @@ button{
 }
 
 .main-content{
+  /* Startsidan är max lika bred som skissen och centrerad */
+  width: 100%;
+  max-width: var(--home-width);
+  margin: 0 auto;
+  box-sizing: border-box;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -123,71 +136,59 @@ button{
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 20px 0 0;
+  gap: 12px;
+  padding: 32px 0 0;
   translate: calc(var(--sidebar-space) / -2) 0;
 
   .timelineWeek{
-    font-size: 0.85rem;
+    font-size: 1rem;
     font-weight: 700;
   }
 
   .timelineRow{
+    /* Container så att mellanrummet mellan rutorna kan räknas i px (cqw) */
+    container-type: inline-size;
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    width: min(100%, 476px);
+    width: min(100%, var(--home-column));
     max-width: 100%;
   }
 
+  /* Fast mellanrum mellan rutorna, så att en pil i en tom plats kan
+     placeras lika nära rutan som pilarna utanför (gap i .timelineRow) */
+  /* Raden är lika bred som kolumnen med rullgardiner och rubrik (pil 20px + 8px
+     mellanrum = --home-column-inset), så att första rutans vänsterkant linjerar
+     med "Filtrera". Rutorna sprids ut över hela bredden. */
   .timelineTrack{
-    container-type: inline-size;
+    /* Radens bredd minus två pilar med mellanrum (2 * 28px) minus tre rutor, delat på två */
+    --track-gap: max(8px, calc((100cqw - 2 * var(--home-column-inset) - 3 * 122px) / 2));
+
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    gap: var(--track-gap);
     flex: 1;
     min-width: 0;
-    border-bottom: 1px solid var(--text-color);
+  }
+
+  /* Rutorna är 122px (som i skissen) och krymper bara på smala skärmar */
+  .timelineBox,
+  .timelineEmpty{
+    flex: 0 1 122px;
+    width: 122px;
+    min-width: 0;
   }
 
   .timelineBox{
-    width: 30%;
-    max-width: 100px;
-    padding: 4px 4px;
-    border: none;
+    padding: 5px 4px;
+    border: 1px solid #cfcfcf;
     border-radius: var(--radius);
     background-color: var(--calendar-box);
     color: var(--calendar-muted-text);
     font-family: inherit;
-    font-size: clamp(0.6rem, 3.4cqi, 0.78rem);
-    font-weight: 300;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-
-  .timelineDocTrack{
-    container-type: inline-size;
-    display: flex;
-    justify-content: center;
-    flex: 1;
-    min-width: 0;
-    border-bottom: 1px solid var(--text-color);
-  }
-
-  .timelineDocBox{
-    width: 30%;
-    max-width: 100px;
-    padding: 4px 4px;
-    border: none;
-    border-radius: var(--radius);
-    background-color: var(--calendar-box);
-    color: var(--calendar-muted-text);
-    font-family: inherit;
-    font-size: clamp(0.6rem, 3.4cqi, 0.78rem);
-    font-weight: 300;
+    font-size: clamp(0.65rem, 2.6vw, 0.82rem);
+    font-weight: 400;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
@@ -200,20 +201,47 @@ button{
   }
 
   .timelineSelected{
-    background-color: var(--calendar-box-selected);
+    background-color: #b3b3b3;
+    border-color: #9c9c9c;
     color: var(--text-color);
   }
 
   .timelineSelected:hover{
-    background-color: var(--calendar-box-selected);
+    background-color: #b3b3b3;
   }
 
+  /* Tom plats (inget tidigare/senare datum): pilen läggs här, 8px från rutan.
+     Pilen är absolut placerad så att den tomma platsen behåller sin bredd och
+     rutorna inte flyttas. */
   .timelineEmpty{
-    visibility: hidden;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .timelineEmpty .timelineArrow{
+    position: absolute;
+    top: 50%;
+    translate: 0 -50%;
+  }
+
+  .timelineEmpty.next .timelineArrow{
+    left: calc(8px - var(--track-gap));
+  }
+
+  .timelineEmpty.previous .timelineArrow{
+    right: calc(8px - var(--track-gap));
+  }
+
+  /* Håller platsen för en pil som flyttats in, så att raden inte förskjuts */
+  .timelineArrowSpacer{
+    flex: none;
+    width: 20px;
   }
 
   .timelineArrow{
     display: flex;
+    flex: none;
+    box-sizing: border-box; /* exakt 20px, så att raden linjerar med --home-column-inset */
     width: 20px;
     height: 20px;
     padding: 3px 6px;
@@ -244,15 +272,22 @@ button{
 .votingQuestion{
   --sidebar-space: 0px;
 
-  margin-top: 20px;
+  /* Samma kolumn som datumraden; texten börjar i linje med datumrutorna */
+  width: min(100%, var(--home-column));
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--home-column-inset);
+  align-self: center;
+  margin-top: 6px;
   translate: calc(var(--sidebar-space) / -2) 0;
   text-align: center;
 
   h1{
     max-width: calc(100% - var(--sidebar-space));
-    margin: 0 auto;
-    font-size: clamp(1rem, 1.8vw, 1.45rem);
+    margin: 0;
+    font-size: 1.35rem;
     font-weight: 700;
+    line-height: 1.25;
   }
 
   p{
@@ -261,10 +296,10 @@ button{
     line-clamp: 4;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    max-width: min(380px, calc(100% - var(--sidebar-space)));
-    margin: 4px auto 0;
+    max-width: 100%;
+    margin: 12px auto 0;
     color: var(--text-color);
-    font-size: 0.68rem;
+    font-size: 0.72rem;
     line-height: 1.4;
   }
 
@@ -276,7 +311,7 @@ button{
     }
 
     p{
-      max-width: min(380px, 100%);
+      max-width: 100%;
     }
   }
 
@@ -291,6 +326,7 @@ button{
 .votingMap{
   --sidebar-space: 0px;
 
+  position: relative;
   flex: 1 1 0;
   min-height: 0;
   display: flex;
@@ -303,11 +339,12 @@ button{
     min-height: 0;
     width: 100%;
     box-sizing: border-box;
-    padding: 20px 0 32px;
+    padding: 16px 0 24px;
     container-type: size;
     display: flex;
     justify-content: center;
-    align-items: center;
+    /* Kartan ligger direkt under texten, som i skissen */
+    align-items: flex-start;
   }
 
   .seatFan{
@@ -316,19 +353,27 @@ button{
     container-type: inline-size;
     width: min(
       calc(92cqw - var(--sidebar-space)),
-      1300px,
+      var(--home-fan-width),
       calc((100cqh - 8px) * var(--fan-aspect))
     );
   }
 
+  .seatFanRow{
+    position: relative;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Förklaringen ligger centrerad på en rad ovanför kartan */
   .voteLegend{
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px 14px;
-    margin-top: 10px;
+    gap: 6px 18px;
+    margin-top: 14px;
     color: var(--text-color);
-    font-size: 0.6rem;
+    font-size: 0.72rem;
     white-space: nowrap;
   }
 
@@ -363,6 +408,11 @@ button{
 
   .seatFan:has(button:hover) button:not(:hover){
     opacity: 0.4;
+  }
+
+  /* Partifilter: andra partiers platser tonas ner */
+  .seatFan button.seatDimmed:not(:hover){
+    opacity: 0.15;
   }
 
   .seatTooltip{
@@ -408,6 +458,15 @@ button{
     margin-bottom: 4px;
     border-radius: var(--radius);
     object-fit: cover;
+  }
+
+  .seatTooltipNoImage{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c8c8c8;
+    color: var(--calendar-muted-text);
+    font-size: 0.7rem;
   }
 
   .seatTooltipName{
@@ -464,7 +523,7 @@ button{
     .seatFan{
       width: min(
         100cqw,
-        1300px,
+        var(--home-fan-width),
         calc((100cqh - 8px) * var(--fan-aspect))
       );
     }
@@ -480,7 +539,7 @@ button{
   --muted-text: #6b6b6b;
 
   width: 100%;
-  max-width: 960px;
+  max-width: var(--home-width);
   margin: 0 auto;
   padding: 24px 20px 48px;
   box-sizing: border-box;
@@ -1047,4 +1106,90 @@ body:has(.rep-overlay:not(.inline)) {
   .rep-modal-info {
     padding-top: 0;
   }
+}
+
+.votingMapLoading {
+  margin: 40px 0;
+  text-align: center;
+  color: var(--calendar-muted-text);
+}
+
+
+/* ===== Rullgardiner under tidslinjen (Filtrera / Fråga / Förslagspunkt) ===== */
+
+.votingSelector{
+  /* Centrerad i samma kolumn som rubriken */
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  width: min(100%, var(--home-column));
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 0 var(--home-column-inset);
+  margin: 14px auto 0;
+}
+
+.votingDropdown{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.votingDropdown.active{
+  font-weight: 700;
+}
+
+.votingDropdown.disabled{
+  color: var(--calendar-disabled);
+  cursor: default;
+}
+
+/* Den riktiga <select> ligger osynlig ovanpå texten och tar emot klicken */
+.votingDropdown select{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: inherit;
+  font: inherit;
+}
+
+.votingDropdown:has(select:focus-visible){
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
+  border-radius: var(--radius);
+}
+
+.votingDropdownArrow{
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* Antal frågor/förslagspunkter. Mörk när det finns fler än en att välja mellan. */
+.votingDropdownCount{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--calendar-box);
+  color: var(--calendar-muted-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.votingDropdownCount.many{
+  background-color: var(--text-color);
+  color: white;
 }

@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { TimelineView } from "../views/timelineView.jsx";
-import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
-import { testTimelineEvents } from "../products/testTimelineData.js";
+import { VotingSelectorView } from "../views/votingSelectorView.jsx";
+import { parties } from "../products/parties.js";
 import { todayAsString } from "../products/utilities.js";
 
 
@@ -22,17 +22,15 @@ export const TimelinePresenter = observer(
     //const today = todayAsString();
     //const [selectedDate, setSelectedDate] = useState(today);
 
-    // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
-    //const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
-    
+    // Alla datum som har voteringar, sorterade och utan dubletter
     const dates = [...new Set([...props.model.votingDocsArr.map(getDateACB)])].sort();
     
-    // To get the documents for the selected day. 
-    const votingDocsOnSelectedDay = [...new Set([...props.model.votingDocsArr])].filter(isSelectedDate);
-
-    function isSelectedDate(votingDoc){
-      return votingDoc.datum === props.model.selectedDate;
-    }
+    // Dagens frågor (betänkanden), var och en med sina förslagspunkter
+    const questions = props.model.getQuestionsOnDate(props.model.selectedDate);
+    const selectedQuestion =
+      questions.find(question =>
+        question.punkter.some(punkt => punkt.id === props.model.currentDocId)
+      ) || questions[0] || null;
 
 
     const index = dates.indexOf(props.model.selectedDate);
@@ -50,31 +48,44 @@ export const TimelinePresenter = observer(
           onPreviousACB={onPreviousACB}
           onNextACB={onNextACB}
           onSelectDateACB={onSelectDateACB}/>
-        <VotingsThisDayView
+        <VotingSelectorView
           width={props.width}
-          currentDoc={props.model.currentDoc}
-          votingDocsOnSelectedDay={votingDocsOnSelectedDay} 
-          onChooseDocumentACB={onChooseDocumentACB}
-         />
+          parties={parties}
+          partyFilter={props.model.mapPartyFilter}
+          questions={questions}
+          selectedQuestion={selectedQuestion}
+          selectedDocId={props.model.currentDocId}
+          onPartyFilterACB={onPartyFilterACB}
+          onChooseQuestionACB={onChooseQuestionACB}
+          onChooseDocumentACB={onChooseDocumentACB}/>
       </div>
       
     );
     function onChooseDocumentACB(id){
-      console.log(id);
-      props.model.searchForDocument(id);
+      props.model.chooseDocument(id);
+    }
+
+    // Ny fråga: visa dess första förslagspunkt
+    function onChooseQuestionACB(key){
+      const question = questions.find(q => q.key === key);
+      if (question) props.model.chooseDocument(question.punkter[0].id);
+    }
+
+    function onPartyFilterACB(partyCode){
+      props.model.setMapPartyFilter(partyCode);
     }
 
     function getDateACB(element){
       return element.datum;
     }
     function onPreviousACB(){
-      if (previous) props.modelsetSelectedDate(previous);
+      if (previous) props.model.chooseDate(previous);
     }
     function onNextACB(){
-      if (next) props.model.setSelectedDate(next);
+      if (next) props.model.chooseDate(next);
     }
     function onSelectDateACB(date){
-      props.model.setSelectedDate(date);
+      props.model.chooseDate(date);
     }
   }
 );

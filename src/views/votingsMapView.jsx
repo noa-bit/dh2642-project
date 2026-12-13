@@ -15,6 +15,14 @@ const FAN_SETTINGS = {
 };
 
 export function VotingsMapView(props){
+    if (!props.loaded) {
+      return (
+        <div className="votingMap">
+          <p className="votingMapLoading">Hämtar röster...</p>
+        </div>
+      );
+    }
+
     const layout = fanLayout(props.members.length, FAN_SETTINGS);
 
     return (
@@ -26,11 +34,13 @@ export function VotingsMapView(props){
           {getLegendItem("Frånvarande", "vote-absent")}
         </div>
         <div className="seatFanArea">
-          <div
-            ref={props.fanRef}
-            className="seatFan"
-            style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
-            {props.members.map(getVotedButtonACB)}
+          <div className="seatFanRow">
+            <div
+              ref={props.fanRef}
+              className="seatFan"
+              style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
+              {props.members.map(getVotedButtonACB)}
+            </div>
           </div>
         </div>
       </div>
@@ -52,18 +62,30 @@ export function VotingsMapView(props){
         "vote-absent"));
       const seat = layout.seats[index];
 
+      // Med partifilter tonas andra partiers platser ner
+      const dimmed = props.partyFilter && member.parti !== props.partyFilter;
+
       return(
         <button
           key={member.bank}
-          className={vote_type}
+          className={dimmed ? vote_type + " seatDimmed" : vote_type}
           style={{ left: seat.left + "%", top: seat.top + "%" }}
           aria-label={member.namn + " (" + member.parti + "): " + member.rost}
           onClick={() => {onMemberVoteClickACB(member.bank);}}>
           <span className="seatTooltip" aria-hidden="true">
-            <img className="seatTooltipImage" src="/placeholder.svg" alt=""/>
+            {/* loading="lazy": bilden hämtas först när tooltipen visas */}
+            {member.bild
+              ? <img className="seatTooltipImage" src={member.bild} alt="" loading="lazy"/>
+              : <span className="seatTooltipImage seatTooltipNoImage">Ingen bild</span>}
             <span className="seatTooltipName">{member.namn}</span>
             <span className="seatTooltipParty">
-              <img className="seatTooltipPartyLogo" src="/placeholder.svg" alt=""/>
+              {member.partyLogo &&
+                <img
+                  className="seatTooltipPartyLogo"
+                  src={member.partyLogo}
+                  alt=""
+                  loading="lazy"
+                  onError={event => { event.currentTarget.style.display = "none"; }}/>}
               {member.parti}
             </span>
             <span className="seatTooltipVote">
