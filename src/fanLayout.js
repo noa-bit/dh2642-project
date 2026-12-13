@@ -67,6 +67,9 @@ export function fanLayout(numberOfSeats, settings) {
       return {
         left: (seat.x - left) / width * 100,
         top: (seat.y - top) / height * 100,
+        // Radie (rad) och vinkel, för att kunna ordna platser inom en sektor
+        r: seat.r,
+        angle: seat.angle,
       };
     }),
   };

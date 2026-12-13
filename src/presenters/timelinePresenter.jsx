@@ -2,28 +2,16 @@ import { observer } from "mobx-react-lite";
 import { TimelineView } from "../views/timelineView.jsx";
 import { VotingSelectorView } from "../views/votingSelectorView.jsx";
 import { parties } from "../products/parties.js";
-import { todayAsString } from "../products/utilities.js";
+import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
 
-
-// Veckonummer enligt ISO 8601 (som i svenska kalendrar: veckan börjar på måndag,
-// vecka 1 är veckan med årets första torsdag)
-function weekNumber(dateString) {
-  const date = new Date(dateString + "T12:00:00");
-  const dayOfWeek = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - dayOfWeek + 3);
-  const firstThursday = new Date(date.getFullYear(), 0, 4, 12);
-  const firstThursdayDay = (firstThursday.getDay() + 6) % 7;
-  firstThursday.setDate(firstThursday.getDate() - firstThursdayDay + 3);
-  return 1 + Math.round((date - firstThursday) / (7 * 24 * 60 * 60 * 1000));
-}
 
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
-    //const today = todayAsString();
-    //const [selectedDate, setSelectedDate] = useState(today);
-
-    // Alla datum som har voteringar, sorterade och utan dubletter
-    const dates = [...new Set([...props.model.votingDocsArr.map(getDateACB)])].sort();
+    // Alla datum som har voteringar, äldst först
+    const dates = [...new Set(props.model.votingDocsArr.map(getDateACB))].sort();
+    const index = dates.indexOf(props.model.selectedDate);
+    const previous = (index > 0) ? dates[index - 1] : null;
+    const next = (index >= 0 && index < dates.length - 1) ? dates[index + 1] : null;
     
     // Dagens frågor (betänkanden), var och en med sina förslagspunkter
     const questions = props.model.getQuestionsOnDate(props.model.selectedDate);
@@ -33,29 +21,35 @@ export const TimelinePresenter = observer(
       ) || questions[0] || null;
 
 
-    const index = dates.indexOf(props.model.selectedDate);
-    const previous = (index > 0) ? dates[index - 1] : null;
-    const next = (index < dates.length - 1) ? dates[index + 1] : null;
-
     return (
-      <div>
+      <div className="homeControls">
         <TimelineView
+          selected={dates.length > 0 ? props.model.selectedDate : null}
           previous={previous}
-          selected={props.model.selectedDate}
           next={next}
-          week={weekNumber(props.model.selectedDate)}
-          width={props.width}
           onPreviousACB={onPreviousACB}
-          onNextACB={onNextACB}
-          onSelectDateACB={onSelectDateACB}/>
+          onNextACB={onNextACB}/>
         <VotingSelectorView
-          width={props.width}
+          dates={[...dates].reverse()}
+          selectedDate={props.model.selectedDate}
+          onSelectDateACB={onSelectDateACB}
           parties={parties}
-          partyFilter={props.model.mapPartyFilter}
+          partyFilters={props.model.mapPartyFilters}
           questions={questions}
           selectedQuestion={selectedQuestion}
           selectedDocId={props.model.currentDocId}
           onPartyFilterACB={onPartyFilterACB}
+          onAllPartiesACB={onAllPartiesACB}
+          constituencies={getConstituencies(props.model.currentDoc?.ledamoter)}
+          constituencyFilters={props.model.mapConstituencyFilters}
+          onConstituencyFilterACB={onConstituencyFilterACB}
+          onClearFiltersACB={onClearFiltersACB}
+          partyView={props.model.mapPartyView}
+          onTogglePartyViewACB={onTogglePartyViewACB}
+          onAllConstituenciesACB={onAllConstituenciesACB}
+          voteOptions={VOTE_OPTIONS}
+          voteFilter={props.model.mapVoteFilter}
+          onVoteFilterACB={onVoteFilterACB}
           onChooseQuestionACB={onChooseQuestionACB}
           onChooseDocumentACB={onChooseDocumentACB}/>
       </div>
@@ -71,8 +65,34 @@ export const TimelinePresenter = observer(
       if (question) props.model.chooseDocument(question.punkter[0].id);
     }
 
+    // Lägger till eller tar bort ett parti i filtret
     function onPartyFilterACB(partyCode){
-      props.model.setMapPartyFilter(partyCode);
+      props.model.toggleMapParty(partyCode);
+    }
+
+    function onAllPartiesACB(){
+      props.model.clearMapParties();
+    }
+
+    function onAllConstituenciesACB(){
+      props.model.clearMapConstituencies();
+    }
+
+    function onTogglePartyViewACB(){
+      props.model.toggleMapPartyView();
+    }
+
+    function onClearFiltersACB(){
+      props.model.clearMapFilters();
+    }
+
+    // Lägger till eller tar bort en valkrets i filtret
+    function onConstituencyFilterACB(constituency){
+      props.model.toggleMapConstituency(constituency);
+    }
+
+    function onVoteFilterACB(vote){
+      props.model.setMapVoteFilter(vote);
     }
 
     function getDateACB(element){

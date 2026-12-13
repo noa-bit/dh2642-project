@@ -1,21 +1,27 @@
 import { observer } from "mobx-react-lite";
 import { VotingsDocSummaryView } from "../views/votingsDocSummaryView.jsx";
-import { getRiksdagenSearchLink } from "../products/utilities.js";
+import { getRiksdagenSearchLink, countVotes } from "../products/utilities.js";
 
 export const VotingsDocSummaryPresenter = observer(
   function VotingsDocSummaryPresenter(props){
     // Ingen votering laddad än: visa en laddningstext i stället för påhittad data
     const loaded = Boolean(props.currentDoc?.rubrik);
-    const question = loaded ? props.currentDoc.rubrik : "Hämtar votering...";
+    const question = loaded ? props.currentDoc.rubrik : "";
     const description = loaded ? getDescription(props.currentDoc) : "";
     const docLink = loaded ? getRiksdagenSearchLink(props.currentDoc.dok_id) : null;
 
+    // Förklaringen (Ja/Nej/Avstår/Frånvarande). Med parti-/valkretsfilter bara de rösterna.
+    const members = props.currentDoc?.ledamoter || [];
+    const voteCounts = members.length > 0 ? countVotes(members, props.partyFilters, props.constituencyFilters) : null;
+
     return (
       <VotingsDocSummaryView
+        loaded={loaded}
         question={question}
         description={description}
         docLink={docLink}
-        width={props.width}/>
+        voteCounts={voteCounts}
+        voteFilter={props.voteFilter}/>
     );
   }
 );

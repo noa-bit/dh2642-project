@@ -1,23 +1,16 @@
 import { observer } from "mobx-react-lite";
-import { useMatch, useNavigate, useSearchParams } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
 import { RepView } from "../views/repView.jsx";
 import { findParty, getLeaderRole } from "../products/parties.js";
 
-// Visar en ledamot som overlay ovanpå den sida man står på.
-// Öppnas genom att lägga till ?rep=<intressent_id> i adressen.
-// props.inline: visas inuti ledamotssektionen på partisidan i stället för
-// mitt på skärmen. Den globala varianten visas då inte på partisidan.
+// Visar en ledamot som overlay mitt på skärmen, ovanpå den sida man står på
+// (startsidan och partisidan). Öppnas genom att lägga till ?rep=<intressent_id>
+// i adressen. Krysset, Escape och klick utanför rutan stänger den.
 const RepPresenter = observer(function RepPresenter(props) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  // Båda hooks måste anropas varje rendering (inte inuti ||)
-  const partyRootMatch = useMatch("/party");
-  const partyCodeMatch = useMatch("/party/:partyCode");
-  const onPartyPage = Boolean(partyRootMatch || partyCodeMatch);
-  const overlayRef = useRef(null);
-  const handledHere = props.inline ? true : !onPartyPage;
-  const personId = handledHere ? searchParams.get("rep") : null;
+  const personId = searchParams.get("rep");
 
   useEffect(() => {
     if (personId && props.model.peopleArr.length === 0) {
@@ -33,35 +26,9 @@ const RepPresenter = observer(function RepPresenter(props) {
       if (event.key === "Escape") onCloseACB();
     }
 
-    // På partisidan finns ingen bakgrund att klicka på, så stäng vid klick utanför rutan
-    function pointerDownACB(event) {
-      // Element med data-keeps-rep-open (t.ex. "visa mer") stänger inte rutan
-      if (event.target.closest("[data-keeps-rep-open]")) return;
-
-      if (overlayRef.current && !overlayRef.current.contains(event.target)) {
-        onCloseACB();
-      }
-    }
-
     window.addEventListener("keydown", keyDownACB);
-    if (props.inline) window.addEventListener("pointerdown", pointerDownACB);
-
-    return () => {
-      window.removeEventListener("keydown", keyDownACB);
-      window.removeEventListener("pointerdown", pointerDownACB);
-    };
-  }, [personId, props.inline]);
-
-  // Scrolla bara om rutan hamnar helt utanför skärmen (t.ex. vid direktlänk).
-  // Annars stannar man där man är.
-  useEffect(() => {
-    if (!personId || !props.inline || !overlayRef.current) return;
-
-    const rect = overlayRef.current.getBoundingClientRect();
-    if (rect.top > window.innerHeight || rect.bottom < 0) {
-      overlayRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [personId, props.inline]);
+    return () => window.removeEventListener("keydown", keyDownACB);
+  }, [personId]);
 
   if (!personId) return null;
 
@@ -155,7 +122,8 @@ const RepPresenter = observer(function RepPresenter(props) {
       });
 
     return {
-      age: getAge(person.fodd),
+      // Personlistan har bara födelseår (fodd_ar), inte fullständigt datum
+      age: getAge(person.fodd || person.fodd_ar),
       gender: capitalize(person.kon),
       timeInParliament: getTimeInParliament(person),
       role: getLeaderRole(person) || "Ledamot",
@@ -167,14 +135,12 @@ const RepPresenter = observer(function RepPresenter(props) {
     navigate({ search: "" });
   }
 
+
   return (
     <RepView
       person={person}
       party={findParty(person?.parti)}
       personInfo={getPersonInfo(person)}
-      inline={props.inline}
-      position={props.position}
-      overlayRef={overlayRef}
       onCloseACB={onCloseACB}
     />
   );

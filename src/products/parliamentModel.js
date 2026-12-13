@@ -28,8 +28,14 @@ export const model = {
   currentDoc: {},
   // id (t.ex. "he19sou3p3") för den votering som är vald, sätts direkt vid val
   currentDocId: null,
-  // Partikod att framhäva i röstkartan ("" = alla partier)
-  mapPartyFilter: "",
+  // Partikoder att framhäva i röstkartan (tom lista = alla partier)
+  mapPartyFilters: [],
+  // Svar att framhäva i röstkartan ("Ja", "Nej", "Avstår", "Frånvarande" eller "" = alla)
+  mapVoteFilter: "",
+  // Valkretsar att framhäva i röstkartan (tom lista = alla valkretsar)
+  mapConstituencyFilters: [],
+  // Partivy: röstkartans bollar färgas efter parti i stället för svar
+  mapPartyView: false,
   currentPerson: {},
 
   // For showing data
@@ -79,8 +85,63 @@ export const model = {
     this.searchForDocument(id);
   },
 
-  setMapPartyFilter(partyCode){
-    this.mapPartyFilter = partyCode;
+  // Lägger till partiet i filtret, eller tar bort det om det redan är valt
+  toggleMapParty(partyCode){
+    if (this.mapPartyFilters.includes(partyCode)) {
+      this.mapPartyFilters = this.mapPartyFilters.filter(code => code !== partyCode);
+    } else {
+      this.mapPartyFilters = [...this.mapPartyFilters, partyCode];
+    }
+  },
+
+  // Visar en votering (från partisidan) i röstkartan, med bara det partiet i filtret.
+  // Voteringen hittas på riksmöte, beteckning och förslagspunkt. Finns den inte bland
+  // de hämtade voteringsdokumenten sätts bara partifiltret.
+  showVotingOnMap(rm, beteckning, punkt, partyCode){
+    this.mapPartyFilters = [partyCode];
+    this.mapConstituencyFilters = [];
+    this.mapVoteFilter = "";
+
+    const doc = this.votingDocsArr.find(d =>
+      d.rm === rm &&
+      d.beteckning === beteckning &&
+      (Number(d.tempbeteckning) || 0) === (Number(punkt) || 0)
+    );
+    if (!doc) return;
+
+    this.setSelectedDate(doc.datum);
+    this.chooseDocument(doc.id);
+  },
+
+  toggleMapPartyView(){
+    this.mapPartyView = !this.mapPartyView;
+  },
+
+  clearMapParties(){
+    this.mapPartyFilters = [];
+  },
+
+  setMapVoteFilter(vote){
+    this.mapVoteFilter = vote;
+  },
+
+  clearMapFilters(){
+    this.mapPartyFilters = [];
+    this.mapConstituencyFilters = [];
+    this.mapVoteFilter = "";
+  },
+
+  clearMapConstituencies(){
+    this.mapConstituencyFilters = [];
+  },
+
+  // Lägger till valkretsen i filtret, eller tar bort den om den redan är vald
+  toggleMapConstituency(constituency){
+    if (this.mapConstituencyFilters.includes(constituency)) {
+      this.mapConstituencyFilters = this.mapConstituencyFilters.filter(name => name !== constituency);
+    } else {
+      this.mapConstituencyFilters = [...this.mapConstituencyFilters, constituency];
+    }
   },
 
   // Grupperar dagens voteringar per fråga (betänkande). Varje voteringsdokument

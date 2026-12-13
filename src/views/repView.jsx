@@ -1,4 +1,5 @@
 import { portraitErrorACB } from "./portraitFallback.js";
+import { LoadingView } from "./loadingView.jsx";
 
 function RepView(props) {
   const person = props.person;
@@ -11,20 +12,7 @@ function RepView(props) {
   }
 
   return (
-    <div
-      ref={props.overlayRef}
-      className={
-        props.inline
-          ? (props.position ? "rep-overlay inline sized" : "rep-overlay inline")
-          : "rep-overlay"
-      }
-      style={
-        props.inline && props.position
-          ? { top: props.position.top + "px", "--rows-height": props.position.height + "px" }
-          : undefined
-      }
-      onClick={props.inline ? undefined : backdropClickACB}
-    >
+    <div className="rep-overlay" onClick={backdropClickACB}>
       <div
         className="rep-modal"
         role="dialog"
@@ -42,7 +30,7 @@ function RepView(props) {
             ×
           </button>
 
-          {person ? renderPerson() : <p className="rep-loading">Hämtar ledamot...</p>}
+          {person ? renderPerson() : <LoadingView small/>}
         </div>
       </div>
     </div>
