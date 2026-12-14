@@ -14,13 +14,22 @@ export function VotingsDocSummaryView(props){
         </a>
       )}
 
+      {/* Rösterna ligger alltid längst ner i kortet */}
       {props.voteCounts && (
-        <ul className="voteLegend">
-          {getLegendItem("Ja", "vote-yes")}
-          {getLegendItem("Nej", "vote-no")}
-          {getLegendItem("Avstår", "vote-abstains")}
-          {getLegendItem("Frånvarande", "vote-absent")}
-        </ul>
+        <div className="votingResult">
+          {props.legendTitle && (
+            <div className="voteLegendTitle">
+              {props.legendLogo && <img src={props.legendLogo} alt=""/>}
+              {props.legendTitle}
+            </div>
+          )}
+          <ul className="voteLegend">
+            {getLegendItem("Ja", "vote-yes")}
+            {getLegendItem("Nej", "vote-no")}
+            {getLegendItem("Avstår", "vote-abstains")}
+            {getLegendItem("Frånvarande", "vote-absent")}
+          </ul>
+        </div>
       )}
     </div>
   );

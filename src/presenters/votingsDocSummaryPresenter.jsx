@@ -1,6 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { VotingsDocSummaryView } from "../views/votingsDocSummaryView.jsx";
 import { getRiksdagenSearchLink, countVotes } from "../products/utilities.js";
+import { findParty } from "../products/parties.js";
 
 export const VotingsDocSummaryPresenter = observer(
   function VotingsDocSummaryPresenter(props){
@@ -12,7 +13,10 @@ export const VotingsDocSummaryPresenter = observer(
 
     // Förklaringen (Ja/Nej/Avstår/Frånvarande). Med parti-/valkretsfilter bara de rösterna.
     const members = props.currentDoc?.ledamoter || [];
-    const voteCounts = members.length > 0 ? countVotes(members, props.partyFilters, props.constituencyFilters) : null;
+    // I partivyn gäller siffrorna partiet man hovrar över, annars alla (valda) partier.
+    const hoveredParty = props.partyView ? props.hoveredParty : null;
+    const countedParties = hoveredParty ? [hoveredParty] : props.partyFilters;
+    const voteCounts = members.length > 0 ? countVotes(members, countedParties, props.constituencyFilters) : null;
 
     return (
       <VotingsDocSummaryView
@@ -21,8 +25,16 @@ export const VotingsDocSummaryPresenter = observer(
         description={description}
         docLink={docLink}
         voteCounts={voteCounts}
+        legendTitle={props.partyView ? getLegendTitle() : null}
+        legendLogo={findParty(hoveredParty)?.squareLogo}
         voteFilter={props.voteFilter}/>
     );
+
+    // Vilka siffrorna gäller
+    function getLegendTitle(){
+      if (hoveredParty) return findParty(hoveredParty)?.name || "Utan parti";
+      return props.partyFilters?.length > 0 ? "Valda partier" : "Alla partier";
+    }
   }
 );
 

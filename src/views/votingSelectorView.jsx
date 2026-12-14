@@ -1,6 +1,4 @@
-import { formatDate } from "./timelineView.jsx";
-
-// Raden med rullgardiner under datumet: Datum, Fråga, Frågepunkt (förslagspunkt), Parti, Valkrets och Svar.
+// Raden med rullgardiner under datumet: Fråga, Frågepunkt (förslagspunkt), Parti, Valkrets och Svar.
 // Fråga och Frågepunkt syns bara när det finns fler än en att välja mellan, och siffran
 // bredvid visar hur många, så att det syns att riksdagen röstat om flera saker samma dag.
 // Valda filter visas som rutor under raden.
@@ -17,15 +15,6 @@ export function VotingSelectorView(props){
   return (
     <div className="votingSelectorBlock">
     <div className="votingSelector">
-
-      {renderDropdown({
-        label: "Datum",
-        ariaLabel: "Välj datum",
-        value: props.selectedDate || "",
-        options: props.dates.map(date => ({ value: date, text: formatDate(date) })),
-        onChange: props.onSelectDateACB,
-        disabled: props.dates.length === 0,
-      })}
 
       {hasQuestions && renderDropdown({
         label: "Fråga",
@@ -78,7 +67,7 @@ export function VotingSelectorView(props){
         active: Boolean(props.voteFilter),
       })}
 
-      {/* Partivy: bollarna i partifärg i stället för svarsfärg (samma placering) */}
+      {/* Partivy: ledamöterna grupperade efter parti i stället för valkrets */}
       <button
         type="button"
         className={"votingDropdown votingToggle" + (props.partyView ? " active" : "")}

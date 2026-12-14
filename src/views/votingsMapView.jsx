@@ -1,5 +1,6 @@
-import { fanLayout } from "../fanLayout.js";
+import { fanLayout, partyFanLayout } from "../fanLayout.js";
 import { LoadingView } from "./loadingView.jsx";
+import { PartyAreasView } from "./partyAreasView.jsx";
 
 // ===== Ändra solfjäderns form här =====
 //
@@ -31,7 +32,15 @@ export function VotingsMapView(props){
     }
 
     const layout = fanLayout(props.members.length, FAN_SETTINGS);
-    const seatForMember = assignSeats(props.members, layout.seats);
+    const sectors = getSectors(props.members);
+    // Partivy: varje parti i en egen tårtbit med raka sidor
+    const partyLayout = props.partyView
+      ? partyFanLayout(layout, sectors.map(sector => sector.end - sector.start))
+      : null;
+    const seatForMember = partyLayout
+      ? partyLayout.groups.flatMap(group => group.seats)
+      : assignSeats(sectors, layout.seats);
+    const ballSize = (partyLayout || layout).ballSize;
 
     return (
       <div className="votingMap">
@@ -39,14 +48,37 @@ export function VotingsMapView(props){
           <div className="seatFanRow">
             <div
               ref={props.fanRef}
-              className={props.partyFilters?.length || props.constituencyFilters?.length || props.voteFilter ? "seatFan filtered" : "seatFan"}
-              style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": layout.ballSize + "%" }}>
+              className={props.partyFilters?.length || props.constituencyFilters?.length || props.voteFilter || partyLayout ? "seatFan darkAbsent" : "seatFan"}
+              style={{ aspectRatio: layout.aspectRatio, "--fan-aspect": layout.aspectRatio, "--ball-size": ballSize + "%" }}>
+              {partyLayout && (
+                <PartyAreasView
+                  frame={layout.frame}
+                  lineWidth={partyLayout.lineWidth}
+                  areas={sectors.map(getPartyAreaACB)}
+                  hoveredParty={props.hoveredParty}
+                  onEnterACB={props.onHoverPartyACB}
+                  onLeaveACB={leavePartyACB}/>
+              )}
               {props.members.map(getVotedButtonACB)}
             </div>
           </div>
         </div>
       </div>
     );
+
+    function getPartyAreaACB(sector, index){
+      return {
+        code: sector.group,
+        color: props.members[sector.start].partyColor,
+        path: partyLayout.groups[index].path
+      };
+    }
+
+    // Partiet är kvar när musen går mellan partiets yta och bollarna i den
+    function leavePartyACB(event){
+      const target = event.relatedTarget;
+      if (!target?.closest?.(".seatFan button, .partyOutlines path")) props.onHoverPartyACB(null);
+    }
 
     function getVotedButtonACB(member, index){
       const vote_type = (member.rost === "Ja") ? "vote-yes" :
@@ -65,6 +97,7 @@ export function VotingsMapView(props){
       // den under menyn
       const className = vote_type +
         (dimmed ? " seatDimmed" : "") +
+        (props.hoveredParty && props.hoveredParty !== member.parti ? " seatOtherParty" : "") +
         (seat.top < TOOLTIP_BELOW_TOP ? " tooltipBelow" : "");
 
       return(
@@ -73,12 +106,11 @@ export function VotingsMapView(props){
           className={className}
           style={{
             left: seat.left + "%",
-            top: seat.top + "%",
-            // Partivy: bollarna i partifärg i stället för svarsfärg
-            ...(props.partyView && member.partyColor ? { backgroundColor: member.partyColor } : {})
+            top: seat.top + "%"
           }}
           aria-label={member.namn + " (" + member.parti + "): " + member.rost}
-          onMouseEnter={placeTooltipACB}
+          onMouseEnter={enterSeatACB}
+          onMouseLeave={leavePartyACB}
           onClick={() => {onMemberVoteClickACB(member.bank);}}>
           <span className="seatTooltip" aria-hidden="true">
             {/* loading="lazy": bilden hämtas först när tooltipen visas */}
@@ -103,6 +135,11 @@ export function VotingsMapView(props){
         </button>
       );
 
+      function enterSeatACB(event){
+        placeTooltipACB(event);
+        props.onHoverPartyACB(member.parti);
+      }
+
       function onMemberVoteClickACB(bank){
         props.selectSeatACB(bank);
       }
@@ -111,28 +148,30 @@ export function VotingsMapView(props){
 
 }
 
-// Varje sektor (ledamöter i rad med samma seatGroup) får sina platser i fjädern, tagna
-// från vänster. Inom sektorn sätts ledamöterna (sorterade efter bänknummer) från
+// Delar upp ledamöterna i sektorer: ledamöter i rad med samma seatGroup (valkrets eller parti)
+function getSectors(members){
+  const sectors = [];
+  members.forEach(function addMemberACB(member, index){
+    const last = sectors[sectors.length - 1];
+    if (last && last.group === member.seatGroup) last.end = index + 1;
+    else sectors.push({ group: member.seatGroup, start: index, end: index + 1 });
+  });
+  return sectors;
+}
+
+// Varje sektor får sina platser i fjädern, tagna från vänster. Inom sektorn sätts ledamöterna (sorterade efter bänknummer) från
 // innersta raden och utåt, så att de som sitter längst fram hamnar närmast mitten.
-function assignSeats(members, seats){
-  const result = new Array(members.length);
-  let start = 0;
-  while (start < members.length) {
-    let end = start + 1;
-    while (end < members.length && members[end].seatGroup === members[start].seatGroup) end++;
-
-    const sectorSeats = seats.slice(start, end)
+function assignSeats(sectors, seats){
+  return sectors.flatMap(function sectorSeatsACB(sector){
+    return seats.slice(sector.start, sector.end)
       .sort(function innerFirstACB(a, b){ return (a.r - b.r) || (b.angle - a.angle); });
-    for (let i = start; i < end; i++) result[i] = sectorSeats[i - start];
-
-    start = end;
-  }
-  return result;
+  });
 }
 
 // Klassen tooltipBelow är en första gissning. När man hovrar mäts rutan: hamnar den
 // under menyn läggs den under bollen, och hamnar den nedanför skärmen läggs den
 // ovanför (data-tip, som CSS:en läser). Behövs på små skärmar där fjädern är liten.
+// Hamnar rutan utanför skärmens sida flyttas den in (--tip-shift).
 function placeTooltipACB(event){
   const button = event.currentTarget;
   delete button.dataset.tip;
@@ -149,5 +188,14 @@ function placeTooltipACB(event){
     const fitsBelow = centerY + reach <= window.innerHeight - 6;
     if (!fitsAbove) button.dataset.tip = "below";
     else if (!fitsBelow) button.dataset.tip = "above";
+
+    // Sidans synliga yta, utan plats reserverad för scrollisten (scrollbar-gutter)
+    const page = document.documentElement.getBoundingClientRect();
+    const margin = 8;
+    const centerX = seat.left + seat.width / 2;
+    const halfWidth = tip.offsetWidth / 2;
+    const overflowLeft = Math.max(0, page.left + margin - (centerX - halfWidth));
+    const overflowRight = Math.max(0, centerX + halfWidth - (page.right - margin));
+    tip.style.setProperty("--tip-shift", (overflowLeft - overflowRight) + "px");
   });
 }

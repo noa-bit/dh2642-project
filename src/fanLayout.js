@@ -63,6 +63,11 @@ export function fanLayout(numberOfSeats, settings) {
   return {
     aspectRatio: width / height,
     ballSize: ball / width * 100,
+    // Måtten som partyFanLayout behöver
+    frame: { left, top, width, height },
+    radii: radii,
+    ball: ball,
+    spanDegrees: spanDegrees,
     seats: seats.map(function toPercentACB(seat) {
       return {
         left: (seat.x - left) / width * 100,
@@ -73,4 +78,152 @@ export function fanLayout(numberOfSeats, settings) {
       };
     }),
   };
+}
+
+// ===== Partivyns solfjäder =====
+//
+// Varje parti får en egen tårtbit med raka sidor. I varje rad ligger första och sista bollen
+// precis intill sidorna och resten jämnt fördelade emellan, så att kanterna blir helt raka.
+
+// Mått som andel av bollens storlek
+const LINE_WIDTH = 0.07;                     // kantens tjocklek
+const LINE_PADDING = LINE_WIDTH / 2 + 0.08;  // från bollarna till kantens mitt (0.08 = luft)
+const LINE_MARGIN = LINE_WIDTH / 2 + 0.04;   // från kantens mitt till gränsen mot nästa parti
+const MIN_SPACING = 1.06;  // minsta avstånd mellan två bollar i samma rad
+
+// layout: resultatet från fanLayout. groupSizes: antal platser per parti, från vänster.
+// Returnerar bollens storlek, platserna för varje parti och partiets kontur (SVG-path i
+// måtten från layout.frame).
+export function partyFanLayout(layout, groupSizes) {
+  const { frame, radii } = layout;
+  const span = layout.spanDegrees * Math.PI / 180;
+  const innerFirst = radii.map(function rowACB(r, row) { return row; });
+  const outerFirst = [...innerFirst].reverse();
+
+  // Minska bollen om den inte får plats
+  let ball = layout.ball;
+  let spacing = findSpacing();
+  for (let i = 0; i < 5 && spacing < ball * MIN_SPACING; i++) {
+    ball = spacing / MIN_SPACING;
+    spacing = findSpacing();
+  }
+
+  const widths = groupSizes.map(function widthACB(size, i) { return findWidth(size, i, spacing); });
+  const unused = span - widths.reduce(function sumACB(sum, w) { return sum + w; }, 0);
+
+  let start = Math.PI / 2 + span / 2;
+  const groups = groupSizes.map(function groupACB(size, i) {
+    const end = start - widths[i] - unused * size / sum(groupSizes);
+    const group = { seats: placeSeats(size, i, start, end), path: getPath(i, start, end) };
+    start = end;
+    return group;
+  });
+
+  return { ballSize: ball / frame.width * 100, lineWidth: ball * LINE_WIDTH, groups: groups };
+
+  function sum(numbers) {
+    return numbers.reduce(function addACB(total, n) { return total + n; }, 0);
+  }
+
+  // Avståndet från partigränsen till bollarnas mittpunkter. Solfjäderns båda ändar är
+  // ingen gräns: där ligger mittpunkterna på den raka linjen i botten.
+  function seatInset(isEnd) {
+    return isEnd ? 0 : ball * (0.5 + LINE_PADDING + LINE_MARGIN);
+  }
+
+  function lineInset(isEnd) {
+    return isEnd ? -ball * (0.5 + LINE_PADDING) : ball * LINE_MARGIN;
+  }
+
+  function isFirst(i) { return i === 0; }
+  function isLast(i) { return i === groupSizes.length - 1; }
+
+  // Radens längd mellan första och sista bollens mittpunkt (negativ = ingen boll får plats)
+  function rowLength(r, i, width) {
+    return r * (width - Math.asin(seatInset(isFirst(i)) / r) - Math.asin(seatInset(isLast(i)) / r));
+  }
+
+  // Den smalaste tårtbiten som rymmer partiet med ett visst avstånd mellan bollarna
+  function findWidth(size, i, distance) {
+    let low = 0;
+    let high = span * 2;
+    for (let step = 0; step < 40; step++) {
+      const width = (low + high) / 2;
+      const room = sum(radii.map(function roomACB(r) {
+        const length = rowLength(r, i, width);
+        return length < 0 ? 0 : Math.floor(length / distance) + 1;
+      }));
+      if (room >= size) high = width;
+      else low = width;
+    }
+    return high;
+  }
+
+  // Det största avståndet mellan bollarna där alla partier får plats
+  function findSpacing() {
+    let low = 0.001;
+    let high = 0.5;
+    for (let step = 0; step < 40; step++) {
+      const distance = (low + high) / 2;
+      const total = sum(groupSizes.map(function widthACB(size, i) { return findWidth(size, i, distance); }));
+      if (total <= span) low = distance;
+      else high = distance;
+    }
+    return low;
+  }
+
+  // Nästa plats hamnar alltid på raden där bollarna får störst avstånd (tomma rader först)
+  function placeSeats(size, i, from, to) {
+    const lengths = radii.map(function lengthACB(r) { return rowLength(r, i, from - to); });
+    const counts = radii.map(function zeroACB() { return 0; });
+    for (let n = 0; n < size; n++) {
+      let best = -1;
+      let bestDistance = -Infinity;
+      outerFirst.forEach(function compareACB(row) {
+        const distance = lengths[row] < 0 ? -1 : (counts[row] === 0 ? Infinity : lengths[row] / counts[row]);
+        if (distance > bestDistance) { best = row; bestDistance = distance; }
+      });
+      counts[best]++;
+    }
+
+    return innerFirst.flatMap(function rowACB(row) {
+      const r = radii[row];
+      const first = from - Math.asin(seatInset(isFirst(i)) / r);
+      const last = to + Math.asin(seatInset(isLast(i)) / r);
+      return Array.from({ length: counts[row] }, function seatACB(_, j) {
+        // En ensam boll läggs mitt i raden
+        const part = counts[row] === 1 ? 0.5 : j / (counts[row] - 1);
+        const angle = first + (last - first) * part;
+        return {
+          left: (r * Math.cos(angle) - frame.left) / frame.width * 100,
+          top: (-r * Math.sin(angle) - frame.top) / frame.height * 100,
+          r: r,
+          angle: angle,
+        };
+      });
+    });
+  }
+
+  // Tårtbitens kontur: två raka sidor, en yttre och en inre båge, och rundade hörn
+  function getPath(i, from, to) {
+    const outer = radii[radii.length - 1] + ball * (0.5 + LINE_PADDING);
+    const inner = radii[0] - ball * (0.5 + LINE_PADDING);
+    const corner = ball * 0.6;
+
+    function left(r) { return from - Math.asin(lineInset(isFirst(i)) / r); }
+    function right(r) { return to + Math.asin(lineInset(isLast(i)) / r); }
+    function at(r, angle) {
+      return (r * Math.cos(angle)).toFixed(4) + " " + (-r * Math.sin(angle)).toFixed(4);
+    }
+
+    return "M" + at(inner + corner, left(inner + corner)) +
+      " L" + at(outer - corner, left(outer - corner)) +
+      " Q" + at(outer, left(outer)) + " " + at(outer, left(outer) - corner / outer) +
+      " A" + outer + " " + outer + " 0 0 1 " + at(outer, right(outer) + corner / outer) +
+      " Q" + at(outer, right(outer)) + " " + at(outer - corner, right(outer - corner)) +
+      " L" + at(inner + corner, right(inner + corner)) +
+      " Q" + at(inner, right(inner)) + " " + at(inner, right(inner) + corner / inner) +
+      " A" + inner + " " + inner + " 0 0 0 " + at(inner, left(inner) - corner / inner) +
+      " Q" + at(inner, left(inner)) + " " + at(inner + corner, left(inner + corner)) + " Z";
+  }
 }
