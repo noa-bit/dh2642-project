@@ -40,7 +40,7 @@ const App = observer(function AppRoot(props) {
           },
           {
             path: "/login",
-            element: <AuthPresenter />,
+            element: <AuthPresenter model={model}/>,
           },
         ],
       },

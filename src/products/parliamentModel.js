@@ -42,6 +42,13 @@ export const model = {
   selectedMemberSeat: 1,
   selectedDate: todayAsString(),
 
+  //user
+  loggedIn: false,
+
+  setLoggedIn(val){
+    this.loggedIn= val;
+  },
+
 
 
 
