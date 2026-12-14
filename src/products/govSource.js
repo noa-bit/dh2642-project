@@ -17,22 +17,34 @@ function errorACB(error){
   throw error;
 }
 
+// Riksdagens server avbryter ibland anslutningen ("Failed to fetch"), särskilt när
+// flera stora hämtningar görs samtidigt. Försök då igen några gånger, med längre
+// väntan för varje försök, innan felet skickas vidare.
+const RETRIES = 3;
+
+function fetchWithRetry(url, attempt = 1){
+  function retryACB(error){
+    if (attempt >= RETRIES) throw error;
+    return new Promise(function waitACB(resolve){ setTimeout(resolve, 1500 * attempt); })
+      .then(function tryAgainACB(){ return fetchWithRetry(url, attempt + 1); });
+  }
+  return fetch(url).then(respToJsonACB).catch(retryACB);
+}
+
 
 export function searchDocumentList(searchParams){
 
   // For debuging 
   console.log( DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString());
 
-  return fetch(DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString())
-    .then(respToJsonACB)
+  return fetchWithRetry(DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 }
 
 export function searchVoteList(searchParams){
   console.log( VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString());
 
-  return fetch(VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString())
-    .then(respToJsonACB)
+  return fetchWithRetry(VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 
 }
@@ -41,8 +53,7 @@ export function searchDocument(doc_name){
   
   console.log( DOC_URL + doc_name + ".json");
 
-  return fetch(DOC_URL + doc_name + ".json")
-    .then(respToJsonACB)
+  return fetchWithRetry(DOC_URL + doc_name + ".json")
     .catch(errorACB);
   
 }
@@ -54,10 +65,9 @@ export function searchPersonList(searchParams) {
     new URLSearchParams(searchParams).toString()
   );
 
-  return fetch(
+  return fetchWithRetry(
     PERSON_LIST_URL + "?" +
     new URLSearchParams(searchParams).toString()
   )
-    .then(respToJsonACB)
     .catch(errorACB);
 }

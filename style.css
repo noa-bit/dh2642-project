@@ -8,10 +8,16 @@
     --radius: 3px;
 
     /* Startsidans mått, från skissen */
-    --home-width: 1040px;         /* hela innehållet, menyn och partisidan */
-    --home-column: 540px;         /* datumraden */
-    --home-column-inset: 28px;    /* pil + mellanrum: texten börjar i linje med datumrutorna */
-    --home-fan-width: 720px;      /* röstkartan */
+    --home-width: 1600px;         /* startsidan och menyn */
+    --party-width: var(--home-width); /* partisidan: lika bred som startsidan */
+
+    /* Partisidans och ledamotsrutans textenhet ("1rem" som växer med fönstret):
+       ca 15px på en 1280px-skärm, ca 18px på 1920px */
+    --ps: calc(var(--home-text) * 1.15);
+    --home-fan-width: 1050px;     /* röstkartan (vänsterkolumnen) */
+
+    /* Startsidans text växer med fönstret, mellan en minsta och största storlek */
+    --home-text: clamp(0.8rem, 0.5rem + 0.4vw, 1.05rem);
     --vote-yes: #43A968;
     --vote-no: #E34545;
     --vote-abstains: #F2C83E;
@@ -47,7 +53,11 @@ button{
     box-sizing: border-box;
     /* Linjen går över hela fönstret, men innehållet är lika brett som sidan
        (--home-width, med 20px marginal som partisidan) */
-    padding: 6px max(10px, calc((100% - var(--home-width)) / 2 + 20px));
+    /* Menyn växer med fönstret: text, logga och höjd skalar med bredden (vw),
+       mellan en minsta och största storlek */
+    --menu-size: clamp(0.85rem, 0.45rem + 0.6vw, 1.2rem);
+
+    padding: calc(var(--menu-size) * 0.6) max(10px, calc((100% - var(--home-width)) / 2 + 20px));
     border-bottom: 0.5px solid black;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
@@ -56,18 +66,21 @@ button{
 
     .menuButtonGroup{
         display: flex;
-        gap: 10px;
+        gap: calc(var(--menu-size) * 1.2);
     }
 
     .menuImage{
         display: block;
         width: auto;
-        height: 24px;
+        height: calc(var(--menu-size) * 1.9);
     }
 
     .menuButtons{
+        padding: 0;
         border: none;
         background-color: transparent;
+        font-size: var(--menu-size);
+        cursor: pointer;
     }
 
     .menuButtonActive{
@@ -130,232 +143,29 @@ button{
   }
 }
 
-.timeline{
-  --sidebar-space: 0px;
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  padding: 32px 0 0;
-  translate: calc(var(--sidebar-space) / -2) 0;
-
-  .timelineWeek{
-    font-size: 1rem;
-    font-weight: 700;
-  }
-
-  .timelineRow{
-    /* Container så att mellanrummet mellan rutorna kan räknas i px (cqw) */
-    container-type: inline-size;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    width: min(100%, var(--home-column));
-    max-width: 100%;
-  }
-
-  /* Fast mellanrum mellan rutorna, så att en pil i en tom plats kan
-     placeras lika nära rutan som pilarna utanför (gap i .timelineRow) */
-  /* Raden är lika bred som kolumnen med rullgardiner och rubrik (pil 20px + 8px
-     mellanrum = --home-column-inset), så att första rutans vänsterkant linjerar
-     med "Filtrera". Rutorna sprids ut över hela bredden. */
-  .timelineTrack{
-    /* Radens bredd minus två pilar med mellanrum (2 * 28px) minus tre rutor, delat på två */
-    --track-gap: max(8px, calc((100cqw - 2 * var(--home-column-inset) - 3 * 122px) / 2));
-
-    display: flex;
-    justify-content: center;
-    gap: var(--track-gap);
-    flex: 1;
-    min-width: 0;
-  }
-
-  /* Rutorna är 122px (som i skissen) och krymper bara på smala skärmar */
-  .timelineBox,
-  .timelineEmpty{
-    flex: 0 1 122px;
-    width: 122px;
-    min-width: 0;
-  }
-
-  .timelineBox{
-    padding: 5px 4px;
-    border: 1px solid #cfcfcf;
-    border-radius: var(--radius);
-    background-color: var(--calendar-box);
-    color: var(--calendar-muted-text);
-    font-family: inherit;
-    font-size: clamp(0.65rem, 2.6vw, 0.82rem);
-    font-weight: 400;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    cursor: pointer;
-  }
-
-  .timelineBox:hover{
-    background-color: var(--calendar-box-hover);
-  }
-
-  .timelineSelected{
-    background-color: #b3b3b3;
-    border-color: #9c9c9c;
-    color: var(--text-color);
-  }
-
-  .timelineSelected:hover{
-    background-color: #b3b3b3;
-  }
-
-  /* Tom plats (inget tidigare/senare datum): pilen läggs här, 8px från rutan.
-     Pilen är absolut placerad så att den tomma platsen behåller sin bredd och
-     rutorna inte flyttas. */
-  .timelineEmpty{
-    position: relative;
-    align-self: stretch;
-  }
-
-  .timelineEmpty .timelineArrow{
-    position: absolute;
-    top: 50%;
-    translate: 0 -50%;
-  }
-
-  .timelineEmpty.next .timelineArrow{
-    left: calc(8px - var(--track-gap));
-  }
-
-  .timelineEmpty.previous .timelineArrow{
-    right: calc(8px - var(--track-gap));
-  }
-
-  /* Håller platsen för en pil som flyttats in, så att raden inte förskjuts */
-  .timelineArrowSpacer{
-    flex: none;
-    width: 20px;
-  }
-
-  .timelineArrow{
-    display: flex;
-    flex: none;
-    box-sizing: border-box; /* exakt 20px, så att raden linjerar med --home-column-inset */
-    width: 20px;
-    height: 20px;
-    padding: 3px 6px;
-    border: none;
-    background-color: transparent;
-    color: var(--text-color);
-    cursor: pointer;
-  }
-
-  .timelineArrow svg{
-    width: 100%;
-    height: 100%;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-  }
-
-  .timelineArrow:disabled{
-    color: var(--calendar-disabled);
-    cursor: default;
-  }
-
-  @media (max-width: 1200px){
-    translate: none;
-  }
-}
-
-.votingQuestion{
-  --sidebar-space: 0px;
-
-  /* Samma kolumn som datumraden; texten börjar i linje med datumrutorna */
-  width: min(100%, var(--home-column));
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 0 var(--home-column-inset);
-  align-self: center;
-  margin-top: 6px;
-  translate: calc(var(--sidebar-space) / -2) 0;
-  text-align: center;
-
-  h1{
-    max-width: calc(100% - var(--sidebar-space));
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 700;
-    line-height: 1.25;
-  }
-
-  p{
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    max-width: 100%;
-    margin: 12px auto 0;
-    color: var(--text-color);
-    font-size: 0.72rem;
-    line-height: 1.4;
-  }
-
-  @media (max-width: 1200px){
-    translate: none;
-
-    h1{
-      max-width: none;
-    }
-
-    p{
-      max-width: 100%;
-    }
-  }
-
-  @media (max-width: 600px){
-    p{
-      -webkit-line-clamp: 5;
-      line-clamp: 5;
-    }
-  }
-}
-
 .votingMap{
   --sidebar-space: 0px;
 
   position: relative;
-  flex: 1 1 0;
-  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   translate: calc(var(--sidebar-space) / -2) 0;
 
   .seatFanArea{
-    flex: 1 1 0;
-    min-height: 0;
     width: 100%;
     box-sizing: border-box;
-    padding: 16px 0 24px;
-    container-type: size;
-    display: flex;
-    justify-content: center;
-    /* Kartan ligger direkt under texten, som i skissen */
-    align-items: flex-start;
+    /* Ingen utfyllnad under kartan, så att vänsterkolumnen slutar vid kartans nederkant */
+    padding: 20px 0 0;
+    container-type: inline-size;
   }
 
   .seatFan{
     position: relative;
     flex: none;
     container-type: inline-size;
-    width: min(
-      calc(92cqw - var(--sidebar-space)),
-      var(--home-fan-width),
-      calc((100cqh - 8px) * var(--fan-aspect))
-    );
+    /* Lite luft på sidorna, som i skissen */
+    width: min(92cqw, var(--home-fan-width));
   }
 
   .seatFanRow{
@@ -363,30 +173,6 @@ button{
     width: 100%;
     display: flex;
     justify-content: center;
-  }
-
-  /* Förklaringen ligger centrerad på en rad ovanför kartan */
-  .voteLegend{
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 6px 18px;
-    margin-top: 14px;
-    color: var(--text-color);
-    font-size: 0.72rem;
-    white-space: nowrap;
-  }
-
-  .voteLegendItem{
-    display: flex;
-    align-items: center;
-    gap: 0.5em;
-  }
-
-  .voteLegendDot{
-    width: 1em;
-    height: 1em;
-    border-radius: 2px;
   }
 
   .seatFan button{
@@ -410,9 +196,13 @@ button{
     opacity: 0.4;
   }
 
-  /* Partifilter: andra partiers platser tonas ner */
-  .seatFan button.seatDimmed:not(:hover){
+  /* Parti-, valkrets- eller svarsfilter: platser som inte matchar tonas ner
+     och går inte att hovra eller klicka på (ingen tooltip) */
+  .seatFan button.seatDimmed,
+  .seatFan:has(button:hover) button.seatDimmed{
     opacity: 0.15;
+    pointer-events: none;
+    cursor: default;
   }
 
   .seatTooltip{
@@ -420,20 +210,22 @@ button{
     bottom: calc(100% + 14px);
     left: 50%;
     translate: -50% 0;
-    scale: 0.5;
+    /* Bollen förstoras 1.5x vid hover; 1/1.5 gör att rutan visas i sin riktiga storlek */
+    scale: 0.6667;
     transform-origin: bottom center;
+    z-index: 5;
     display: none;
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    min-width: 120px;
-    padding: 12px 14px;
+    min-width: 150px;
+    padding: 14px 16px;
     border-radius: var(--radius);
     background-color: #dcdcdc;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
     color: var(--text-color);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: calc(var(--home-text) * 0.95);
     white-space: nowrap;
     pointer-events: none;
   }
@@ -452,9 +244,26 @@ button{
     display: flex;
   }
 
+  /* Övre raderna (eller om rutan annars hamnar under menyn): rutan under bollen,
+     med pilen uppåt. data-tip sätts när man hovrar (se votingsMapView.jsx). */
+  .seatFan button.tooltipBelow:not([data-tip="above"]) .seatTooltip,
+  .seatFan button[data-tip="below"] .seatTooltip{
+    top: calc(100% + 14px);
+    bottom: auto;
+    transform-origin: top center;
+  }
+
+  .seatFan button.tooltipBelow:not([data-tip="above"]) .seatTooltip::after,
+  .seatFan button[data-tip="below"] .seatTooltip::after{
+    top: auto;
+    bottom: 100%;
+    border-top-color: transparent;
+    border-bottom-color: #dcdcdc;
+  }
+
   .seatTooltipImage{
-    width: 72px;
-    height: 88px;
+    width: 96px;
+    height: 120px;
     margin-bottom: 4px;
     border-radius: var(--radius);
     object-fit: cover;
@@ -466,11 +275,12 @@ button{
     justify-content: center;
     background-color: #c8c8c8;
     color: var(--calendar-muted-text);
-    font-size: 0.7rem;
+    font-size: 0.8em;
   }
 
   .seatTooltipName{
-    font-weight: 500;
+    font-size: 1.05em;
+    font-weight: 700;
   }
 
   .seatTooltipParty{
@@ -481,8 +291,8 @@ button{
   }
 
   .seatTooltipPartyLogo{
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     border-radius: var(--radius);
     object-fit: contain;
   }
@@ -493,7 +303,7 @@ button{
   }
 
   .seatTooltipVoteValue{
-    padding: 1px 6px;
+    padding: 2px 8px;
     border-radius: var(--radius);
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
     color: var(--text-color);
@@ -517,16 +327,15 @@ button{
     background-color: var(--vote-absent);
   }
 
+  /* Med filter på: frånvarande som matchar blir mörkare, annars syns de inte
+     bland de nedtonade platserna */
+  .seatFan.filtered button.vote-absent:not(.seatDimmed){
+    background-color: #9E9E9E;
+  }
+
   @media (max-width: 1200px){
     translate: none;
 
-    .seatFan{
-      width: min(
-        100cqw,
-        var(--home-fan-width),
-        calc((100cqh - 8px) * var(--fan-aspect))
-      );
-    }
   }
 }
 
@@ -534,34 +343,39 @@ button{
 
 .party-view {
   --party-color: #E8112D;
-  --card-bg: #f0f0f0;
-  --card-bg-strong: #e2e2e2;
+  /* Samma ljusgrå som kortet på startsidan; ljusare vid hover */
+  --card-bg: #fafafa;
+  --card-bg-strong: #f4f4f4;
   --muted-text: #6b6b6b;
 
   width: 100%;
-  max-width: var(--home-width);
+  max-width: var(--party-width);
   margin: 0 auto;
   padding: 24px 20px 48px;
   box-sizing: border-box;
 }
 
 .party-navigation {
+  /* Alla åtta loggor på en rad: i smalt läge krymper loggorna i stället för att bryta */
+  --logo-gap: clamp(6px, 2vw, 18px);
   display: flex;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 18px;
+  flex-wrap: nowrap;
+  gap: var(--logo-gap);
 }
 
 .party-logo {
-  width: 48px;
-  height: 48px;
+  --logo-size: min(calc(3 * var(--ps)), calc((100vw - 40px - 7 * var(--logo-gap)) / 8));
+  flex: 0 0 auto;
+  width: var(--logo-size);
+  height: var(--logo-size);
   border-radius: 50%;
   border: none;
   /* Partifärgen bakom loggan, så att loggans mjuka kant inte får en ljus ring */
   background-color: var(--logo-color);
   color: var(--logo-text);
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: calc(0.95 * var(--ps));
   cursor: pointer;
   opacity: 0.4;
   transition: opacity 0.2s, transform 0.2s;
@@ -597,12 +411,20 @@ button{
 
 .party-header h1 {
   margin: 0;
-  font-size: 1.9rem;
+  font-size: calc(1.9 * var(--ps));
 }
 
 .party-header p {
   margin: 6px 0 0;
-  font-size: 0.85rem;
+  font-size: calc(0.85 * var(--ps));
+}
+
+/* "Läs mer på partiets webbplats", understruken text som på startsidan */
+.party-website-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--text-color);
+  font-size: calc(0.85 * var(--ps));
 }
 
 .party-section {
@@ -614,33 +436,36 @@ button{
   align-items: center;
   gap: 10px;
   margin: 0 0 16px;
-  font-size: 1.25rem;
+  font-size: calc(1.25 * var(--ps));
 }
 
 .party-count {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 34px;
-  height: 34px;
+  min-width: calc(2.1 * var(--ps));
+  height: calc(2.1 * var(--ps));
   padding: 0 6px;
   box-sizing: border-box;
   border-radius: var(--radius);
   background-color: var(--party-color);
   color: var(--party-text, white);
-  font-size: 1rem;
-}
-
-.party-empty {
-  color: var(--muted-text);
+  font-size: calc(1 * var(--ps));
 }
 
 /* Voteringskort */
 
 .party-votings {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* Fyra omröstningar per rad på stora skärmar, två och två på mindre */
+@media (max-width: 1100px) {
+  .party-votings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .party-voting-card {
@@ -650,7 +475,13 @@ button{
   border: 1px solid #cfcfcf;
   border-radius: var(--radius);
   color: var(--text-color);
+  cursor: pointer;
   transition: background-color 0.2s, color 0.2s;
+}
+
+.party-voting-card:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
 }
 
 .party-voting-card:hover {
@@ -671,22 +502,22 @@ button{
   position: absolute;
   top: 8px;
   right: 10px;
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--ps));
 }
 
 .party-voting-card h3 {
   margin: 14px 0 0;
-  font-size: 1.4rem;
+  font-size: calc(1.4 * var(--ps));
 }
 
 .party-voting-point {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--ps));
 }
 
 .party-voting-description {
   margin: 6px 0 14px;
-  font-size: 0.85rem;
+  font-size: calc(0.85 * var(--ps));
   line-height: 1.35;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -702,7 +533,7 @@ button{
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.7rem;
+  font-size: calc(0.7 * var(--ps));
 }
 
 .party-voting-results li {
@@ -712,8 +543,8 @@ button{
 }
 
 .party-voting-swatch {
-  width: 9px;
-  height: 9px;
+  width: calc(0.6 * var(--ps));
+  height: calc(0.6 * var(--ps));
   display: inline-block;
   flex-shrink: 0;
 }
@@ -728,6 +559,9 @@ button{
 .party-members-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Alla rader lika höga, så att alla kort blir lika stora även när ett namn
+     bryts på två rader (bilden överst, namnet alltid lika långt under) */
+  grid-auto-rows: 1fr;
   gap: 12px;
 }
 
@@ -781,11 +615,11 @@ button{
   justify-content: center;
   background-color: #ddd;
   color: var(--muted-text);
-  font-size: 0.75rem;
+  font-size: calc(0.75 * var(--ps));
 }
 
 .party-member-card strong {
-  font-size: 0.7rem;
+  font-size: calc(0.7 * var(--ps));
 }
 
 .party-member-card.leader {
@@ -797,12 +631,12 @@ button{
 
 .party-member-card.leader strong {
   margin-top: 8px;
-  font-size: 1.2rem;
+  font-size: calc(1.2 * var(--ps));
 }
 
 .party-member-card.leader span {
   margin-top: -4px;
-  font-size: 0.95rem;
+  font-size: calc(0.95 * var(--ps));
 }
 
 .party-show-more {
@@ -813,7 +647,7 @@ button{
   padding: 4px 0;
   border: none;
   background: none;
-  font-size: 1rem;
+  font-size: calc(1 * var(--ps));
   font-weight: 700;
   cursor: pointer;
   /* Ligger ovanpå ledamotsrutan så att den går att klicka även när den är öppen */
@@ -830,26 +664,12 @@ button{
 }
 
 @media (max-width: 760px) {
-  .party-votings {
-    grid-template-columns: 1fr;
-  }
-
   .party-members-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 480px) {
-  .party-navigation {
-    gap: 10px;
-  }
-
-  .party-logo {
-    width: 38px;
-    height: 38px;
-    font-size: 0.8rem;
-  }
-
   .party-members-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -858,7 +678,7 @@ button{
 
 /* ===== Ledamot-overlay ===== */
 
-body:has(.rep-overlay:not(.inline)) {
+body:has(.rep-overlay) {
   overflow: hidden;
 }
 
@@ -873,52 +693,29 @@ body:has(.rep-overlay:not(.inline)) {
   background-color: rgba(13, 27, 54, 0.35);
 }
 
-/* På partisidan: rutan läggs rakt över ledamöterna */
-.party-members-section {
-  position: relative;
-  scroll-margin-top: 20px;
+/* Ledamotsrutan mitt på skärmen (klick på ett säte i röstkartan eller på en
+   ledamot på partisidan). Allt skalar med fönstret: --ps (all text) följer
+   --home-text, och bildens och rutans bredd följer fönsterbredden. Bilden
+   behåller sina proportioner (3:4) och inforutorna linjerar med dess underkant.
+   Under 640px läggs bilden ovanför texten. */
+.rep-overlay {
+  --ps: calc(var(--home-text) * 0.8);
 }
 
-.rep-overlay.inline {
-  /* top och height sätts inline till radparet man klickade i */
-  position: absolute;
-  left: 0;
-  right: 0;
-  /* Nollställ inset: 0 från .rep-overlay, annars täcker det osynliga lagret
-     allt under rutan och fångar klicken på ledamotskorten */
-  bottom: auto;
-  z-index: 10;
-  display: block;
-  padding: 0;
-  background-color: transparent;
-  scroll-margin-top: 20px;
+.rep-overlay .rep-modal {
+  width: min(1080px, 100%);
+  padding: clamp(12px, 1.2vw, 18px);
 }
 
-.rep-overlay.inline .rep-modal {
-  width: 100%;
-  max-height: none;
-  box-shadow: none;
+.rep-overlay .rep-modal-content {
+  grid-template-columns: minmax(0, clamp(140px, 17vw, 250px)) minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 20px);
 }
 
-/* Rutan är exakt två ledamotsrader hög: bilden fyller höjden */
-.rep-overlay.inline.sized .rep-modal {
-  /* Minst två rader hög, men växer nedåt om innehållet behöver mer plats */
-  min-height: var(--rows-height);
-  padding: 16px;
+.rep-overlay .rep-modal-info {
+  padding-top: calc(2.2 * var(--ps));
 }
 
-.rep-overlay.inline.sized .rep-modal-content {
-  grid-template-columns: auto minmax(0, 1fr);
-}
-
-/* Bilden är lika hög som två rader (minus rutans padding) */
-.rep-overlay.inline.sized .rep-modal-image {
-  height: calc(var(--rows-height) - 32px);
-  width: auto;
-  max-width: 260px;
-}
-
-/* Lika bred som ledamotsrutnätet på partisidan (960px - 2 * 20px padding) */
 .rep-modal {
   position: relative;
   width: min(920px, 100%);
@@ -947,19 +744,14 @@ body:has(.rep-overlay:not(.inline)) {
   padding: 0;
   border: 1px solid #cfcfcf;
   border-radius: var(--radius);
-  background-color: var(--calendar-box);
-  font-size: 1.3rem;
+  background-color: #f4f4f4;
+  font-size: calc(1.3 * var(--ps));
   line-height: 1;
   cursor: pointer;
 }
 
 .rep-close:hover {
   background-color: var(--calendar-box-selected);
-}
-
-.rep-loading {
-  margin: 40px 0;
-  text-align: center;
 }
 
 .rep-modal-content {
@@ -995,7 +787,7 @@ body:has(.rep-overlay:not(.inline)) {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 12px;
+  gap: calc(0.9 * var(--ps));
   padding-top: 40px;
 }
 
@@ -1007,14 +799,15 @@ body:has(.rep-overlay:not(.inline)) {
 
 .rep-modal-name h2 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: calc(2.6 * var(--ps));
+  line-height: 1.15;
 }
 
 .rep-modal-party-logo {
   position: relative;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: calc(2.4 * var(--ps));
+  height: calc(2.4 * var(--ps));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1022,7 +815,7 @@ body:has(.rep-overlay:not(.inline)) {
   border-radius: var(--radius);
   background-color: var(--party-color);
   color: var(--party-text, white);
-  font-size: 0.7rem;
+  font-size: calc(0.7 * var(--ps));
   font-weight: 700;
 }
 
@@ -1041,34 +834,35 @@ body:has(.rep-overlay:not(.inline)) {
 }
 
 .rep-tag {
-  padding: 6px 12px;
+  padding: calc(0.45 * var(--ps)) calc(0.9 * var(--ps));
   border: 1px solid #cfcfcf;
   border-radius: var(--radius);
-  background-color: var(--calendar-box);
-  font-size: 0.8rem;
+  background-color: #f4f4f4;
+  font-size: calc(1.25 * var(--ps));
 }
 
 .rep-modal-boxes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: calc(0.7 * var(--ps));
 }
 
 .rep-box {
-  padding: 14px 14px 16px;
+  padding: calc(1.2 * var(--ps)) calc(1.3 * var(--ps)) calc(1.4 * var(--ps));
   border: 1px solid #cfcfcf;
   border-radius: var(--radius);
-  background-color: #e2e2e2;
-  font-size: 0.8rem;
+  background-color: #f4f4f4;
+  font-size: calc(1.3 * var(--ps));
+  line-height: 1.45;
 }
 
 .rep-box h3 {
-  margin: 0 0 12px;
-  font-size: 1.1rem;
+  margin: 0 0 calc(0.8 * var(--ps));
+  font-size: calc(1.7 * var(--ps));
 }
 
 .rep-box p {
-  margin: 0 0 4px;
+  margin: 0 0 calc(0.3 * var(--ps));
 }
 
 .rep-assignments {
@@ -1079,8 +873,8 @@ body:has(.rep-overlay:not(.inline)) {
 
 .rep-assignments li {
   position: relative;
-  padding-left: 16px;
-  margin-bottom: 4px;
+  padding-left: 1.2em;
+  margin-bottom: 0.3em;
 }
 
 .rep-assignments li::before {
@@ -1088,46 +882,94 @@ body:has(.rep-overlay:not(.inline)) {
   position: absolute;
   left: 0;
   top: 0.45em;
-  width: 7px;
-  height: 7px;
+  width: 0.5em;
+  height: 0.5em;
   background-color: var(--party-color);
 }
 
 @media (max-width: 640px) {
-  .rep-modal-content,
-  .rep-modal-boxes {
+  .rep-overlay .rep-modal-content,
+  .rep-overlay .rep-modal-boxes {
     grid-template-columns: 1fr;
   }
 
-  .rep-modal-image {
-    max-width: 200px;
+  .rep-overlay .rep-modal-image {
+    max-width: 160px;
   }
 
-  .rep-modal-info {
+  .rep-overlay .rep-modal-info {
     padding-top: 0;
   }
 }
 
-.votingMapLoading {
-  margin: 40px 0;
+/* Laddningssidan när appen startar (som skissen): loggan animerad, rubrik och text */
+.loadingPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 20px;
+  box-sizing: border-box;
   text-align: center;
-  color: var(--calendar-muted-text);
+  color: var(--text-color);
+  font-size: var(--home-text);
+}
+
+.loadingPage img {
+  width: clamp(110px, 12vw, 170px);
+  height: auto;
+  margin-bottom: 1em;
+}
+
+.loadingPage h1 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 2);
+}
+
+.loadingPage p {
+  max-width: 32em;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.loadingError {
+  margin-top: 1.4em;
+}
+
+.loadingError button {
+  margin-top: 0.6em;
+  padding: 0.4em 1em;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Liten laddare (bara loggan) där en del av en sida laddar */
+.loadingSmall {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.loadingSmall img {
+  width: 72px;
+  height: auto;
 }
 
 
 /* ===== Rullgardiner under tidslinjen (Filtrera / Fråga / Förslagspunkt) ===== */
 
 .votingSelector{
-  /* Centrerad i samma kolumn som rubriken */
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  width: min(100%, var(--home-column));
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 0 var(--home-column-inset);
-  margin: 14px auto 0;
+  gap: 6px 18px;
+  margin-top: 10px;
 }
 
 .votingDropdown{
@@ -1173,7 +1015,7 @@ body:has(.rep-overlay:not(.inline)) {
   transform: translateY(-2px) rotate(45deg);
 }
 
-/* Antal frågor/förslagspunkter. Mörk när det finns fler än en att välja mellan. */
+/* Antal frågor/förslagspunkter, i en ljusgrå ruta */
 .votingDropdownCount{
   display: inline-flex;
   align-items: center;
@@ -1190,6 +1032,280 @@ body:has(.rep-overlay:not(.inline)) {
 }
 
 .votingDropdownCount.many{
-  background-color: var(--text-color);
-  color: white;
+  background-color: #e2e2e2;
+  color: var(--text-color);
+}
+
+/* ===== Startsidan: två kolumner ===== */
+
+.home{
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2.4fr);
+  gap: 48px;
+  /* Kortet blir minst lika högt som kartkolumnen; blir det högre (lång
+     rubrik) växer det nedåt utan att flytta kartan */
+  align-items: stretch;
+  padding: 48px 20px 40px;
+}
+
+.homeLeft{
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Alltid mot överkanten: kartan ska inte flytta sig när kortets höjd
+     ändras (t.ex. längre rubrik när man byter datum eller fråga) */
+  justify-content: flex-start;
+}
+
+/* Datum och rullgardiner centrerade ovanför kartan */
+.homeControls{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Rullgardinerna och filterrutorna under dem, centrerade */
+.votingSelectorBlock{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 100%;
+}
+
+.dateHeader{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.dateHeader h2{
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.6);
+  font-weight: 700;
+}
+
+.dateHeaderArrow{
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--home-text) * 1.6);
+  height: calc(var(--home-text) * 1.6);
+  padding: 3px 6px;
+  border: none;
+  background-color: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.dateHeaderArrow svg{
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dateHeaderArrow:disabled{
+  color: var(--calendar-disabled);
+  cursor: default;
+}
+
+.homeControls .votingSelector{
+  justify-content: center;
+  gap: 6px 16px;
+  margin-top: 6px;
+}
+
+.homeControls .votingDropdown{
+  font-size: calc(var(--home-text) * 0.95);
+}
+
+/* Valda filter som rutor under rullgardinerna. Raden har alltid en rutas höjd
+   så att kartan inte flyttar sig när ett filter väljs eller tas bort. */
+.activeFilters{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: calc(var(--home-text) * 1.9);
+  margin-top: 8px;
+  font-size: calc(var(--home-text) * 0.85);
+}
+
+.activeFilterChip{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: calc(var(--home-text) * 1.9);
+  max-width: 24em;
+  padding: 0 0.3em 0 0.7em;
+  box-sizing: border-box;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+/* Lång text (t.ex. valkrets) kortas med "…" (hela syns när man hovrar) */
+.activeFilterChipText{
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activeFilterChip button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font-size: 1.15em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Partivy: av/på-knapp i raden med rullgardiner, med en liten kryssruta */
+.votingToggle{
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+.votingToggleBox{
+  width: 0.8em;
+  height: 0.8em;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.votingToggle.active .votingToggleBox{
+  background-color: currentColor;
+  box-shadow: inset 0 0 0 1.5px white;
+}
+
+/* "Rensa filter": bara text, tar bort alla filter */
+.clearFilters{
+  padding: 0 0.3em;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.activeFilterChip button:hover{
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+/* Kortet till höger */
+.homeCard{
+  padding: calc(var(--home-text) * 2.4) calc(var(--home-text) * 2.1);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+.votingQuestion h1{
+  margin: 0;
+  font-size: calc(var(--home-text) * 2);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.votingQuestion p{
+  margin: 12px 0 0;
+  font-size: var(--home-text);
+  line-height: 1.4;
+}
+
+.votingQuestionLink{
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--text-color);
+  font-size: var(--home-text);
+}
+
+/* "‹ Tillbaka till partiet" överst i kortet (när man kommit från partisidan) */
+.backButton{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0 0 1.4em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: var(--home-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.backButton svg{
+  width: 0.6em;
+  height: 0.95em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.backButton:hover{
+  text-decoration: underline;
+}
+
+/* Förklaringen: en rad per röstalternativ */
+.voteLegend{
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  margin: 2.2em 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--home-text);
+}
+
+.voteLegendItem{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Svarsfilter: övriga rader i förklaringen tonas ner */
+.voteLegendItem.dimmed{
+  opacity: 0.35;
+}
+
+.voteLegendDot{
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: var(--radius);
+}
+
+.voteLegendDot.vote-yes{ background-color: var(--vote-yes); }
+.voteLegendDot.vote-no{ background-color: var(--vote-no); }
+.voteLegendDot.vote-abstains{ background-color: var(--vote-abstains); }
+.voteLegendDot.vote-absent{ background-color: var(--vote-absent); }
+
+/* Smala skärmar: kortet hamnar under kartan */
+@media (max-width: 860px){
+  .home{
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding-top: 28px;
+  }
+
+  /* Kartan först, kortet under */
+  .homeCard{
+    order: 1;
+    padding: 28px 24px 32px;
+  }
 }

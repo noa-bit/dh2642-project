@@ -6,7 +6,6 @@ import { PartyView } from "../views/partyView.jsx";
 import { searchDocument } from "../products/govSource.js";
 import { parseHtmlToJson } from "../products/utilities.js";
 import { parties, getAssignments, getLeaderRole } from "../products/parties.js";
-import { RepPresenter } from "./repPresenter.jsx";
 
 // Antal ledamöter som visas från början och per klick på "visa mer"
 // Rutnätet har 6 kolumner och varje ledarkort tar 2x2 rutor. Från början visas
@@ -26,8 +25,6 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const [documentTitles, setDocumentTitles] = useState({});
   // Antal gånger man klickat "visa mer"
   const [extraPages, setExtraPages] = useState(0);
-  // Var ledamotsrutan ska ligga i ledamotssektionen (px): alltid över ett radpar
-  const [repPosition, setRepPosition] = useState(null);
 
   const selectedParty =
     parties.find(party => party.code === partyCode) ||
@@ -82,7 +79,7 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       );
     });
 
-  // Samla de tre senaste unika voteringarna
+  // Samla de fyra senaste unika voteringarna
   const latestVotings = useMemo(() => {
     return [
       ...new Map(
@@ -103,7 +100,7 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       .sort((a, b) =>
         new Date(b.systemdatum) - new Date(a.systemdatum)
       )
-      .slice(0, 3)
+      .slice(0, 4)
       .map(voting => {
         const partyVotes = allVotes.filter(
           vote =>
@@ -244,34 +241,18 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     navigate(`/party/${code}`);
   }
 
-  // Öppnar ledamotens overlay ovanpå partisidan
-  // Räknar ut vilket radpar (rad 1-2, 3-4, ...) kortet ligger i, så att
-  // ledamotsrutan alltid täcker exakt två rader i rutnätet
-  function getRowPairPosition(card) {
-    // offsetTop/offsetHeight påverkas inte av hover-lyftet (transform)
-    const cards = [...card.parentElement.children];
-    const rowTops = [...new Set(cards.map(c => c.offsetTop))].sort((a, b) => a - b);
-
-    const rowIndex = rowTops.indexOf(card.offsetTop);
-    const firstRow = rowIndex - (rowIndex % 2);
-    const lastRow = Math.min(firstRow + 1, rowTops.length - 1);
-
-    const top = rowTops[firstRow];
-    const bottom = Math.max(
-      ...cards
-        .filter(c => c.offsetTop === rowTops[lastRow])
-        .map(c => c.offsetTop + c.offsetHeight)
-    );
-
-    // Måtten avrundas till hela pixlar, så lägg till lite marginal
-    // så att inga kortkanter skymtar fram (mellanrummet mellan rader är 12px)
-    const margin = 2;
-    return { top: top - margin, height: bottom - top + 2 * margin };
+  // Öppnar ledamotens ruta mitt på skärmen, samma overlay som i röstkartan
+  // (?rep=<id> i adressen, som visas av RepPresenter i app.jsx)
+  function onChooseMemberACB(id) {
+    navigate({ search: `?rep=${encodeURIComponent(id)}` });
   }
 
-  function onChooseMemberACB(id, card) {
-    setRepPosition(card ? getRowPairPosition(card) : null);
-    navigate({ search: `?rep=${encodeURIComponent(id)}` });
+  // Klick på en votering: gå till startsidan och visa den i röstkartan, filtrerad på partiet
+  function onChooseVotingACB(voting) {
+    props.model.showVotingOnMap(voting.rm, voting.beteckning, voting.punkt, selectedParty.code);
+    // fromParty: startsidan visar då en tillbakaknapp till det här partiet
+    navigate("/", { state: { fromParty: selectedParty.code } });
+    window.scrollTo(0, 0);
   }
 
   function onShowMoreACB() {
@@ -289,8 +270,8 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       latestVotings={votingsWithTitles}
       onChoosePartyACB={onChoosePartyACB}
       onChooseMemberACB={onChooseMemberACB}
+      onChooseVotingACB={onChooseVotingACB}
       onShowMoreACB={onShowMoreACB}
-      repOverlay={<RepPresenter model={props.model} inline position={repPosition} />}
     />
   );
 });

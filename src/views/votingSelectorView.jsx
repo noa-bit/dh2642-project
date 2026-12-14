@@ -1,49 +1,161 @@
-// Raden med rullgardiner under tidslinjen: Filtrera (parti), Fråga och Förslagspunkt.
-// Siffran bredvid Fråga/Förslagspunkt visar hur många det finns att välja mellan,
-// så att det syns att riksdagen röstat om flera saker samma dag.
+import { formatDate } from "./timelineView.jsx";
+
+// Raden med rullgardiner under datumet: Datum, Fråga, Frågepunkt (förslagspunkt), Parti, Valkrets och Svar.
+// Fråga och Frågepunkt syns bara när det finns fler än en att välja mellan, och siffran
+// bredvid visar hur många, så att det syns att riksdagen röstat om flera saker samma dag.
+// Valda filter visas som rutor under raden.
+// Värdet för "Alla partier"/"Alla valkretsar" (kan inte krocka med en partikod eller ett valkretsnamn)
+const ALL_VALUE = "*alla*";
+
 export function VotingSelectorView(props){
   const question = props.selectedQuestion;
   const punkter = question?.punkter || [];
-  const hasPunkter = punkter.some(punkt => punkt.punkt > 0);
+  // Fråga och Frågepunkt visas bara när det finns fler än en att välja mellan
+  const hasPunkter = punkter.length > 1 && punkter.some(punkt => punkt.punkt > 0);
+  const hasQuestions = props.questions.length > 1;
 
   return (
-    <div
-      className="votingSelector"
-      style={props.width ? { width: props.width + "px" } : undefined}>
+    <div className="votingSelectorBlock">
+    <div className="votingSelector">
 
       {renderDropdown({
-        label: props.partyFilter ? "Filtrera: " + props.partyFilter : "Filtrera",
-        ariaLabel: "Filtrera röstkartan på parti",
-        value: props.partyFilter,
-        options: [
-          { value: "", text: "Alla partier" },
-          ...props.parties.map(party => ({ value: party.code, text: party.name + " (" + party.code + ")" }))
-        ],
-        onChange: props.onPartyFilterACB,
-        active: Boolean(props.partyFilter),
+        label: "Datum",
+        ariaLabel: "Välj datum",
+        value: props.selectedDate || "",
+        options: props.dates.map(date => ({ value: date, text: formatDate(date) })),
+        onChange: props.onSelectDateACB,
+        disabled: props.dates.length === 0,
       })}
 
-      {renderDropdown({
+      {hasQuestions && renderDropdown({
         label: "Fråga",
         ariaLabel: "Välj fråga",
         count: props.questions.length,
         value: question?.key || "",
         options: props.questions.map(q => ({ value: q.key, text: q.beteckning + " – " + q.label })),
         onChange: props.onChooseQuestionACB,
-        disabled: props.questions.length === 0,
       })}
 
-      {renderDropdown({
-        label: "Förslagspunkt",
+      {hasPunkter && renderDropdown({
+        label: "Frågepunkt",
         ariaLabel: "Välj förslagspunkt",
-        count: hasPunkter ? punkter.length : 0,
+        count: punkter.length,
         value: props.selectedDocId || "",
         options: punkter.map(p => ({ value: p.id, text: "Förslagspunkt " + p.punkt })),
         onChange: props.onChooseDocumentACB,
-        disabled: !hasPunkter,
       })}
+
+      {renderMultiDropdown({
+        label: "Parti",
+        ariaLabel: "Lägg till eller ta bort parti i röstkartans filter",
+        allText: "Alla partier",
+        selected: props.partyFilters,
+        options: props.parties.map(party => ({ value: party.code, text: party.name + " (" + party.code + ")" })),
+        onToggle: props.onPartyFilterACB,
+        onAll: props.onAllPartiesACB,
+      })}
+
+      {renderMultiDropdown({
+        label: "Valkrets",
+        ariaLabel: "Lägg till eller ta bort valkrets i röstkartans filter",
+        allText: "Alla valkretsar",
+        selected: props.constituencyFilters,
+        options: props.constituencies.map(name => ({ value: name, text: name })),
+        onToggle: props.onConstituencyFilterACB,
+        onAll: props.onAllConstituenciesACB,
+        disabled: props.constituencies.length === 0,
+      })}
+
+      {renderDropdown({
+        label: "Svar",
+        ariaLabel: "Filtrera röstkartan på svar",
+        value: props.voteFilter,
+        options: [
+          { value: "", text: "Alla svar" },
+          ...props.voteOptions.map(vote => ({ value: vote, text: vote }))
+        ],
+        onChange: props.onVoteFilterACB,
+        active: Boolean(props.voteFilter),
+      })}
+
+      {/* Partivy: bollarna i partifärg i stället för svarsfärg (samma placering) */}
+      <button
+        type="button"
+        className={"votingDropdown votingToggle" + (props.partyView ? " active" : "")}
+        aria-pressed={props.partyView}
+        onClick={props.onTogglePartyViewACB}>
+        <span className="votingToggleBox" aria-hidden="true"/>
+        Partivy
+      </button>
+
+    </div>
+
+    {/* Valda filter som rutor, centrerade under raden; krysset tar bort filtret.
+        Raden har alltid samma höjd så att kartan inte flyttar sig. */}
+    <div className="activeFilters">
+      {props.partyFilters.map(code => renderChip(code, () => props.onPartyFilterACB(code), partyChipStyle(code)))}
+      {props.constituencyFilters.map(name => renderChip(name, () => props.onConstituencyFilterACB(name)))}
+      {props.voteFilter && renderChip(props.voteFilter, () => props.onVoteFilterACB(""), voteChipStyle())}
+      {(props.partyFilters.length > 0 || props.constituencyFilters.length > 0 || props.voteFilter) && (
+        <button type="button" className="clearFilters" onClick={props.onClearFiltersACB}>Rensa filter</button>
+      )}
+    </div>
     </div>
   );
+
+  // Partirutan får partiets färg, samma som på partisidan
+  function partyChipStyle(code){
+    const party = props.parties.find(p => p.code === code);
+    if (!party) return undefined;
+    return { backgroundColor: party.color, borderColor: party.color, color: party.textColor };
+  }
+
+  // Svarsrutan får samma färg som svaret har i kartan
+  function voteChipStyle(){
+    const colors = {
+      "Ja": ["var(--vote-yes)", "white"],
+      "Nej": ["var(--vote-no)", "white"],
+      "Avstår": ["var(--vote-abstains)", "var(--text-color)"],
+      "Frånvarande": ["var(--vote-absent)", "var(--text-color)"],
+    };
+    const color = colors[props.voteFilter];
+    if (!color) return undefined;
+    return { backgroundColor: color[0], borderColor: color[0], color: color[1] };
+  }
+
+  // Rullgardin där flera kan väljas: varje val lägger till alternativet (eller tar bort
+  // det om det redan är valt, markerat med ✓). "Alla ..." tar bort alla val.
+  // Den står alltid på ett dolt tomt val, så att alla alternativ går att välja igen.
+  function renderMultiDropdown(dropdown){
+    return renderDropdown({
+      label: dropdown.label,
+      ariaLabel: dropdown.ariaLabel,
+      value: "",
+      options: [
+        { value: "", text: dropdown.label, hidden: true },
+        { value: ALL_VALUE, text: (dropdown.selected.length === 0 ? "✓ " : "") + dropdown.allText },
+        ...dropdown.options.map(option => ({
+          value: option.value,
+          text: (dropdown.selected.includes(option.value) ? "✓ " : "") + option.text
+        }))
+      ],
+      onChange: function chooseACB(value){
+        if (value === ALL_VALUE) dropdown.onAll();
+        else if (value) dropdown.onToggle(value);
+      },
+      active: dropdown.selected.length > 0,
+      disabled: dropdown.disabled,
+    });
+  }
+
+  function renderChip(text, onRemove, style){
+    return (
+      <span key={text} className="activeFilterChip" title={text} style={style}>
+        <span className="activeFilterChipText">{text}</span>
+        <button type="button" aria-label={"Ta bort filtret " + text} onClick={onRemove}>×</button>
+      </span>
+    );
+  }
 
   // Ser ut som text med en pil, men är en vanlig <select> (osynlig, ovanpå texten)
   // så att listan och tangentbordsstyrning fungerar som vanligt
@@ -70,7 +182,7 @@ export function VotingSelectorView(props){
           disabled={dropdown.disabled}
           onChange={event => dropdown.onChange(event.target.value)}>
           {dropdown.options.map(option => (
-            <option key={option.value} value={option.value}>{option.text}</option>
+            <option key={option.value} value={option.value} hidden={option.hidden}>{option.text}</option>
           ))}
         </select>
       </label>
