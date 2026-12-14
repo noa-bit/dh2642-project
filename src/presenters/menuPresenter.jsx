@@ -1,35 +1,21 @@
 import { observer } from "mobx-react-lite";
-import { useState, useEffect } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { MenuView } from "../views/menuView.jsx";
 
-function getCurrentPath() {
-  // Ta bort ?rep=... så att menyn bara ser själva sidan
-  return window.location.hash.slice(1).split("?")[0] || "/";
-}
-
+// Ligger inuti routern (se app.jsx), så att aktiv sida alltid stämmer,
+// även när sidan byts från koden (t.ex. klick på en votering på partisidan).
 const MenuPresenter = observer(function MenuPresenter(props) {
-  const [currentPath, setCurrentPath] = useState(getCurrentPath());
-
-  useEffect(listenToHashChangeACB, []);
+  // pathname innehåller inte ?rep=..., så menyn ser bara själva sidan
+  const location = useLocation();
+  const navigate = useNavigate();
 
   return (
-    <MenuView currentPath={currentPath} onNavigateACB={onNavigateACB} />
+    <MenuView currentPath={location.pathname} onNavigateACB={onNavigateACB} />
   );
 
   function onNavigateACB(path) {
-    window.location.hash = "#" + path;
+    navigate(path);
   }
-
-  function listenToHashChangeACB() {
-    function hashChangedACB() {
-      setCurrentPath(getCurrentPath());
-    }
-    window.addEventListener("hashchange", hashChangedACB);
-    return function stopListeningACB() {
-      window.removeEventListener("hashchange", hashChangedACB);
-    };
-  }
-
 });
 
 export { MenuPresenter };

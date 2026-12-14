@@ -21,8 +21,8 @@ function MenuView(props) {
   return (
     <div className="menuFrame">
       <div className="menuButtonGroup">
-        <button onClick={homeClickACB} className={buttonClass("/")}>Home</button>
-        <button onClick={partyClickACB} className={buttonClass("/party")}>Party</button>
+        <button onClick={homeClickACB} className={buttonClass("/")}>Hem</button>
+        <button onClick={partyClickACB} className={buttonClass("/party")}>Parti</button>
       </div>
       <img className="menuImage" src="/logo.svg" alt="Logotyp" />
     </div>

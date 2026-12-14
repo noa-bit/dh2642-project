@@ -14,6 +14,16 @@ export function parseHtmlToJson(html) {
   const underrubrik =
     text(".votprot h3");
 
+  // Tabellrubriken har två rader (<b>...</b><br/>...): slå ihop dem med punkt
+  // i stället för utan mellanslag ("sakfråganUtskottets")
+  const caption = doc.querySelector(".vottabell caption");
+  const omrostning = caption
+    ? [...caption.childNodes]
+        .map(node => node.textContent.trim())
+        .filter(Boolean)
+        .join(". ")
+    : null;
+
   const datumRad = [...doc.querySelectorAll(".votprot p")]
     .map(p => p.textContent.trim())
     .find(p => p.startsWith("Datum:"));
@@ -58,8 +68,68 @@ export function parseHtmlToJson(html) {
     rubrik,
     underrubrik,
     datum: datumRad?.replace(/^Datum:\s*/, "") ?? null,
-    omrostning: text(".vottabell caption"),
+    omrostning,
     partier,
     ledamoter
   };
+}
+
+export function todayAsString() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return now.getFullYear() + "-" + month + "-" + day;
+}
+
+export function getRiksdagenSearchLink(id){
+  const riksdagenSearchUrl = "https://www.riksdagen.se/sv/sok/"
+
+  return riksdagenSearchUrl + "?" + (new URLSearchParams({ avd: "dokument", sok: id})).toString();
+}
+
+// Räknar ja/nej/avstår/frånvarande bland ledamöterna i en votering.
+// Med partyFilters (t.ex. ["S", "V"]) räknas bara de partiernas röster.
+// Allt som inte är Ja, Nej eller Avstår räknas som Frånvarande
+export const VOTE_OPTIONS = ["Ja", "Nej", "Avstår", "Frånvarande"];
+export function getVoteCategory(rost){
+  return VOTE_OPTIONS.includes(rost) ? rost : "Frånvarande";
+}
+
+// Riksdagens 29 valkretsar i officiell ordning, som också är ordningen de sitter i
+// plenisalen från vänster till höger (Stockholms kommun först, Västerbottens län sist)
+const CONSTITUENCY_ORDER = [
+  "Stockholms kommun", "Stockholms län", "Södermanlands län", "Jönköpings län",
+  "Uppsala län", "Östergötlands län", "Kalmar län", "Gotlands län", "Blekinge län",
+  "Kronobergs län", "Skåne läns västra", "Malmö kommun", "Skåne läns södra",
+  "Skåne läns norra och östra", "Göteborgs kommun", "Hallands län",
+  "Västra Götalands läns norra", "Västra Götalands läns västra",
+  "Västra Götalands läns östra", "Västra Götalands läns södra", "Örebro län",
+  "Värmlands län", "Västmanlands län", "Dalarnas län", "Gävleborgs län",
+  "Västernorrlands län", "Jämtlands län", "Norrbottens län", "Västerbottens län",
+];
+
+export function getConstituencyIndex(valkrets){
+  const index = CONSTITUENCY_ORDER.indexOf(valkrets);
+  return index === -1 ? CONSTITUENCY_ORDER.length : index;
+}
+
+// Valkretsarna som finns i voteringen, i officiell ordning
+export function getConstituencies(members){
+  const names = [...new Set((members || []).map(member => member.valkrets).filter(Boolean))];
+  return names.sort((a, b) => (getConstituencyIndex(a) - getConstituencyIndex(b)) || a.localeCompare(b, "sv"));
+}
+
+// constituencyFilters: lista med valkretsar (tom = alla)
+export function countVotes(members, partyFilters, constituencyFilters){
+  const counts = { "Ja": 0, "Nej": 0, "Avstår": 0, "Frånvarande": 0 };
+
+  (members || [])
+    .filter(member => !partyFilters?.length || partyFilters.includes(member.parti))
+    .filter(member => !constituencyFilters?.length || constituencyFilters.includes(member.valkrets))
+    .forEach(member => {
+      const key = (member.rost in counts) ? member.rost : "Frånvarande";
+      counts[key] = counts[key] + 1;
+    });
+
+  return counts;
 }

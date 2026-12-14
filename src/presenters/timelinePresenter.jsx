@@ -1,85 +1,111 @@
 import { observer } from "mobx-react-lite";
 import { TimelineView } from "../views/timelineView.jsx";
-import { VotingsThisDayView } from "../views/votingsThisDayView.jsx";
-import { testTimelineEvents } from "../products/testTimelineData.js";
+import { VotingSelectorView } from "../views/votingSelectorView.jsx";
+import { parties } from "../products/parties.js";
+import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
 
-function todayAsString() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return now.getFullYear() + "-" + month + "-" + day;
-}
-
-// Veckonummer enligt ISO 8601 (som i svenska kalendrar: veckan börjar på måndag,
-// vecka 1 är veckan med årets första torsdag)
-function weekNumber(dateString) {
-  const date = new Date(dateString + "T12:00:00");
-  const dayOfWeek = (date.getDay() + 6) % 7;
-  date.setDate(date.getDate() - dayOfWeek + 3);
-  const firstThursday = new Date(date.getFullYear(), 0, 4, 12);
-  const firstThursdayDay = (firstThursday.getDay() + 6) % 7;
-  firstThursday.setDate(firstThursday.getDate() - firstThursdayDay + 3);
-  return 1 + Math.round((date - firstThursday) / (7 * 24 * 60 * 60 * 1000));
-}
 
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
-    const today = todayAsString();
-    //const [selectedDate, setSelectedDate] = useState(today);
-
-    // Alla datum i tidslinjen (testdatumen + dagens datum), sorterade och utan dubletter
-    //const dates = [...new Set([today, ...testTimelineEvents.map(getDateACB)])].sort();
-    
-    const dates = [...new Set([...props.model.votingDocsArr.map(getDateACB)])].sort();
-    
-    // To get the documents for the selected day. 
-    const votingDocsOnSelectedDay = [...new Set([...props.model.votingDocsArr])].filter(isSelectedDate);
-
-    function isSelectedDate(votingDoc){
-      return votingDoc.datum === props.model.selectedDate;
-    }
-
-
+    // Alla datum som har voteringar, äldst först
+    const dates = [...new Set(props.model.votingDocsArr.map(getDateACB))].sort();
     const index = dates.indexOf(props.model.selectedDate);
     const previous = (index > 0) ? dates[index - 1] : null;
-    const next = (index < dates.length - 1) ? dates[index + 1] : null;
+    const next = (index >= 0 && index < dates.length - 1) ? dates[index + 1] : null;
+    
+    // Dagens frågor (betänkanden), var och en med sina förslagspunkter
+    const questions = props.model.getQuestionsOnDate(props.model.selectedDate);
+    const selectedQuestion =
+      questions.find(question =>
+        question.punkter.some(punkt => punkt.id === props.model.currentDocId)
+      ) || questions[0] || null;
+
 
     return (
-      <div>
+      <div className="homeControls">
         <TimelineView
+          selected={dates.length > 0 ? props.model.selectedDate : null}
           previous={previous}
-          selected={props.model.selectedDate}
-          week={weekNumber(props.model.selectedDate)}
           next={next}
-          width={props.width}
           onPreviousACB={onPreviousACB}
-          onNextACB={onNextACB}
-          onSelectDateACB={onSelectDateACB}/>
-        <VotingsThisDayView
-          width={props.width}
-          currentDoc={props.model.currentDoc}
-          votingDocsOnSelectedDay={votingDocsOnSelectedDay} 
-          onChooseDocumentACB={onChooseDocumentACB}
-         />
+          onNextACB={onNextACB}/>
+        <VotingSelectorView
+          dates={[...dates].reverse()}
+          selectedDate={props.model.selectedDate}
+          onSelectDateACB={onSelectDateACB}
+          parties={parties}
+          partyFilters={props.model.mapPartyFilters}
+          questions={questions}
+          selectedQuestion={selectedQuestion}
+          selectedDocId={props.model.currentDocId}
+          onPartyFilterACB={onPartyFilterACB}
+          onAllPartiesACB={onAllPartiesACB}
+          constituencies={getConstituencies(props.model.currentDoc?.ledamoter)}
+          constituencyFilters={props.model.mapConstituencyFilters}
+          onConstituencyFilterACB={onConstituencyFilterACB}
+          onClearFiltersACB={onClearFiltersACB}
+          partyView={props.model.mapPartyView}
+          onTogglePartyViewACB={onTogglePartyViewACB}
+          onAllConstituenciesACB={onAllConstituenciesACB}
+          voteOptions={VOTE_OPTIONS}
+          voteFilter={props.model.mapVoteFilter}
+          onVoteFilterACB={onVoteFilterACB}
+          onChooseQuestionACB={onChooseQuestionACB}
+          onChooseDocumentACB={onChooseDocumentACB}/>
       </div>
       
     );
     function onChooseDocumentACB(id){
-      console.log(id);
-      props.model.searchForDocument(id);
+      props.model.chooseDocument(id);
+    }
+
+    // Ny fråga: visa dess första förslagspunkt
+    function onChooseQuestionACB(key){
+      const question = questions.find(q => q.key === key);
+      if (question) props.model.chooseDocument(question.punkter[0].id);
+    }
+
+    // Lägger till eller tar bort ett parti i filtret
+    function onPartyFilterACB(partyCode){
+      props.model.toggleMapParty(partyCode);
+    }
+
+    function onAllPartiesACB(){
+      props.model.clearMapParties();
+    }
+
+    function onAllConstituenciesACB(){
+      props.model.clearMapConstituencies();
+    }
+
+    function onTogglePartyViewACB(){
+      props.model.toggleMapPartyView();
+    }
+
+    function onClearFiltersACB(){
+      props.model.clearMapFilters();
+    }
+
+    // Lägger till eller tar bort en valkrets i filtret
+    function onConstituencyFilterACB(constituency){
+      props.model.toggleMapConstituency(constituency);
+    }
+
+    function onVoteFilterACB(vote){
+      props.model.setMapVoteFilter(vote);
     }
 
     function getDateACB(element){
       return element.datum;
     }
     function onPreviousACB(){
-      if (previous) props.modelsetSelectedDate(previous);
+      if (previous) props.model.chooseDate(previous);
     }
     function onNextACB(){
-      if (next) props.model.setSelectedDate(next);
+      if (next) props.model.chooseDate(next);
     }
     function onSelectDateACB(date){
-      props.model.setSelectedDate(date);
+      props.model.chooseDate(date);
     }
   }
 );

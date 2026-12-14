@@ -1,12 +1,16 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
 import { resolvePromise } from "./resolvePromise.js";
-import { parseHtmlToJson } from "./utilities.js";
-import { runInAction } from "mobx";
+import { parseHtmlToJson, todayAsString } from "./utilities.js";
+import { when, runInAction } from "mobx";
 
 export const model = {
 
+
+
   // search params 
-  docSearchParams: { sok: "", utformat: "json", doktyp: ""},
+  // sz: antal dokument per sökning (API:ets standard är bara 20, vilket gav
+  // några få datum i december). Sorterat på datum, nyast först.
+  docSearchParams: { sok: "", utformat: "json", doktyp: "", sz: "500", sort: "datum", sortorder: "desc"},
   voteSearchParams: { sz: "5000", utformat: "json"},
   personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
 
@@ -22,13 +26,155 @@ export const model = {
   peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
+  // id (t.ex. "he19sou3p3") för den votering som är vald, sätts direkt vid val
+  currentDocId: null,
+  // Partikoder att framhäva i röstkartan (tom lista = alla partier)
+  mapPartyFilters: [],
+  // Svar att framhäva i röstkartan ("Ja", "Nej", "Avstår", "Frånvarande" eller "" = alla)
+  mapVoteFilter: "",
+  // Valkretsar att framhäva i röstkartan (tom lista = alla valkretsar)
+  mapConstituencyFilters: [],
+  // Partivy: röstkartans bollar färgas efter parti i stället för svar
+  mapPartyView: false,
   currentPerson: {},
 
   // For showing data
   selectedMemberSeat: 1,
-  selectedDate: "",
+  selectedDate: todayAsString(),
+
+
+
+
+  initialize: async function () {
+    
+
+    // Ve import the data once
+    await this.searchForVotingDocs();
+    //await this.searchForPeople();
+
+    
+    // When we have gotten the votings we alter the date to be the date for the last voting
+    when(
+      () => this.votingDocsArr.length > 0,
+      () => {
+        // Sidan öppnar alltid på det senaste datumet som har en votering
+        const latestDate = this.votingDocsArr
+          .map(doc => doc.datum)
+          .reduce((latest, date) => (date > latest ? date : latest));
+        this.chooseDate(latestDate);
+      }
+    );
+  },
+
+
 
   setSelectedDate(date){ this.selectedDate = date; },
+
+  // Byter datum och laddar dagens första votering, så att röstkartan alltid
+  // visar en votering från det valda datumet
+  chooseDate(date){
+    this.setSelectedDate(date);
+
+    const questions = this.getQuestionsOnDate(date);
+    if (questions.length > 0) this.chooseDocument(questions[0].punkter[0].id);
+  },
+
+  // Väljer en votering (en förslagspunkt) och hämtar dess röster
+  chooseDocument(id){
+    this.currentDocId = id;
+    this.searchForDocument(id);
+  },
+
+  // Lägger till partiet i filtret, eller tar bort det om det redan är valt
+  toggleMapParty(partyCode){
+    if (this.mapPartyFilters.includes(partyCode)) {
+      this.mapPartyFilters = this.mapPartyFilters.filter(code => code !== partyCode);
+    } else {
+      this.mapPartyFilters = [...this.mapPartyFilters, partyCode];
+    }
+  },
+
+  // Visar en votering (från partisidan) i röstkartan, med bara det partiet i filtret.
+  // Voteringen hittas på riksmöte, beteckning och förslagspunkt. Finns den inte bland
+  // de hämtade voteringsdokumenten sätts bara partifiltret.
+  showVotingOnMap(rm, beteckning, punkt, partyCode){
+    this.mapPartyFilters = [partyCode];
+    this.mapConstituencyFilters = [];
+    this.mapVoteFilter = "";
+
+    const doc = this.votingDocsArr.find(d =>
+      d.rm === rm &&
+      d.beteckning === beteckning &&
+      (Number(d.tempbeteckning) || 0) === (Number(punkt) || 0)
+    );
+    if (!doc) return;
+
+    this.setSelectedDate(doc.datum);
+    this.chooseDocument(doc.id);
+  },
+
+  toggleMapPartyView(){
+    this.mapPartyView = !this.mapPartyView;
+  },
+
+  clearMapParties(){
+    this.mapPartyFilters = [];
+  },
+
+  setMapVoteFilter(vote){
+    this.mapVoteFilter = vote;
+  },
+
+  clearMapFilters(){
+    this.mapPartyFilters = [];
+    this.mapConstituencyFilters = [];
+    this.mapVoteFilter = "";
+  },
+
+  clearMapConstituencies(){
+    this.mapConstituencyFilters = [];
+  },
+
+  // Lägger till valkretsen i filtret, eller tar bort den om den redan är vald
+  toggleMapConstituency(constituency){
+    if (this.mapConstituencyFilters.includes(constituency)) {
+      this.mapConstituencyFilters = this.mapConstituencyFilters.filter(name => name !== constituency);
+    } else {
+      this.mapConstituencyFilters = [...this.mapConstituencyFilters, constituency];
+    }
+  },
+
+  // Grupperar dagens voteringar per fråga (betänkande). Varje voteringsdokument
+  // är en förslagspunkt; beteckning (t.ex. "SoU3") och riksmöte anger frågan och
+  // tempbeteckning punktens nummer (0 = ingen punkt, t.ex. statsministeromröstning).
+  getQuestionsOnDate(date){
+    const questions = new Map();
+
+    this.votingDocsArr
+      .filter(doc => doc.datum === date)
+      .forEach(doc => {
+        const key = doc.rm + ":" + doc.beteckning;
+
+        if (!questions.has(key)) {
+          questions.set(key, {
+            key,
+            beteckning: doc.beteckning,
+            label: doc.undertitel || (doc.titel || "").replace(/^Omröstning:\s*/, ""),
+            punkter: []
+          });
+        }
+
+        questions.get(key).punkter.push({
+          id: doc.id,
+          punkt: Number(doc.tempbeteckning) || 0
+        });
+      });
+
+    return [...questions.values()].map(question => ({
+      ...question,
+      punkter: [...question.punkter].sort((a, b) => a.punkt - b.punkt)
+    }));
+  },
 
 
   

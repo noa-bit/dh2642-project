@@ -1,4 +1,5 @@
 import { portraitErrorACB } from "./portraitFallback.js";
+import { LoadingView } from "./loadingView.jsx";
 
 function PartyView(props) {
   const selectedParty = props.selectedParty;
@@ -15,6 +16,11 @@ function PartyView(props) {
       <header className="party-header">
         <h1>{selectedParty.name} ({selectedParty.code})</h1>
         <p>{selectedParty.description}</p>
+        {selectedParty.website && (
+          <a className="party-website-link" href={selectedParty.website} target="_blank" rel="noopener noreferrer">
+            Läs mer på {selectedParty.website.replace(/^https?:\/\/(www\.)?/, "")}
+          </a>
+        )}
       </header>
 
       <section className="party-section">
@@ -28,16 +34,14 @@ function PartyView(props) {
             {latestVotings.map(renderVotingCB)}
           </div>
         ) : (
-          <p className="party-empty">Hämtar voteringar...</p>
+          <LoadingView small/>
         )}
       </section>
 
       <section className="party-section party-members-section">
-        {props.repOverlay}
-
         <h2 className="party-section-title">
           <span className="party-count">{props.memberCount}</span>
-          Partimedlemmar
+          Ledamöter
         </h2>
 
         {props.memberCount > 0 ? (
@@ -46,14 +50,13 @@ function PartyView(props) {
             {members.map(member => renderMemberCB(member, null))}
           </div>
         ) : (
-          <p className="party-empty">Hämtar ledamöter...</p>
+          <LoadingView small/>
         )}
 
         {props.hasMoreMembers && (
           <button
             className="party-show-more"
             onClick={props.onShowMoreACB}
-            data-keeps-rep-open
           >
             visa mer
             <span className="party-show-more-arrow" aria-hidden="true" />
@@ -88,7 +91,21 @@ function PartyView(props) {
 
   function renderVotingCB(voting) {
     return (
-      <article key={voting.votering_id} className="party-voting-card">
+      // Klickbar: öppnar voteringen i röstkartan (article med knapproll, eftersom
+      // kortet innehåller rubrik och stycken som inte får ligga i en <button>)
+      <article
+        key={voting.votering_id}
+        className="party-voting-card"
+        role="button"
+        tabIndex={0}
+        aria-label={"Visa " + voting.beteckning + " förslagspunkt " + voting.punkt + " i röstkartan"}
+        onClick={() => props.onChooseVotingACB(voting)}
+        onKeyDown={event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            props.onChooseVotingACB(voting);
+          }
+        }}>
         <span className="party-voting-date">{voting.systemdatum?.slice(0, 10)}</span>
         <h3>{voting.beteckning}</h3>
         <p className="party-voting-point">Förslagspunkt {voting.punkt}</p>
@@ -127,8 +144,7 @@ function PartyView(props) {
       <button
         key={person.intressent_id}
         className={isLeader ? "party-member-card leader" : "party-member-card"}
-        data-keeps-rep-open
-        onClick={event => props.onChooseMemberACB(person.intressent_id, event.currentTarget)}
+        onClick={() => props.onChooseMemberACB(person.intressent_id)}
       >
         {image ? (
           <>

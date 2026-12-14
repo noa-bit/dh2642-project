@@ -1,15 +1,18 @@
 // Ordning från vänster till höger i riksdagen.
+// website: partiets egen webbplats ("Läs mer" på partisidan).
 // logo: rund logga för partiväljaren. squareLogo: kvadratisk logga i ledamotsrutan
 // (saknas filen visas partiförkortningen på partifärg).
 export const parties = [
-  { code: "V", logo: "/logos/v.png", squareLogo: "/logos/square/v.png", name: "Vänsterpartiet", color: "#ED1C24", textColor: "white", description: "Socialistiskt och feministiskt parti, grundat 1917." },
-  { code: "S", logo: "/logos/s.png", squareLogo: "/logos/square/s.png", name: "Socialdemokraterna", color: "#FF0009", textColor: "white", description: "Socialdemokratiskt parti, grundat 1889." },
-  { code: "MP", logo: "/logos/mp.png", squareLogo: "/logos/square/mp.png", name: "Miljöpartiet", color: "#00A13B", textColor: "white", description: "Grönt parti, grundat 1981." },
-  { code: "C", logo: "/logos/c.png", squareLogo: "/logos/square/c.png", name: "Centerpartiet", color: "#183E2F", textColor: "white", description: "Liberalt centerparti, grundat 1913." },
-  { code: "L", logo: "/logos/l.png?v=2", squareLogo: "/logos/square/l.png?v=2", name: "Liberalerna", color: "#006AB3", textColor: "white", description: "Socialliberalt parti, grundat 1934." },
-  { code: "M", logo: "/logos/m.png", squareLogo: "/logos/square/m.png", name: "Moderaterna", color: "#293D9B", textColor: "white", description: "Liberalkonservativt parti, grundat 1904." },
-  { code: "KD", logo: "/logos/kd.png", squareLogo: "/logos/square/kd.png", name: "Kristdemokraterna", color: "#015EA1", textColor: "white", description: "Kristdemokratiskt parti, grundat 1964." },
-  { code: "SD", logo: "/logos/sd.png", squareLogo: "/logos/square/sd.png", name: "Sverigedemokraterna", color: "#FFDE00", textColor: "#0d1b36", description: "Nationalkonservativt parti, grundat 1988." }
+  // mapColor: färg i röstkartans partivy när partifärgen är för lik ett annat partis,
+  // så att V (mörkare) och S (ljusare), samt L (ljusblå), KD (mellanblå), M och C, går att skilja åt
+  { code: "V", website: "https://www.vansterpartiet.se", logo: "/logos/v.png", squareLogo: "/logos/square/v.png", name: "Vänsterpartiet", color: "#ED1C24", mapColor: "#A50F16", textColor: "white", description: "Socialistiskt och feministiskt parti, grundat 1917." },
+  { code: "S", website: "https://www.socialdemokraterna.se", logo: "/logos/s.png", squareLogo: "/logos/square/s.png", name: "Socialdemokraterna", color: "#FF0009", mapColor: "#FF5A5F", textColor: "white", description: "Socialdemokratiskt parti, grundat 1889." },
+  { code: "MP", website: "https://www.mp.se", logo: "/logos/mp.png", squareLogo: "/logos/square/mp.png", name: "Miljöpartiet", color: "#00A13B", textColor: "white", description: "Grönt parti, grundat 1981." },
+  { code: "C", website: "https://www.centerpartiet.se", logo: "/logos/c.png", squareLogo: "/logos/square/c.png", name: "Centerpartiet", color: "#183E2F", textColor: "white", description: "Liberalt centerparti, grundat 1913." },
+  { code: "L", website: "https://www.liberalerna.se", logo: "/logos/l.png?v=2", squareLogo: "/logos/square/l.png?v=2", name: "Liberalerna", color: "#006AB3", mapColor: "#4DA6E8", textColor: "white", description: "Socialliberalt parti, grundat 1934." },
+  { code: "M", website: "https://moderaterna.se", logo: "/logos/m.png", squareLogo: "/logos/square/m.png", name: "Moderaterna", color: "#293D9B", textColor: "white", description: "Liberalkonservativt parti, grundat 1904." },
+  { code: "KD", website: "https://kristdemokraterna.se", logo: "/logos/kd.png", squareLogo: "/logos/square/kd.png", name: "Kristdemokraterna", color: "#015EA1", mapColor: "#1565C0", textColor: "white", description: "Kristdemokratiskt parti, grundat 1964." },
+  { code: "SD", website: "https://sd.se", logo: "/logos/sd.png", squareLogo: "/logos/square/sd.png", name: "Sverigedemokraterna", color: "#FFDE00", textColor: "#0d1b36", description: "Nationalkonservativt parti, grundat 1988." }
 ];
 
 export function findParty(code) {

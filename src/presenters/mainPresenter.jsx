@@ -1,11 +1,13 @@
 import { observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
 import { MainView } from "../views/mainView.jsx";
 import { MemberVoteView } from "../views/memberVoteView.jsx";
 import { SidebarVotingsCalendarPresenter } from "../presenters/sidebarVotingsCalendarPresenter.jsx";
 import { VotingsDocSummaryPresenter } from "../presenters/votingsDocSummaryPresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
+import { BackButtonView } from "../views/backButtonView.jsx";
+import { useLocation, useNavigate } from "react-router-dom";
+import { findParty } from "../products/parties.js";
 import "/style.css";
 
 // Sidebaren (SidebarVotingsCalendarPresenter) är borttagen från startsidan för att matcha designen.
@@ -15,8 +17,10 @@ import "/style.css";
 export const MainPresenter = observer(
 
   function MainPresenter(props){
-    // Röstkartans bredd i pixlar, så att kalendern kan göras lika bred
-    const [fanWidth, setFanWidth] = useState(null);
+    // Kom man hit från en votering på partisidan visas en tillbakaknapp dit
+    const location = useLocation();
+    const navigate = useNavigate();
+    const fromParty = findParty(location.state?.fromParty);
     
     /*
     useEffect(() => {
@@ -27,27 +31,48 @@ export const MainPresenter = observer(
     return (
       <div className="flexparent">
         <main className="main-content">
-
+          
+          {/*
           <button onClick={()=>{props.model.searchForVotingDocs()}}>DEBUG SEARCH FOR VOTINGS</button>
           <button onClick={()=>{props.model.searchForPeople()}}>DEBUG SEARCH FOR PEOPLE</button>
+          */}
       
-          <TimelinePresenter
-            model={props.model}
-            currentDoc={props.model.currentDoc}
-            votingDocsArr={props.model.votingDocsArr}
-            width={fanWidth}/>
-          <VotingsDocSummaryPresenter
-            currentDoc={props.model.currentDoc}/>
-          <VotingsMapPresenter
-            currentDoc={props.model.currentDoc}
-            selectMemberSeatACB={selectMemberSeatACB}
-            onFanWidthChangeACB={fanWidthChangedACB}/>
+          {/* Två kolumner: kort med rubrik, beskrivning och förklaring till vänster,
+              datum, rullgardiner och röstkarta till höger */}
+          <div className="home">
+            <aside className="homeCard">
+              {fromParty && (
+                <BackButtonView
+                  text={"Tillbaka till " + fromParty.name}
+                  onBackACB={backToPartyACB}/>
+              )}
+              <VotingsDocSummaryPresenter
+                currentDoc={props.model.currentDoc}
+                partyFilters={props.model.mapPartyFilters}
+                constituencyFilters={props.model.mapConstituencyFilters}
+                voteFilter={props.model.mapVoteFilter}/>
+            </aside>
+            <div className="homeLeft">
+              <TimelinePresenter
+                model={props.model}
+                currentDoc={props.model.currentDoc}
+                votingDocsArr={props.model.votingDocsArr}/>
+              <VotingsMapPresenter
+                currentDoc={props.model.currentDoc}
+                partyFilters={props.model.mapPartyFilters}
+                constituencyFilters={props.model.mapConstituencyFilters}
+                voteFilter={props.model.mapVoteFilter}
+                partyView={props.model.mapPartyView}
+                model={props.model}
+                selectMemberSeatACB={selectMemberSeatACB}/>
+            </div>
+          </div>
         </main>
       </div>
     );
 
-    function fanWidthChangedACB(width){
-      setFanWidth(width);
+    function backToPartyACB(){
+      navigate("/party/" + fromParty.code);
     }
 
     function selectMemberSeatACB(seat){
