@@ -1,3 +1,4 @@
+import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { AuthView } from "../views/authView.jsx";
 import {
@@ -7,7 +8,7 @@ import {
   observeAuthState
 } from "../products/authModel.js";
 
-export function AuthPresenter() {
+export const AuthPresenter = observer(function AuthPresenter(props) {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +58,7 @@ export function AuthPresenter() {
       setError(getAuthErrorMessage(firebaseError.code));
     } finally {
       setLoading(false);
+      props.model.setLoggedIn(true);
     }
   }
 
@@ -65,6 +67,7 @@ export function AuthPresenter() {
 
     try {
       await logoutUser();
+      props.model.setLoggedIn(false);
     } catch (firebaseError) {
       setError(getAuthErrorMessage(firebaseError.code));
     }
@@ -89,7 +92,7 @@ export function AuthPresenter() {
       onLogoutACB={onLogoutACB}
     />
   );
-}
+});
 
 function getAuthErrorMessage(code) {
   switch (code) {

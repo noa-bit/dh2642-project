@@ -10,7 +10,10 @@ const MenuPresenter = observer(function MenuPresenter(props) {
   const navigate = useNavigate();
 
   return (
-    <MenuView currentPath={location.pathname} onNavigateACB={onNavigateACB} />
+    <MenuView 
+      currentPath={location.pathname} 
+      onNavigateACB={onNavigateACB}
+      loggedIn={props.model.loggedIn} />
   );
 
   function onNavigateACB(path) {
