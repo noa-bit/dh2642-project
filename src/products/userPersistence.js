@@ -35,54 +35,31 @@ export function connectToPersistence(model) {
   let uid = null;
 
   function saveACB() {
-    if (!model.ready || !uid) return;   // nothing saved while loading or logged out
-    setDoc(doc(db, "users", uid), modelToPersistence(model), { merge: true })
-      .catch(function saveFailedACB(error) {
-        console.error("Could not save user settings", error);
-      });
+    if (model.ready && uid) {
+      setDoc(doc(db, "users", uid), modelToPersistence(model), { merge: true });
+    }
   }
 
   function authChangedACB(user) {
-    runInAction(function notReadyACB() { model.ready = false; });
     uid = user?.uid ?? null;
-    const requestedUid = uid;
-
-    // Logged out: clear the filters, keep what's on screen, save nothing
-    if (!uid) {
-      runInAction(function loggedOutACB() {
-        persistenceToModel(null, model);
-        model.ready = true;
-      });
-      return;
-    }
+    runInAction(function notReadyACB() { model.ready = false; });
 
     function loadedACB(snap) {
-      if (uid !== requestedUid) return;   // user changed while loading: ignore
-
       runInAction(function restoreACB() {
         if (snap.exists()) persistenceToModel(snap.data(), model);
         model.ready = true;
       });
-
-      // First login: keep what the user already chose as a guest, and save it
-      if (!snap.exists()) saveACB();
     }
 
-    function loadFailedACB(error) {
-      console.error("Could not load user settings", error);
-      uid = null;   // don't save over settings we couldn't read
-      runInAction(function readyAnywayACB() { model.ready = true; });
+    // Logged out, or the load failed: the app should still start
+    function readyAnywayACB() {
+      runInAction(function setReadyACB() { model.ready = true; });
     }
 
-    getDoc(doc(db, "users", uid)).then(loadedACB).catch(loadFailedACB);
+    if (!uid) return readyAnywayACB();
+    getDoc(doc(db, "users", uid)).then(loadedACB).catch(readyAnywayACB);
   }
 
   onAuthStateChanged(auth, authChangedACB);
-
-  // Saves whenever one of the saved fields changes. Comparing a JSON string
-  // means a change to any field (including inside the arrays) is noticed.
-  reaction(
-    function savedFieldsACB() { return JSON.stringify(modelToPersistence(model)); },
-    saveACB
-  );
+  reaction(function savedFieldsACB() { return JSON.stringify(modelToPersistence(model)); }, saveACB);
 }

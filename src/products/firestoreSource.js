@@ -1,8 +1,8 @@
 import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/firestore";
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
-import { app } from "./firebaseConfig.js";
+import { app, db } from "./firebaseConfig.js";
 
-const db = getFirestore(app);
+//const db = getFirestore(app);
 const functions = getFunctions(app, "europe-west1");
 
 // Local testing against the emulators: VITE_USE_EMULATORS=true npm run dev
