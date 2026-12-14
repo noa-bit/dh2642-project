@@ -1,4 +1,5 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
+import { getVoting } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
 import { when, runInAction } from "mobx";
@@ -26,7 +27,7 @@ export const model = {
   peopleArr: [],
   currentDocHtml: "",
   currentDoc: {},
-  // id (t.ex. "he19sou3p3") för den votering som är vald, sätts direkt vid val
+  // dok_id (t.ex. "HE19SoU3p3") för den votering som är vald, sätts direkt vid val
   currentDocId: null,
   // Partikoder att framhäva i röstkartan (tom lista = alla partier)
   mapPartyFilters: [],
@@ -110,7 +111,7 @@ export const model = {
     if (!doc) return;
 
     this.setSelectedDate(doc.datum);
-    this.chooseDocument(doc.id);
+    this.chooseDocument(doc.dok_id);
   },
 
   toggleMapPartyView(){
@@ -165,7 +166,7 @@ export const model = {
         }
 
         questions.get(key).punkter.push({
-          id: doc.id,
+          id: doc.dok_id,
           punkt: Number(doc.tempbeteckning) || 0
         });
       });
@@ -255,20 +256,14 @@ export const model = {
 
   },
 
+  // Hämtar voteringen från Firestore-cachen (eller via getRecord om den saknas)
   searchForDocument(id){
     resolvePromise(
-      searchDocument(id),
+      getVoting(id),
       this.docPromiseState,
       ()=>{
-        if(this.docPromiseState?.data?.dokumentstatus?.dokument?.html){
-
-          this.setCurrentDocHtml(this.docPromiseState.data.dokumentstatus.dokument.html);
-
-          this.setCurrentDoc(parseHtmlToJson(this.currentDocHtml));
-
-          this.currentDoc["dok_id"] = id;
-
-        }
+        const voting = this.docPromiseState.data;
+        this.setCurrentDoc({ ...voting, dok_id: voting.dokId });
       }
     );
   },
