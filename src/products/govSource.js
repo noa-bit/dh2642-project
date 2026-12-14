@@ -1,18 +1,20 @@
 
-import { PROXY_URL } from "./apiConfig.js";
+//import { PROXY_URL } from "./apiConfig.js";
 import { RIKSDAGEN_URL } from "./apiConfig.js";
 import { GROUP_ID } from "./apiConfig.js";
 import { PROXY_KEY } from "./apiConfig.js"
+
+const PROXY_URL = ""
 
 const DOC_LIST_URL = PROXY_URL + RIKSDAGEN_URL + "dokumentlista/";
 const DOC_URL = PROXY_URL + RIKSDAGEN_URL + "dokument/";
 const VOTE_URL = PROXY_URL + RIKSDAGEN_URL + "voteringlista/";
 const PERSON_LIST_URL = PROXY_URL + RIKSDAGEN_URL + "personlista/";
 const headers = { 
-    headers : {
+    /*headers : {
     "X-DH2642-Key": PROXY_KEY,
     "X-DH2642-Group": GROUP_ID,
-  }
+  }*/
 }
 
 function respToJsonACB(resp){ 
