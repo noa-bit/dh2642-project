@@ -4,21 +4,30 @@ import { useEffect } from "react";
 import { RepView } from "../views/repView.jsx";
 import { findParty, getLeaderRole } from "../products/parties.js";
 
-// Visar en ledamot som overlay mitt på skärmen, ovanpå den sida man står på
-// (startsidan och partisidan). Öppnas genom att lägga till ?rep=<intressent_id>
-// i adressen. Krysset, Escape och klick utanför rutan stänger den.
 const RepPresenter = observer(function RepPresenter(props) {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+
   const personId = searchParams.get("rep");
+  const historicalParty = searchParams.get("repParty");
 
   useEffect(() => {
-    if (personId && props.model.peopleArr.length === 0) {
-      props.model.searchForPeople();
+    if (!personId) return;
+
+    const personInList = props.model.peopleArr.find(
+      person => person.intressent_id === personId
+    );
+
+    const currentPerson = props.model.currentPerson;
+
+    if (
+      !personInList &&
+      currentPerson?.intressent_id !== personId
+    ) {
+      props.model.searchForPerson(personId);
     }
   }, [props.model, personId]);
 
-  // Stäng med Escape
   useEffect(() => {
     if (!personId) return;
 
@@ -30,18 +39,27 @@ const RepPresenter = observer(function RepPresenter(props) {
     return () => window.removeEventListener("keydown", keyDownACB);
   }, [personId]);
 
+  function onCloseACB() {
+    navigate({ search: "" });
+  }
+
   if (!personId) return null;
 
-  const today = new Date().toISOString().slice(0, 10);
   const person =
-    (props.model.peopleArr || []).find(p => p.intressent_id === personId) ||
-    null;
+    props.model.peopleArr.find(
+      p => p.intressent_id === personId
+    ) ||
+    (props.model.currentPerson?.intressent_id === personId
+      ? props.model.currentPerson
+      : null);
 
   function getAssignments(person) {
     const assignments = person?.personuppdrag?.uppdrag;
     if (!assignments) return [];
     return Array.isArray(assignments) ? assignments : [assignments];
   }
+
+  const today = new Date().toISOString().slice(0, 10);
 
   function isActive(assignment) {
     const start = assignment.from?.slice(0, 10);
@@ -50,14 +68,12 @@ const RepPresenter = observer(function RepPresenter(props) {
     return (!start || start <= today) && (!end || end >= today);
   }
 
-  // Räkna ut ålder från födelsedatum eller födelseår
   function getAge(birthDate) {
     if (!birthDate) return null;
 
     const birthYear = Number(String(birthDate).slice(0, 4));
     if (!birthYear || Number.isNaN(birthYear)) return null;
 
-    // Om API:et bara ger födelseår blir åldern ungefärlig
     if (String(birthDate).length === 4) {
       return `${new Date().getFullYear() - birthYear} år`;
     }
@@ -101,7 +117,6 @@ const RepPresenter = observer(function RepPresenter(props) {
   function getPersonInfo(person) {
     if (!person) return null;
 
-    // Visa aktiva uppdrag utöver själva riksdagsuppdraget
     const assignments = getAssignments(person)
       .filter(isActive)
       .filter(
@@ -121,25 +136,48 @@ const RepPresenter = observer(function RepPresenter(props) {
         };
       });
 
+    const chamberAssignments = getAssignments(person).filter(
+      assignment =>
+        assignment.typ === "kammaruppdrag" &&
+        assignment.roll_kod === "Riksdagsledamot"
+    );
+
+    const isCurrentlyMember = chamberAssignments.some(isActive);
+
+    // Använd partiet från den historiska voteringen om det finns.
+    const partyCode = historicalParty ?? person.parti;
+    const isWild = partyCode === "-";
+
+    const party = isWild ? null : findParty(partyCode);
+    const partyName = party?.name || partyCode;
+
+    let roleTitle;
+
+    if (isWild) {
+      roleTitle = "Politisk vilde";
+    } else if (isCurrentlyMember) {
+      roleTitle = `${getLeaderRole(person) || "Ledamot"} för ${partyName}`;
+    } else {
+      roleTitle = `Före detta riksdagsledamot för ${partyName}`;
+    }
+
     return {
-      // Personlistan har bara födelseår (fodd_ar), inte fullständigt datum
       age: getAge(person.fodd || person.fodd_ar),
       gender: capitalize(person.kon),
       timeInParliament: getTimeInParliament(person),
-      role: getLeaderRole(person) || "Ledamot",
+      roleTitle,
       assignments
     };
   }
 
-  function onCloseACB() {
-    navigate({ search: "" });
-  }
-
-
   return (
     <RepView
       person={person}
-      party={findParty(person?.parti)}
+      party={
+        historicalParty === "-"
+          ? null
+          : findParty(historicalParty ?? person?.parti)
+      }
       personInfo={getPersonInfo(person)}
       onCloseACB={onCloseACB}
     />

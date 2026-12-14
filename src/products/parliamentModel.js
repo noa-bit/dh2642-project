@@ -314,28 +314,35 @@ export const model = {
   },
 
   
-  searchForPerson(personId) {
-  resolvePromise(
-    searchPersonList(this.personSearchParams),
-    this.personPromiseState,
-    () => {
-      if (this.personPromiseState.data) {
-        const people =
-          this.personPromiseState.data.personlista.person;
+    searchForPerson(personId) {
+      const params = {
+        utformat: "json",
+        iid: personId
+      };
 
-        const personArray = Array.isArray(people)
-          ? people
-          : [people];
+      resolvePromise(
+        searchPersonList(params),
+        this.personPromiseState,
+        () => {
+          if (this.personPromiseState.data) {
+            const people =
+              this.personPromiseState.data.personlista.person;
 
-        const foundPerson = personArray.find(
-          person => person.intressent_id === personId
-        );
+            const personArray = Array.isArray(people)
+              ? people
+              : people
+                ? [people]
+                : [];
 
-        this.setCurrentPerson(foundPerson || {});
+            const foundPerson = personArray.find(
+              person => person.intressent_id === personId
+            );
+
+            this.setCurrentPerson(foundPerson || {});
+          }
         }
-      }
-    );
-  },
+      );
+    },
 
 
   setCurrentPerson(person) {
