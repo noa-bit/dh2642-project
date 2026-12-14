@@ -76,7 +76,7 @@ function RepView(props) {
 
           <div className="rep-modal-tags">
             <span className="rep-tag">
-              <strong>{info.role}</strong> för {party?.name || person.parti}
+              <strong>{info.roleTitle}</strong>
             </span>
             <span className="rep-tag">
               <strong>Valkrets:</strong> {person.valkrets || "Uppgift saknas"}

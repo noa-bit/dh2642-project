@@ -9,6 +9,7 @@ export const VotingsMapPresenter = observer(
   function VotingsMapPresenter(props){
     // Bara riktiga voteringar: tom lista tills en votering har laddats
     const members = props.currentDoc?.ledamoter || [];
+    console.log("LEDAMÖTER I VOTERINGEN:", members.slice(0, 3));
     const loaded = members.length > 0;
 
     const navigate = useNavigate();
@@ -25,23 +26,22 @@ export const VotingsMapPresenter = observer(
 
     // Voteringen har bara namn och parti, så porträttet slås upp på "Förnamn Efternamn|parti".
     // Ledamöter som inte längre sitter i riksdagen finns inte i listan och får ingen bild.
-    const peopleByName = new Map(
+    const peopleById = new Map(
       (props.model?.peopleArr || []).map(person => [
-        person.tilltalsnamn + " " + person.efternamn + "|" + person.parti,
+        person.intressent_id,
         person
       ])
     );
 
-    function withPictureACB(member){
-      const person = peopleByName.get(member.namn + "|" + member.parti);
+    function withPictureACB(member) {
+      const person = peopleById.get(member.intressent_id);
+
       return {
         ...member,
         voteCategory: getVoteCategory(member.rost),
         bild: person?.bild_url_192 || null,
         partyLogo: findParty(member.parti)?.squareLogo || null,
-        // Sektorn ledamoten hör till i kartan: valkretsen, eller partiet i partivyn
         seatGroup: groupByParty ? member.parti : member.valkrets,
-        // Ytans och kantens färg i partivyn
         partyColor: findParty(member.parti)?.color || null
       };
     }
@@ -100,12 +100,18 @@ export const VotingsMapPresenter = observer(
 
     // Klick på ett säte öppnar ledamotens ruta som overlay här på startsidan
     // (?rep=<id> i adressen, som visas av RepPresenter i app.jsx)
-    function selectSeatACB(seat){
+    function selectSeatACB(seat) {
       props.selectMemberSeatACB(seat);
+
       const member = members.find(m => m.bank === seat);
-      const person = member && peopleByName.get(member.namn + "|" + member.parti);
-      // Ledamöter som inte längre sitter i riksdagen finns inte i personlistan
-      if (person) navigate({ search: "?rep=" + encodeURIComponent(person.intressent_id) });
+
+      if (member?.intressent_id) {
+        navigate({
+          search:
+            "?rep=" + encodeURIComponent(member.intressent_id) +
+            "&repParty=" + encodeURIComponent(member.parti || "")
+        });
+      }
     }
   }
 );
