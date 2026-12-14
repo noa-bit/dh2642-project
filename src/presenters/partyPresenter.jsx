@@ -256,7 +256,11 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   }
 
   function onShowMoreACB() {
-    setExtraPages(pages => pages + 1);
+    setExtraPages(Math.ceil(otherMembers.length / MEMBERS_PER_PAGE));
+  }
+
+  function onShowLessACB() {
+    setExtraPages(pages => 0);
   }
 
   return (
@@ -272,6 +276,8 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       onChooseMemberACB={onChooseMemberACB}
       onChooseVotingACB={onChooseVotingACB}
       onShowMoreACB={onShowMoreACB}
+      minPagesShown={extraPages===0}
+      onShowLessACB={onShowLessACB}
     />
   );
 });

@@ -663,6 +663,14 @@ button{
   transform: translateY(-3px) rotate(45deg);
 }
 
+.party-show-less-arrow {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(225deg);
+}
+
 @media (max-width: 760px) {
   .party-members-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
