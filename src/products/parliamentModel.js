@@ -1,5 +1,5 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
-import { getVoting } from "./firestoreSource.js";
+import { getVoting, getPersonList } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
 import { when, runInAction } from "mobx";
@@ -20,6 +20,7 @@ export const model = {
   votingListPromiseState: {},
   docPromiseState: {},
   personPromiseState: {},
+  peoplePromiseState: {},
 
   // data structures for gathering data from fetches
   votingDocsArr: [],
@@ -350,26 +351,11 @@ export const model = {
   },
   
   searchForPeople() {
-    resolvePromise(
-      searchPersonList(this.personSearchParams),
-      this.personPromiseState,
-      () => {
-        if (this.personPromiseState.data) {
-          const people =
-            this.personPromiseState.data.personlista.person;
-
-          const personArray = Array.isArray(people)
-            ? people
-            : people
-              ? [people]
-              : [];
-
-          runInAction(() => {
-            this.peopleArr = personArray;
-          });
-        }
-      }
-    );
+    resolvePromise(getPersonList(), this.peoplePromiseState, () => {
+      runInAction(() => {
+        this.peopleArr = this.peoplePromiseState.data;
+      });
+    });
   },
 
   getCurrentMembers() {
