@@ -2,7 +2,7 @@
 
 import { getDocument, getVoteRows } from "../../riksdagen/client.js";
 
-const SCHEMA_VERSION = 1;   // raise when the stored shape changes → old records get re-fetched
+const SCHEMA_VERSION = 2;   // raise when the stored shape changes → old records get re-fetched
 const MAX_ID_LENGTH = 32;
 
 // 1. Vote document IDs: HE19SoU3p2, HE19UFöU1p2, HE191130-1   ← changes if keyed by votering_id
@@ -28,6 +28,19 @@ function fetchVoting(dokId) {
   }
 
   return getDocument(dokId).then(fetchRowsACB);
+}
+
+// "Omröstning i sakfrågan. Utskottets förslag mot reservation 1 (M, SD, KD, L)"
+// from the vote table's caption, joined with ". " like parseHtmlToJson did.
+// Some votes (e.g. for prime minister) have no proper caption → "".
+function stripTagsCB(part) {
+  return part.replace(/<[^>]*>/g, "").trim();
+}
+
+function getOmrostning(html) {
+  const match = /<caption>([\s\S]*?)<\/caption>/.exec(html ?? "");
+  if (!match) return "";
+  return match[1].split(/<br\s*\/?>/).map(stripTagsCB).filter(Boolean).join(". ");
 }
 
 function reshapeVoting({ doc, rows }) {
@@ -70,6 +83,7 @@ function reshapeVoting({ doc, rows }) {
       punkt: doc.tempbeteckning,
       rubrik: doc.titel,
       underrubrik: doc.subtitel,
+      omrostning: getOmrostning(doc.html),
       datum: doc.datum,
       ledamoter,
     },

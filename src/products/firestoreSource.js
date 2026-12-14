@@ -1,0 +1,49 @@
+import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/firestore";
+import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
+import { app } from "./firebaseConfig.js";
+
+const db = getFirestore(app);
+const functions = getFunctions(app, "europe-west1");
+
+// Local testing against the emulators: VITE_USE_EMULATORS=true npm run dev
+if (import.meta.env.VITE_USE_EMULATORS === "true") {
+  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectFunctionsEmulator(functions, "127.0.0.1", 5001);
+}
+
+const getRecord = httpsCallable(functions, "getRecord");
+const RETRY_MS = 2000;
+const MAX_TRIES = 5;
+
+function wait(ms) {
+  return new Promise(function waitACB(resolve) {
+    setTimeout(resolve, ms);
+  });
+}
+
+// One voting, by vote document ID ("HE19SoU3p2"). Resolves with the stored record.
+export function getVoting(dokId, triesLeft = MAX_TRIES) {
+  function readFirestoreACB() {
+    return getDoc(doc(db, "votings", dokId));
+  }
+
+  function fromFirestoreACB(snap) {
+    const data = snap.data();
+    if (data?.status === "full") return data; // cached: done
+    return getRecord({ type: "votings", id: dokId }).then(fromFunctionACB);
+  }
+
+  function fromFunctionACB(result) {
+    if (result.data.status !== "pending") return result.data;
+    if (triesLeft <= 1) throw new Error("Voting is still loading. Try again.");
+
+    function retryACB() {
+      return getVoting(dokId, triesLeft - 1);
+    }
+    return wait(RETRY_MS).then(retryACB); // someone else is fetching it
+  }
+
+  return Promise.resolve()
+    .then(readFirestoreACB)
+    .then(fromFirestoreACB);
+}
