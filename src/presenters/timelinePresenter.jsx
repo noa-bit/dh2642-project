@@ -1,5 +1,7 @@
 import { observer } from "mobx-react-lite";
+import { useEffect, useRef, useState } from "react";
 import { TimelineView } from "../views/timelineView.jsx";
+import { MonthCalendarView } from "../views/monthCalendarView.jsx";
 import { VotingSelectorView } from "../views/votingSelectorView.jsx";
 import { parties } from "../products/parties.js";
 import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
@@ -7,6 +9,12 @@ import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
 
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
+    // calendarMonth: månaden som visas i kalendern ("2026-12"), eller null = kalendern är stängd
+    const [calendarMonth, setCalendarMonth] = useState(null);
+    const calendarRef = useRef(null);
+    const calendarOpen = calendarMonth !== null;
+    useEffect(closeCalendarOutsideACB, [calendarOpen]);
+
     // Alla datum som har voteringar, äldst först
     const dates = [...new Set(props.model.votingDocsArr.map(getDateACB))].sort();
     const index = dates.indexOf(props.model.selectedDate);
@@ -28,11 +36,23 @@ export const TimelinePresenter = observer(
           previous={previous}
           next={next}
           onPreviousACB={onPreviousACB}
-          onNextACB={onNextACB}/>
+          onNextACB={onNextACB}
+          calendarOpen={calendarOpen}
+          calendarRef={calendarRef}
+          onToggleCalendarACB={onToggleCalendarACB}>
+          {calendarOpen && (
+            <MonthCalendarView
+              month={calendarMonth}
+              votingDates={dates}
+              selectedDate={props.model.selectedDate}
+              hasPreviousMonth={calendarMonth > dates[0].slice(0, 7)}
+              hasNextMonth={calendarMonth < dates[dates.length - 1].slice(0, 7)}
+              onPreviousMonthACB={onPreviousMonthACB}
+              onNextMonthACB={onNextMonthACB}
+              onSelectDateACB={onSelectDateACB}/>
+          )}
+        </TimelineView>
         <VotingSelectorView
-          dates={[...dates].reverse()}
-          selectedDate={props.model.selectedDate}
-          onSelectDateACB={onSelectDateACB}
           parties={parties}
           partyFilters={props.model.mapPartyFilters}
           questions={questions}
@@ -106,6 +126,43 @@ export const TimelinePresenter = observer(
     }
     function onSelectDateACB(date){
       props.model.chooseDate(date);
+      setCalendarMonth(null);
+    }
+
+    // Kalendern öppnas alltid på det valda datumets månad
+    function onToggleCalendarACB(){
+      setCalendarMonth(calendarOpen ? null : props.model.selectedDate.slice(0, 7));
+    }
+    function onPreviousMonthACB(){
+      setCalendarMonth(moveMonth(calendarMonth, -1));
+    }
+    function onNextMonthACB(){
+      setCalendarMonth(moveMonth(calendarMonth, 1));
+    }
+
+    // Stänger kalendern vid klick utanför den eller med Escape
+    function closeCalendarOutsideACB(){
+      if (!calendarOpen) return undefined;
+
+      function pointerDownACB(event){
+        if (!calendarRef.current?.contains(event.target)) setCalendarMonth(null);
+      }
+      function keyDownACB(event){
+        if (event.key === "Escape") setCalendarMonth(null);
+      }
+      document.addEventListener("pointerdown", pointerDownACB);
+      document.addEventListener("keydown", keyDownACB);
+      return function stopListeningACB(){
+        document.removeEventListener("pointerdown", pointerDownACB);
+        document.removeEventListener("keydown", keyDownACB);
+      };
     }
   }
 );
+
+// "2026-12" och 1 ger "2027-01"
+function moveMonth(month, steps){
+  const [year, number] = month.split("-").map(Number);
+  const date = new Date(year, number - 1 + steps, 1);
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}

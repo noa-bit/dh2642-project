@@ -34,8 +34,10 @@ export const model = {
   mapVoteFilter: "",
   // Valkretsar att framhäva i röstkartan (tom lista = alla valkretsar)
   mapConstituencyFilters: [],
-  // Partivy: röstkartans bollar färgas efter parti i stället för svar
+  // Partivy: röstkartan grupperas efter parti i stället för valkrets
   mapPartyView: false,
+  // Partiet man hovrar över i partivyn (partikod, "-" för partilösa) eller null
+  mapHoveredParty: null,
   currentPerson: {},
 
   // For showing data
@@ -115,6 +117,11 @@ export const model = {
 
   toggleMapPartyView(){
     this.mapPartyView = !this.mapPartyView;
+    this.mapHoveredParty = null;
+  },
+
+  setMapHoveredParty(partyCode){
+    this.mapHoveredParty = partyCode;
   },
 
   clearMapParties(){

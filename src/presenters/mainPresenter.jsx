@@ -37,21 +37,9 @@ export const MainPresenter = observer(
           <button onClick={()=>{props.model.searchForPeople()}}>DEBUG SEARCH FOR PEOPLE</button>
           */}
       
-          {/* Två kolumner: kort med rubrik, beskrivning och förklaring till vänster,
-              datum, rullgardiner och röstkarta till höger */}
+          {/* Två kolumner: datum, rullgardiner och röstkarta till vänster,
+              kort med rubrik, beskrivning och förklaring till höger */}
           <div className="home">
-            <aside className="homeCard">
-              {fromParty && (
-                <BackButtonView
-                  text={"Tillbaka till " + fromParty.name}
-                  onBackACB={backToPartyACB}/>
-              )}
-              <VotingsDocSummaryPresenter
-                currentDoc={props.model.currentDoc}
-                partyFilters={props.model.mapPartyFilters}
-                constituencyFilters={props.model.mapConstituencyFilters}
-                voteFilter={props.model.mapVoteFilter}/>
-            </aside>
             <div className="homeLeft">
               <TimelinePresenter
                 model={props.model}
@@ -66,6 +54,20 @@ export const MainPresenter = observer(
                 model={props.model}
                 selectMemberSeatACB={selectMemberSeatACB}/>
             </div>
+            <aside className="homeCard">
+              {fromParty && (
+                <BackButtonView
+                  text={"Tillbaka till " + fromParty.name}
+                  onBackACB={backToPartyACB}/>
+              )}
+              <VotingsDocSummaryPresenter
+                currentDoc={props.model.currentDoc}
+                partyFilters={props.model.mapPartyFilters}
+                constituencyFilters={props.model.mapConstituencyFilters}
+                voteFilter={props.model.mapVoteFilter}
+                partyView={props.model.mapPartyView}
+                hoveredParty={props.model.mapHoveredParty}/>
+            </aside>
           </div>
         </main>
       </div>

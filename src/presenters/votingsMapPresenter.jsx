@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { VotingsMapView } from "../views/votingsMapView.jsx";
-import { findParty } from "../products/parties.js";
+import { parties, findParty } from "../products/parties.js";
 import { getVoteCategory, getConstituencyIndex } from "../products/utilities.js";
 
 export const VotingsMapPresenter = observer(
@@ -12,6 +12,9 @@ export const VotingsMapPresenter = observer(
     const loaded = members.length > 0;
 
     const navigate = useNavigate();
+
+    // Partivy: ledamöterna grupperas efter parti i stället för valkrets
+    const groupByParty = Boolean(props.partyView);
 
     // Ledamotslistan behövs för porträtten i tooltipen
     useEffect(() => {
@@ -36,9 +39,10 @@ export const VotingsMapPresenter = observer(
         voteCategory: getVoteCategory(member.rost),
         bild: person?.bild_url_192 || null,
         partyLogo: findParty(member.parti)?.squareLogo || null,
-        // Sektorn ledamoten hör till i kartan: valkretsen
-        seatGroup: member.valkrets,
-        partyColor: findParty(member.parti)?.mapColor || findParty(member.parti)?.color || null
+        // Sektorn ledamoten hör till i kartan: valkretsen, eller partiet i partivyn
+        seatGroup: groupByParty ? member.parti : member.valkrets,
+        // Ytans och kantens färg i partivyn
+        partyColor: findParty(member.parti)?.color || null
       };
     }
 
@@ -52,13 +56,20 @@ export const VotingsMapPresenter = observer(
         fanRef={fanRef}
         members={members.map(withPictureACB).sort(bySeatOrderACB)}
         partyFilters={props.partyFilters}
-        partyView={props.partyView}
+        partyView={groupByParty}
+        hoveredParty={groupByParty ? props.model.mapHoveredParty : null}
+        onHoverPartyACB={onHoverPartyACB}
         constituencyFilters={props.constituencyFilters}
         voteFilter={props.voteFilter}
         loaded={loaded}
         selectSeatACB={selectSeatACB}
         selectedSeat={props.selectedSeat}/>
     );
+
+    // Partivyn: kortet bredvid kartan visar hur partiet man hovrar över har röstat
+    function onHoverPartyACB(code){
+      if (groupByParty && code !== props.model.mapHoveredParty) props.model.setMapHoveredParty(code);
+    }
 
     function observeFanWidthACB(){
       if (!fanRef.current || !props.onFanWidthChangeACB) return;
@@ -75,8 +86,14 @@ export const VotingsMapPresenter = observer(
     // Kartan visar hur ledamöterna sitter: en sektor per valkrets, i officiell ordning
     // (Stockholms kommun längst till vänster), och inom valkretsen efter bänknummer, så att
     // de som sitter längst fram (t.ex. partiledarna) hamnar längst in i sin sektor.
-    // Partivyn ändrar bara färgerna, inte var de sitter.
+    // I partivyn är det i stället en sektor per parti, i samma ordning som i
+    // partilistan (V längst till vänster, SD längst till höger).
     function bySeatOrderACB(a, b){
+      if (groupByParty) {
+        return (getPartyIndex(a.parti) - getPartyIndex(b.parti)) ||
+          a.parti.localeCompare(b.parti, "sv") ||
+          (a.bank - b.bank);
+      }
       return (getConstituencyIndex(a.valkrets) - getConstituencyIndex(b.valkrets)) ||
         (a.bank - b.bank);
     }
@@ -92,3 +109,9 @@ export const VotingsMapPresenter = observer(
     }
   }
 );
+
+// Partiets plats i partilistan. Ledamöter utan parti hamnar sist.
+function getPartyIndex(code){
+  const index = parties.findIndex(party => party.code === code);
+  return index === -1 ? parties.length : index;
+}
