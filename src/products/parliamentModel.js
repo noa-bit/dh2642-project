@@ -45,6 +45,9 @@ export const model = {
   selectedMemberSeat: 1,
   selectedDate: todayAsString(),
 
+  // true när inloggningsläget är känt och ev. sparade inställningar är återställda
+  // (sätts av userPersistence.js)
+  ready: false,
   //user
   loggedIn: false,
 
@@ -64,10 +67,14 @@ export const model = {
 
     
     // When we have gotten the votings we alter the date to be the date for the last voting
+    // Väntar också på ready, så att en sparad position hinner återställas först
     when(
-      () => this.votingDocsArr.length > 0,
+      () => this.votingDocsArr.length > 0 && this.ready,
       () => {
-        // Sidan öppnar alltid på det senaste datumet som har en votering
+        // En sparad votering återställdes: behåll den
+        if (this.currentDocId) return;
+
+        // Annars öppnar sidan på det senaste datumet som har en votering
         const latestDate = this.votingDocsArr
           .map(doc => doc.datum)
           .reduce((latest, date) => (date > latest ? date : latest));
