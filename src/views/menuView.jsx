@@ -1,3 +1,4 @@
+
 function MenuView(props) {
   function homeClickACB() {
     props.onNavigateACB("/");
@@ -5,6 +6,10 @@ function MenuView(props) {
 
   function partyClickACB() {
     props.onNavigateACB("/party");
+  }
+
+  function loginClickACB() {
+    props.onNavigateACB("/login");
   }
 
   function buttonClass(path) {
@@ -21,10 +26,24 @@ function MenuView(props) {
   return (
     <div className="menuFrame">
       <div className="menuButtonGroup">
-        <button onClick={homeClickACB} className={buttonClass("/")}>Hem</button>
-        <button onClick={partyClickACB} className={buttonClass("/party")}>Parti</button>
+        <button onClick={homeClickACB} className={buttonClass("/")}>
+          Hem
+        </button>
+        <button onClick={partyClickACB} className={buttonClass("/party")}>
+          Parti
+        </button>
       </div>
+
       <img className="menuImage" src="/logo.svg" alt="Logotyp" />
+
+      <div className="menuRightGroup">
+        <button
+          onClick={loginClickACB}
+          className={buttonClass("/login")}
+        >
+          Logga in
+        </button>
+      </div>
     </div>
   );
 }

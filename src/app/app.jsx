@@ -1,3 +1,4 @@
+
 import { observer } from "mobx-react-lite";
 import { createHashRouter, RouterProvider, Outlet } from "react-router-dom";
 
@@ -7,14 +8,12 @@ import { PartyPresenter } from "../presenters/partyPresenter.jsx";
 import { RepPresenter } from "../presenters/repPresenter.jsx";
 import { MenuPresenter } from "../presenters/menuPresenter.jsx";
 import { LoadingPresenter } from "../presenters/loadingPresenter.jsx";
+import { AuthPresenter } from "../presenters/authPresenter.jsx";
 
 const App = observer(function AppRoot(props) {
   function makeRouter(model) {
     return createHashRouter([
       {
-        // Laddningssidan visas tills voteringarna har hämtats.
-        // Menyn ligger inuti routern så att den ser varje sidbyte.
-        // Alla sidor kan visa en ledamot som overlay via ?rep=<id>
         element: (
           <LoadingPresenter model={model}>
             <MenuPresenter model={model} />
@@ -38,6 +37,10 @@ const App = observer(function AppRoot(props) {
           {
             path: "/party/:partyCode",
             element: <PartyPresenter model={model} />,
+          },
+          {
+            path: "/login",
+            element: <AuthPresenter />,
           },
         ],
       },
