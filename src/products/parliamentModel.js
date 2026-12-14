@@ -48,6 +48,12 @@ export const model = {
   // true när inloggningsläget är känt och ev. sparade inställningar är återställda
   // (sätts av userPersistence.js)
   ready: false,
+  //user
+  loggedIn: false,
+
+  setLoggedIn(val){
+    this.loggedIn= val;
+  },
 
 
 
