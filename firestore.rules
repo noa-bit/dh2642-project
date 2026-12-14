@@ -1,0 +1,23 @@
+rules_version='2'
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Votings: anyone can read. Only Cloud Functions and the backfill script write,
+    // and they use the Admin SDK, which skips these rules.
+    match /votings/{dokId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Member rows for member history (a later phase).
+    // {path=**} makes the rule apply to collection-group queries across all votings.
+    match /{path=**}/members/{intressentId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Anything not matched above (meta/sync, stray collections) is closed:
+    // Firestore denies by default.
+  }
+}
