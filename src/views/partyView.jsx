@@ -52,6 +52,15 @@ function PartyView(props) {
         ) : (
           <LoadingView small/>
         )}
+        
+        {!props.minPagesShown &&  
+          <button
+            className="party-show-more"
+            onClick={props.onShowLessACB}>
+          visa mindre
+          <span className="party-show-less-arrow" aria-hidden="true" />
+         </button>
+        }
 
         {props.hasMoreMembers && (
           <button
@@ -62,6 +71,8 @@ function PartyView(props) {
             <span className="party-show-more-arrow" aria-hidden="true" />
           </button>
         )}
+        
+        
       </section>
     </div>
   );
