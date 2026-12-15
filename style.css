@@ -174,9 +174,9 @@ button{
   .seatFanArea{
     width: 100%;
     box-sizing: border-box;
-    /* Ingen utfyllnad under kartan, så att vänsterkolumnen slutar vid kartans nederkant */
-    /* Plats ovanför för partiförkortningarna utanför kanten */
-    padding: 36px 0 0;
+    /* Ingen utfyllnad under kartan, så att vänsterkolumnen slutar vid kartans nederkant.
+       Platsen ovanför ligger i .seatFanRow, där den kan räknas från textstorleken. */
+    padding: 0;
     container-type: inline-size;
   }
 
@@ -189,8 +189,13 @@ button{
   }
 
   .seatFanRow{
+    /* Partiförkortningarnas storlek (används av .partyLabel). Den växer med kartan. */
+    --party-label-size: clamp(10px, 1.7cqw, 17px);
     position: relative;
     width: 100%;
+    /* Plats ovanför för förkortningarna utanför kanten (C och L sticker upp ungefär
+       2.5 gånger textens storlek över kartan), plus luft mot filterraden */
+    padding-top: calc(var(--party-label-size) * 2.5 + 14px);
     display: flex;
     justify-content: center;
   }
@@ -246,7 +251,7 @@ button{
     /* Från bitens yttre kant en bit utåt (--dx/--dy sätts i votingsMapView.jsx): halva
        textens storlek plus lite luft, så att texten aldrig rör kanten */
     translate: calc(-50% + var(--dx) * (50% + 0.45em)) calc(-50% + var(--dy) * (50% + 0.45em));
-    font-size: clamp(10px, 1.7cqw, 17px);
+    font-size: var(--party-label-size);
     font-weight: 400;
     line-height: 1;
     white-space: nowrap;
