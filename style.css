@@ -473,7 +473,7 @@ button{
 }
 
 .party-navigation {
-  /* Alla åtta loggor på en rad: i smalt läge krymper loggorna i stället för att bryta */
+  /* Alla nio loggor (åtta partier + alla partier) på en rad: i smalt läge krymper de i stället för att bryta */
   --logo-gap: clamp(8px, 2.6vw, 22px);
   display: flex;
   justify-content: center;
@@ -482,7 +482,7 @@ button{
 }
 
 .party-logo {
-  --logo-size: min(calc(3 * var(--ps)), calc((100vw - 2 * var(--scrollbar-space) - 40px - 7 * var(--logo-gap)) / 8));
+  --logo-size: min(calc(3 * var(--ps)), calc((100vw - 2 * var(--scrollbar-space) - 40px - 8 * var(--logo-gap)) / 9));
   flex: 0 0 auto;
   width: var(--logo-size);
   height: var(--logo-size);
@@ -519,6 +519,24 @@ button{
   opacity: 1;
   cursor: default;
   transform: none;
+}
+
+/* Rutan för alla partier: mörkgrå fyrkant med appens logga i vitt i mitten */
+.party-logo.all-parties {
+  border-radius: var(--radius);
+  background-color: #3E3D40;
+}
+
+.party-logo.all-parties img {
+  inset: 22%;
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.party-logo.all-parties .party-logo-fallback {
+  display: none;
 }
 
 .party-header {
@@ -601,9 +619,8 @@ button{
   outline-offset: 2px;
 }
 
+/* Hover: bara texten blir ljusare, rutan behåller sin färg */
 .party-voting-card:hover {
-  background-color: var(--card-bg);
-  border-color: #e0e0e0;
   color: var(--muted-text);
 }
 
@@ -756,6 +773,68 @@ button{
   font-size: calc(0.95 * var(--ps));
 }
 
+.party-member-card .party-member-party,
+.party-member-card .party-member-detail {
+  margin-top: -3px;
+  font-size: calc(0.6 * var(--ps));
+  opacity: 0.8;
+}
+
+.party-member-card .party-member-party {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.party-member-card .party-member-party-logo {
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Rubriken "Ledamöter" med sorteringen till höger */
+.party-members-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+
+  .party-section-title {
+    margin: 0;
+  }
+}
+
+.party-sort {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: calc(0.75 * var(--ps));
+
+  .votingDropdown {
+    font-size: inherit;
+  }
+}
+
+/* "Ordning" ser ut som rullgardinerna men är en knapp som vänder ordningen */
+.party-sort-direction {
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+}
+
+/* Samma pil som rullgardinen: nedåt = högst först, vriden uppåt = lägst först */
+.party-sort-arrow {
+  transition: transform 0.2s;
+}
+
+.party-sort-arrow.up {
+  transform: translateY(2px) rotate(-135deg);
+}
+
 .party-show-more {
   display: flex;
   align-items: center;
@@ -827,8 +906,12 @@ body:has(.rep-overlay) {
   --ps: calc(var(--home-text) * 0.8);
 }
 
+/* Bredden växer med fönstret (aldrig bredare än fönstret och högst 1120px), och
+   rutan är aldrig högre än fönstret: får innehållet inte plats scrollar det i rutan */
 .rep-overlay .rep-modal {
-  width: min(1080px, 100%);
+  width: min(1120px, 100%, calc(55vw + 300px));
+  max-height: 100%;
+  overflow-y: auto;
   padding: clamp(12px, 1.2vw, 18px);
 }
 
@@ -968,7 +1051,9 @@ body:has(.rep-overlay) {
 
 .rep-modal-boxes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Högra kolumnen (Voteringar och Personlig information) är bredare, så att
+     Ja/Nej/Avstår/Frånvarande får plats på en rad */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: calc(0.7 * var(--ps));
 }
 
@@ -1034,14 +1119,13 @@ body:has(.rep-overlay) {
 .rep-vote-bar .vote-abstains { background-color: var(--vote-abstains); }
 .rep-vote-bar .vote-absent { background-color: var(--vote-absent); }
 
-/* Ja, Nej, Avstår och Frånvarande på en rad, utspridda över stapelns bredd. Texten
+/* Ja, Nej, Avstår och Frånvarande på en rad, efter varandra från vänster. Texten
    krymper med rutan så att raden alltid får plats. I riktigt smala rutor (där texten
    skulle bli för liten) blir det två och två i stället. */
 .rep-vote-list {
   display: flex;
-  justify-content: space-between;
-  gap: 0.6em;
-  font-size: min(calc(1.15 * var(--ps)), 3.2cqw);
+  gap: 1.1em;
+  font-size: min(calc(1.15 * var(--ps)), 3.05cqw);
   white-space: nowrap;
   margin: 0;
   padding: 0;
@@ -1098,17 +1182,24 @@ body:has(.rep-overlay) {
   background-color: var(--party-color);
 }
 
-@media (max-width: 640px) {
-  .rep-overlay .rep-modal-content,
+/* Mellanstora fönster: rutorna under varandra i full bredd i stället för två smala
+   kolumner (bilden står kvar till vänster) */
+@media (max-width: 1000px) {
   .rep-overlay .rep-modal-boxes {
     grid-template-columns: 1fr;
   }
 
-  /* En kolumn: rutorna under varandra */
   .rep-assignments-box,
   .rep-votes {
     grid-row: auto;
     grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .rep-overlay .rep-modal-content,
+  .rep-overlay .rep-modal-boxes {
+    grid-template-columns: 1fr;
   }
 
   .rep-overlay .rep-modal-image {
@@ -1227,12 +1318,6 @@ body:has(.rep-overlay) {
   opacity: 0;
   cursor: inherit;
   font: inherit;
-}
-
-.votingDropdown:has(select:focus-visible){
-  outline: 2px solid var(--text-color);
-  outline-offset: 2px;
-  border-radius: var(--radius);
 }
 
 .votingDropdownArrow{
@@ -1588,6 +1673,8 @@ body:has(.rep-overlay) {
 }
 
 .votingResult{
+  /* Hela kortets bredd, så att gilla/ogilla hamnar längst till höger */
+  align-self: stretch;
   margin-top: auto;
   padding-top: 1.5em;
 }
@@ -1675,8 +1762,80 @@ body:has(.rep-overlay) {
   border-radius: var(--radius);
 }
 
-.voteLegendTitle + .voteLegend{
+.voteLegendTitle + .votingResultRow{
   margin-top: 0.7em;
+}
+
+/* Förklaringen och gilla/ogilla bredvid varandra, nederkanterna i linje */
+.votingResultRow{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+/* Gilla/ogilla: pil upp, poäng, pil ner */
+.userLike{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+}
+
+.userLikeArrow{
+  display: flex;
+  padding: 0.15em;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: #9a9a9a;
+  cursor: pointer;
+}
+
+/* Grå pilar i samma stil som filtrens pil (tunn vinkel); den valda får färg (grön upp, röd ner) */
+.userLikeArrow{
+  width: 1.7em;
+  height: 1.7em;
+  align-items: center;
+  justify-content: center;
+}
+
+.userLikeChevron{
+  width: 0.55em;
+  height: 0.55em;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+}
+
+.userLikeArrow.up .userLikeChevron{
+  transform: translateY(0.15em) rotate(-135deg);
+}
+
+.userLikeArrow.chosen .userLikeChevron{
+  border-width: 3.5px;
+}
+
+.userLikeArrow:not(:disabled):hover{
+  background-color: #e6e6e6;
+  color: var(--text-color);
+}
+
+.userLikeArrow.up.chosen{ color: var(--vote-yes); }
+.userLikeArrow.down.chosen{ color: var(--vote-no); }
+
+.userLikeArrow:disabled{
+  cursor: default;
+  opacity: 0.5;
+}
+
+.userLikeScore{
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.userLikeScore.voted{
+  font-weight: 600;
 }
 
 /* Svarsfilter: övriga rader i förklaringen tonas ner */
@@ -1711,66 +1870,293 @@ body:has(.rep-overlay) {
 }
 
 
-.authPanel {
-  width: min(320px, 100%);
-  margin: 24px auto;
-  padding: 20px;
+/* ===== Inloggningssidan: upplägg och textstorlek som startsidan ===== */
+
+.accountPage {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 40px;
+  align-items: start;
+  width: calc(100% - 2 * var(--scrollbar-space));
+  max-width: var(--home-width);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
   box-sizing: border-box;
-  /* Samma ram, hörn och bakgrund som kortet på startsidan och rutorna på partisidan */
-  border: 1px solid #cfcfcf;
-  border-radius: var(--radius);
-  background: #f4f4f4;
+  font-size: var(--home-text);
 }
 
-.authPanel h2 {
-  margin-top: 0;
+.accountPage h1 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.9);
+}
+
+.accountPage .homeCard h2 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.5);
+}
+
+/* Samma tunna pil som gilla/ogilla och filtren: grön uppåt, röd nedåt */
+.accountArrow {
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  margin: 0 0.25em;
+  border-right: 3px solid var(--vote-yes);
+  border-bottom: 3px solid var(--vote-yes);
+  transform: translateY(0.15em) rotate(-135deg);
+}
+
+.accountArrow.down {
+  border-color: var(--vote-no);
+  transform: translateY(-0.15em) rotate(45deg);
+}
+
+/* Understrukna textknappar, som "Läs mer på riksdagen.se" på startsidan */
+.accountLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Inloggad: centrerad rubrik och två kolumner, uppröstade (grön) och nedröstade (röd) */
+.accountPage.loggedIn {
+  display: block;
+}
+
+.accountHeader {
+  margin: 20px 0 32px;
+  text-align: center;
+
+  p {
+    margin: 6px 0;
+    color: #6b6b6b;
+  }
+}
+
+.accountColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.accountColumn {
+  --column-color: var(--vote-yes);
+  padding: calc(var(--home-text) * 1.2) calc(var(--home-text) * 1.4);
+  border: 1px solid #cfcfcf;
+  border-top: 4px solid var(--column-color);
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+.accountColumn.down {
+  --column-color: var(--vote-no);
+}
+
+.accountColumnTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: calc(var(--home-text) * 1.35);
+}
+
+/* Antalet i en ruta i kolumnens färg */
+.accountCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--column-color);
+  color: white;
+  font-size: 0.8em;
+}
+
+.accountColumn .accountList li:last-child {
+  border-bottom: none;
+}
+
+
+.accountList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountList li {
+  border-bottom: 1px solid #e4e4e4;
+}
+
+.accountItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 8px;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+/* Hover: bara texten blir ljusare */
+.accountItem:hover {
+  color: #8a8a8a;
+}
+
+.accountItem:hover .accountItemDetails {
+  color: #a8a8a8;
+}
+
+.accountItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accountItemTitle {
+  font-weight: 600;
+}
+
+.accountItemDetails {
+  font-size: 0.85em;
+  color: #6b6b6b;
+}
+
+.accountMessage {
+  margin: 14px 0 0;
+  color: #6b6b6b;
+}
+
+.accountStats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* Utloggad: ett kort med presentation till vänster och formuläret till höger */
+.accountPage.loggedOut {
+  display: block;
+}
+
+.accountLogin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: stretch;
+  width: min(820px, 100%);
+  margin: 24px auto 0;
+  box-sizing: border-box;
+}
+
+.accountIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.authPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 40px;
+  border-left: 1px solid #cfcfcf;
 }
 
 .authPanel form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.authPanel label {
+  font-weight: 600;
 }
 
 .authPanel input {
+  margin-bottom: 6px;
   padding: 9px;
   border: 1px solid #cfcfcf;
   border-radius: var(--radius);
+  background-color: white;
   font: inherit;
 }
 
-.authPanel button {
-  padding: 9px 12px;
+/* "Logga in": samma färg som loggan (fyllningen i public/logo.svg) */
+.authPanel form button {
+  margin-top: 6px;
+  padding: 10px 12px;
   border: none;
   border-radius: var(--radius);
+  background: #3E3D40;
+  color: white;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
-/* "Logga in" och "Logga ut": samma färg som loggan (fyllningen i public/logo.svg) */
-.authPanel form button,
-.authPanel > button:not(.authSwitch) {
-  background: #3E3D40;
-  color: white;
+.authPanel form button:hover {
+  background: #2c2b2e;
 }
 
-.authPanel form button {
-  margin-top: 8px;
-}
-
-.authPanel button:disabled {
+.authPanel form button:disabled {
   opacity: 0.6;
   cursor: wait;
 }
 
-.authSwitch {
-  margin-top: 12px;
-  background: transparent;
-  text-decoration: underline;
+.authPanel .accountLink {
+  align-self: flex-start;
+}
+
+/* Smalt fönster: allt i en kolumn */
+@media (max-width: 760px) {
+  .accountPage {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .accountLogin,
+  .accountColumns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .authPanel {
+    padding: 24px 0 0;
+    border-left: none;
+    border-top: 1px solid #cfcfcf;
+  }
 }
 
 .authError {
+  margin: 0 0 10px;
   color: #c62828;
-  font-size: 0.85rem;
 }
 /* .menuFrame är ett grid (1fr auto 1fr, se högre upp), så att loggan alltid står
    mitt i fönstret även när knappgrupperna är olika breda */

@@ -2,6 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthView } from "../views/authView.jsx";
+import { getUserLikedDocs } from "../products/firestoreSource.js";
 import {
   registerUser,
   loginUser,
@@ -19,6 +20,7 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
   const [authReady, setAuthReady] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
+  const [likedDocs, setLikedDocs] = useState(null);
 
   useEffect(() => {
     const unsubscribe = observeAuthState((currentUser) => {
@@ -28,6 +30,42 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
     return unsubscribe;
   }, []);
+
+  // Hämtar den inloggades upp- och nedröstade voteringar
+  useEffect(() => {
+    if (!user) return;
+    let current = true;
+    setLikedDocs(null);
+    getUserLikedDocs(user.uid)
+      .then(docs => { if (current) setLikedDocs(docs); })
+      .catch(() => { if (current) setLikedDocs({ liked: [], disliked: [], failed: true }); });
+    return () => { current = false; };
+  }, [user?.uid]);
+
+  // En votering i listan: rubrik, beteckning, förslagspunkt och datum från de hämtade
+  // voteringsdokumenten (finns den inte där visas bara id:t). Senaste rösten först.
+  function getVotingItems(ids, direction) {
+    return [...ids].reverse().map(id => {
+      const voting = props.model.votingDocsArr.find(d => d.dok_id === id);
+      if (!voting) return { id, direction, title: id };
+      const punkt = Number(voting.tempbeteckning) || 0;
+      return {
+        id,
+        direction,
+        title: voting.undertitel || (voting.titel || "").replace(/^Omröstning:\s*/, ""),
+        beteckning: voting.beteckning,
+        punkt,
+        date: voting.datum,
+      };
+    });
+  }
+
+  // Öppnar voteringen i röstkartan på startsidan
+  function onOpenVotingACB(item) {
+    if (item.date) props.model.setSelectedDate(item.date);
+    props.model.chooseDocument(item.id);
+    navigate("/");
+  }
 
   function onEmailChangeACB(event) {
     setEmail(event.target.value);
@@ -94,6 +132,10 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
       onSwitchModeACB={onSwitchModeACB}
       onSubmitACB={onSubmitACB}
       onLogoutACB={onLogoutACB}
+      upVoted={likedDocs ? getVotingItems(likedDocs.liked, "up") : null}
+      downVoted={likedDocs ? getVotingItems(likedDocs.disliked, "down") : null}
+      likesFailed={Boolean(likedDocs?.failed)}
+      onOpenVotingACB={onOpenVotingACB}
     />
   );
 });

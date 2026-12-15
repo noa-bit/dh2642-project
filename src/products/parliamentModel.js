@@ -1,4 +1,4 @@
-import { searchDocumentList, searchVoteList, searchDocument, searchPersonList, searchMemberVotes } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchDocument, searchPersonList, searchMemberVotes, searchAllMemberVotes } from "./govSource.js";
 import { getVoting, getPersonList, getLikes } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
@@ -53,6 +53,8 @@ export const model = {
   // Ledamöternas röster under mandatperioden, per "intressent_id|riksmöten":
   // { status: "loading" | "done" | "error", ja, nej, avstar, franvarande, total }
   memberVoteStats: {},
+  // Närvaro för alla ledamöter: { key: "rm,rm", status, byId: { id: { närvarande, total } } }
+  memberAttendance: { key: "", status: "", byId: {} },
 
   // For showing data
   selectedMemberSeat: 1,
@@ -129,7 +131,7 @@ export const model = {
   // Voteringen hittas på riksmöte, beteckning och förslagspunkt. Finns den inte bland
   // de hämtade voteringsdokumenten sätts bara partifiltret.
   showVotingOnMap(rm, beteckning, punkt, partyCode){
-    this.mapPartyFilters = [partyCode];
+    this.mapPartyFilters = partyCode ? [partyCode] : [];
     this.mapConstituencyFilters = [];
     this.mapVoteFilter = "";
 
@@ -402,6 +404,32 @@ export const model = {
   },
 
   // Hämtar hur en ledamot har röstat under de angivna riksmötena (en gång per ledamot)
+  // Hämtar hur många voteringar varje ledamot röstat i (Ja/Nej/Avstår) under riksmötena
+  lookUpAttendance(riksmoten) {
+    const key = riksmoten.join(",");
+    if (riksmoten.length === 0) return;
+    if (this.memberAttendance.key === key && this.memberAttendance.status !== "error") return;
+    const self = this;
+    this.memberAttendance = { key, status: "loading", byId: {} };
+
+    function gotVotesACB(data) {
+      const rows = data?.voteringlista?.votering;
+      const byId = {};
+      (Array.isArray(rows) ? rows : rows ? [rows] : []).forEach(row => {
+        const count = name => Number(row[name]) || 0;
+        const present = count("Ja") + count("Nej") + count("Avstår");
+        byId[row.intressent_id] = { present, total: present + count("Frånvarande") };
+      });
+      runInAction(() => { self.memberAttendance = { key, status: "done", byId }; });
+    }
+
+    function failedACB() {
+      runInAction(() => { self.memberAttendance = { key, status: "error", byId: {} }; });
+    }
+
+    searchAllMemberVotes(riksmoten).then(gotVotesACB).catch(failedACB);
+  },
+
   lookUpMemberVotes(id, riksmoten) {
     const key = id + "|" + riksmoten.join(",");
     if (!id || riksmoten.length === 0 || this.memberVoteStats[key]?.status === "loading" || this.memberVoteStats[key]?.status === "done") return;

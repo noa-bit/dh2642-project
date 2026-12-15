@@ -13,6 +13,9 @@ export const parties = [
   { code: "SD", website: "https://sd.se", logo: "/logos/sd.png", squareLogo: "/logos/square/sd.png", name: "Sverigedemokraterna", color: "#FFDE00", textColor: "#0d1b36", description: "Nationalkonservativt parti, grundat 1988." }
 ];
 
+// "Alla partier": rutan mitt bland partiloggorna på partisidan, visar alla ledamöter
+export const ALL_PARTIES = { code: "alla", logo: "/logo.svg", name: "Alla partier", color: "#3E3D40", textColor: "white", description: "Alla ledamöter i riksdagen, från samtliga partier." };
+
 export function findParty(code) {
   return parties.find(party => party.code === code) || null;
 }

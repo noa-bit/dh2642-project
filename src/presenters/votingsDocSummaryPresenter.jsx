@@ -29,7 +29,8 @@ export const VotingsDocSummaryPresenter = observer(
         voteCounts={voteCounts}
         legendTitle={props.partyView ? getLegendTitle() : null}
         legendLogo={findParty(hoveredParty)?.squareLogo}
-        voteFilter={props.voteFilter}/>
+        voteFilter={props.voteFilter}
+        likes={props.children}/>
     );
 
     // Vilka siffrorna gäller
