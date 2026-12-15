@@ -14,7 +14,7 @@ function PartyView(props) {
       </nav>
 
       <header className="party-header">
-        <h1>{selectedParty.name} ({selectedParty.code})</h1>
+        <h1>{props.showsAllParties ? selectedParty.name : selectedParty.name + " (" + selectedParty.code + ")"}</h1>
         <p>{selectedParty.description}</p>
         {selectedParty.website && (
           <a className="party-website-link" href={selectedParty.website} target="_blank" rel="noopener noreferrer">
@@ -39,10 +39,14 @@ function PartyView(props) {
       </section>
 
       <section className="party-section party-members-section">
-        <h2 className="party-section-title">
-          <span className="party-count">{props.memberCount}</span>
-          Ledamöter
-        </h2>
+        <div className="party-members-header">
+          <h2 className="party-section-title">
+            <span className="party-count">{props.memberCount}</span>
+            Ledamöter
+          </h2>
+
+          {renderSortDropdown()}
+        </div>
 
         {props.memberCount > 0 ? (
           <div className="party-members-grid">
@@ -77,8 +81,46 @@ function PartyView(props) {
     </div>
   );
 
+  // Rullgardin (samma stil som filtren på startsidan) för vad som sorteras på,
+  // och knappen "Ordning" som vänder ordningen (↓ högst först, ↑ lägst först)
+  function renderSortDropdown() {
+    const options = props.sortOptions || [];
+    const chosen = options.find(option => option.key === props.sortKey);
+    const directionText = props.sortAscending ? "Lägst först" : "Högst först";
+
+    return (
+      <div className="party-sort">
+        <label className="votingDropdown">
+          <span>{chosen?.label}</span>
+          <span className="votingDropdownArrow" aria-hidden="true"/>
+          <select
+            aria-label="Sortera ledamöter"
+            value={props.sortKey}
+            onChange={event => props.onSortACB(event.target.value)}
+          >
+            {options.map(option => (
+              <option key={option.key} value={option.key}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <button
+          type="button"
+          className="votingDropdown party-sort-direction"
+          title={directionText + ", klicka för att vända"}
+          aria-label={"Ordning: " + directionText.toLowerCase() + ", vänd ordningen"}
+          onClick={props.onToggleSortDirectionACB}
+        >
+          Ordning
+          <span className={"votingDropdownArrow party-sort-arrow" + (props.sortAscending ? " up" : "")} aria-hidden="true"/>
+        </button>
+      </div>
+    );
+  }
+
   function renderPartyLogoCB(party) {
     const active = party.code === selectedParty.code;
+    const isAll = party.code === "alla";
+    const classes = ["party-logo", isAll ? "all-parties" : "", active ? "active" : ""].filter(Boolean).join(" ");
 
     return (
       <button
@@ -86,7 +128,7 @@ function PartyView(props) {
         title={party.name}
         aria-label={party.name}
         aria-current={active ? "page" : undefined}
-        className={active ? "party-logo active" : "party-logo"}
+        className={classes}
         style={{ "--logo-color": party.color, "--logo-text": party.textColor }}
         onClick={() => props.onChoosePartyACB(party.code)}
       >
@@ -143,6 +185,25 @@ function PartyView(props) {
     );
   }
 
+  // Partiets logga och förkortning (på sidan för alla partier)
+  function renderMemberParty(code) {
+    const party = props.parties.find(party => party.code === code && party.code !== "alla");
+    if (!party) return <span className="party-member-party">{code === "-" ? "Politisk vilde" : code}</span>;
+
+    return (
+      <span className="party-member-party">
+        <img
+          className="party-member-party-logo"
+          src={party.logo}
+          alt=""
+          style={{ backgroundColor: party.color }}
+          onError={event => { event.currentTarget.style.display = "none"; }}
+        />
+        {party.code}
+      </span>
+    );
+  }
+
   // leaderRole: "Partiledare"/"Språkrör" för stora kort, annars null
   function renderMemberCB(person, leaderRole) {
     const isLeader = Boolean(leaderRole);
@@ -150,6 +211,7 @@ function PartyView(props) {
     const image = isLeader
       ? person.bild_url_max || person.bild_url_192
       : person.bild_url_192;
+    const detail = props.getMemberDetail?.(person);
 
     return (
       <button
@@ -171,6 +233,8 @@ function PartyView(props) {
         )}
         <strong>{name}</strong>
         {isLeader && <span>{leaderRole}</span>}
+        {props.showsAllParties && renderMemberParty(person.parti)}
+        {detail && <span className="party-member-detail">{detail}</span>}
       </button>
     );
   }

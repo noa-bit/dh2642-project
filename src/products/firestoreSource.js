@@ -111,6 +111,17 @@ export function removeUserLike(dokId) {
   return batch.commit();
 }
 
+// Voteringarna en användare har röstat upp och ner (sparas i users/<uid> av castUserLike)
+export function getUserLikedDocs(uid) {
+  return getDoc(doc(db, "users", uid)).then(function idsACB(snap) {
+    const data = snap.data() || {};
+    return {
+      liked: data.likedDocIds || [],
+      disliked: data.dislikedDocIds || [],
+    };
+  });
+}
+
 export function getLikes(dokId) {
   return getDocs(collection(db, "votings", dokId, "likes"))
     .then(snapshot =>

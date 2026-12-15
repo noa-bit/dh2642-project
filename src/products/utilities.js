@@ -81,6 +81,22 @@ export function todayAsString() {
   return now.getFullYear() + "-" + month + "-" + day;
 }
 
+// Riksmötena i den nuvarande mandatperioden, t.ex. ["2026/27"].
+// Val hålls i september vart fjärde år (2022, 2026, ...); den nya riksdagen räknas från 1 oktober.
+// Ett nytt riksmöte börjar i september.
+export function currentTermRiksmoten(date = todayAsString()) {
+  const year = Number(date.slice(0, 4));
+  const monthDay = date.slice(5);
+  const electionYear = year - (((year - 2) % 4) + 4) % 4;
+  const startYear = electionYear === year && monthDay < "10-01" ? electionYear - 4 : electionYear;
+  const lastRiksmote = Math.min(monthDay >= "09-01" ? year : year - 1, startYear + 3);
+  const riksmoten = [];
+  for (let y = startYear; y <= lastRiksmote; y++) {
+    riksmoten.push(y + "/" + String(y + 1).slice(2));
+  }
+  return riksmoten;
+}
+
 export function getRiksdagenSearchLink(id){
   const riksdagenSearchUrl = "https://www.riksdagen.se/sv/sok/"
 

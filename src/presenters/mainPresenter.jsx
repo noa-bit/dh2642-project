@@ -8,7 +8,7 @@ import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
-import { findParty } from "../products/parties.js";
+import { findParty, ALL_PARTIES } from "../products/parties.js";
 import "/style.css";
 
 // Sidebaren (SidebarVotingsCalendarPresenter) är borttagen från startsidan för att matcha designen.
@@ -21,7 +21,7 @@ export const MainPresenter = observer(
     // Kom man hit från en votering på partisidan visas en tillbakaknapp dit
     const location = useLocation();
     const navigate = useNavigate();
-    const fromParty = findParty(location.state?.fromParty);
+    const fromParty = location.state?.fromParty === ALL_PARTIES.code ? ALL_PARTIES : findParty(location.state?.fromParty);
     
     /*
     useEffect(() => {
@@ -62,7 +62,7 @@ export const MainPresenter = observer(
             <aside className="homeCard">
               {fromParty && (
                 <BackButtonView
-                  text={"Tillbaka till " + fromParty.name}
+                  text={"Tillbaka till " + (fromParty === ALL_PARTIES ? "alla partier" : fromParty.name)}
                   onBackACB={backToPartyACB}/>
               )}
               <VotingsDocSummaryPresenter
@@ -73,12 +73,10 @@ export const MainPresenter = observer(
                 partyView={props.model.mapPartyView}
                 hoveredParty={props.model.mapHoveredParty}
                 failed={docFailed}
-                onRetryACB={retryDocACB}/>
-            </aside>
-            <aside className="homeCard">
-              <div className="homeleft">        
+                onRetryACB={retryDocACB}>
+                {/* Gilla/ogilla står i kortet, bredvid Ja/Nej/Avstår/Frånvarande */}
                 <UserLikePresenter model={props.model}/>
-              </div>
+              </VotingsDocSummaryPresenter>
             </aside>
           </div>
         </main>

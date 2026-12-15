@@ -34,12 +34,16 @@ export function VotingsDocSummaryView(props){
               {props.legendTitle}
             </div>
           )}
-          <ul className="voteLegend">
-            {getLegendItem("Ja", "vote-yes")}
-            {getLegendItem("Nej", "vote-no")}
-            {getLegendItem("Avstår", "vote-abstains")}
-            {getLegendItem("Frånvarande", "vote-absent")}
-          </ul>
+          {/* Förklaringen till vänster, gilla/ogilla (props.likes) till höger */}
+          <div className="votingResultRow">
+            <ul className="voteLegend">
+              {getLegendItem("Ja", "vote-yes")}
+              {getLegendItem("Nej", "vote-no")}
+              {getLegendItem("Avstår", "vote-abstains")}
+              {getLegendItem("Frånvarande", "vote-absent")}
+            </ul>
+            {props.likes}
+          </div>
         </div>
       )}
     </div>

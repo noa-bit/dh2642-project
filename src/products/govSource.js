@@ -68,6 +68,14 @@ export function searchMemberVotes(personId, riksmoten) {
     .catch(errorACB);
 }
 
+// Röster per ledamot (Ja/Nej/Avstår/Frånvarande) för alla ledamöter under riksmötena
+export function searchAllMemberVotes(riksmoten) {
+  const params = new URLSearchParams({ gruppering: "iid", utformat: "json", sz: "10000" });
+  riksmoten.forEach(function addRiksmoteACB(rm) { params.append("rm", rm); });
+  return fetchWithRetry(VOTE_URL + "?" + params.toString())
+    .catch(errorACB);
+}
+
 export function searchPersonList(searchParams) {
 
   console.log(

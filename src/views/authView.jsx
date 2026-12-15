@@ -1,62 +1,124 @@
+// Samma tunna pil som gilla/ogilla och filtren på startsidan
+function renderArrow(direction) {
+  return <span className={"accountArrow " + direction} aria-hidden="true"/>;
+}
 
+// Inloggad: rubriken "Mitt konto" och de upp- och nedröstade voteringarna i två
+// kolumner bredvid varandra. Utloggad: ett grått kort med presentation och formulär.
 export function AuthView(props) {
+
+  // Pilen (upp eller ner) fungerar som punkt i listan
+  function renderItemCB(item) {
+    return (
+      <li key={item.id}>
+        <button type="button" className="accountItem" onClick={() => props.onOpenVotingACB(item)}>
+          {renderArrow(item.direction)}
+          <span className="accountItemText">
+            <span className="accountItemTitle">{item.title}</span>
+            <span className="accountItemDetails">
+              {[item.beteckning, item.beteckning && item.punkt ? "förslagspunkt " + item.punkt : "", item.date].filter(Boolean).join(" · ")}
+            </span>
+          </span>
+        </button>
+      </li>
+    );
+  }
+
+  // En kolumn: antalet i en färgad ruta före rubriken, sedan listan med voteringar
+  function renderColumn(direction, label, items, emptyText) {
+    return (
+      <section className={"accountColumn " + direction}>
+        <h2 className="accountColumnTitle">
+          <span className="accountCount">{items ? items.length : "–"}</span>
+          {label}
+        </h2>
+        {props.likesFailed ? <p className="accountMessage">Kunde inte hämta dina röster.</p>
+          : !items ? <p className="accountMessage">Hämtar…</p>
+          : items.length === 0 ? <p className="accountMessage">{emptyText}</p>
+          : <ul className="accountList">{items.map(renderItemCB)}</ul>}
+      </section>
+    );
+  }
+
   if (props.user) {
     return (
-      <div className="authPanel">
-        <p>Inloggad som: {props.user.email}</p>
-        <button onClick={props.onLogoutACB}>
-          Logga ut
-        </button>
+      <div className="accountPage loggedIn">
+        <header className="accountHeader">
+          <h1>Mitt konto</h1>
+          <p>Inloggad som {props.user.email}</p>
+          <button type="button" className="accountLink" onClick={props.onLogoutACB}>
+            Logga ut
+          </button>
+        </header>
+
+        <div className="accountColumns">
+          {renderColumn("up", "Uppröstade", props.upVoted, "Du har inte röstat upp någon votering än.")}
+          {renderColumn("down", "Nedröstade", props.downVoted, "Du har inte röstat ner någon votering än.")}
+        </div>
       </div>
     );
   }
 
+  const registering = props.mode === "register";
+
   return (
-    <div className="authPanel">
-      <h2>{props.mode === "register" ? "Skapa konto" : "Logga in"}</h2>
+    <div className="accountPage loggedOut">
+      <div className="homeCard accountLogin">
+        <div className="accountIntro">
+          <h1>{registering ? "Skapa konto" : "Logga in"}</h1>
+          <p>Med ett konto kan du:</p>
+          <ul className="accountStats">
+            <li>{renderArrow("up")}rösta upp voteringar du gillar</li>
+            <li>{renderArrow("down")}rösta ner voteringar du ogillar</li>
+          </ul>
+          <p>Dina röster och inställningar sparas till nästa gång.</p>
+        </div>
 
-      <form onSubmit={props.onSubmitACB}>
-        <label htmlFor="authEmail">E-postadress</label>
-        <input
-          id="authEmail"
-          type="email"
-          value={props.email}
-          onChange={props.onEmailChangeACB}
-          required
-        />
+        <div className="authPanel">
+          <form onSubmit={props.onSubmitACB}>
+            <label htmlFor="authEmail">E-postadress</label>
+            <input
+              id="authEmail"
+              type="email"
+              value={props.email}
+              onChange={props.onEmailChangeACB}
+              required
+            />
 
-        <label htmlFor="authPassword">Lösenord</label>
-        <input
-          id="authPassword"
-          type="password"
-          value={props.password}
-          onChange={props.onPasswordChangeACB}
-          minLength={6}
-          required
-        />
+            <label htmlFor="authPassword">Lösenord</label>
+            <input
+              id="authPassword"
+              type="password"
+              value={props.password}
+              onChange={props.onPasswordChangeACB}
+              minLength={6}
+              required
+            />
 
-        <button type="submit" disabled={props.loading}>
-          {props.loading
-            ? "Vänta..."
-            : props.mode === "register"
-              ? "Skapa konto"
-              : "Logga in"}
-        </button>
-      </form>
+            <button type="submit" disabled={props.loading}>
+              {props.loading
+                ? "Vänta..."
+                : registering
+                  ? "Skapa konto"
+                  : "Logga in"}
+            </button>
+          </form>
 
-      {props.error && (
-        <p className="authError">{props.error}</p>
-      )}
+          {props.error && (
+            <p className="authError">{props.error}</p>
+          )}
 
-      <button
-        type="button"
-        className="authSwitch"
-        onClick={props.onSwitchModeACB}
-      >
-        {props.mode === "register"
-          ? "Har du redan ett konto? Logga in"
-          : "Inget konto? Skapa ett konto"}
-      </button>
+          <button
+            type="button"
+            className="accountLink"
+            onClick={props.onSwitchModeACB}
+          >
+            {registering
+              ? "Har du redan ett konto? Logga in"
+              : "Inget konto? Skapa ett konto"}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
