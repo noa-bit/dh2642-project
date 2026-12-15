@@ -166,7 +166,8 @@ button{
     width: 100%;
     box-sizing: border-box;
     /* Ingen utfyllnad under kartan, så att vänsterkolumnen slutar vid kartans nederkant */
-    padding: 20px 0 0;
+    /* Plats ovanför för partiförkortningarna utanför kanten */
+    padding: 36px 0 0;
     container-type: inline-size;
   }
 
@@ -209,17 +210,51 @@ button{
 
   .partyArea{
     /* Partifärgen (color) sätts i partyAreasView.jsx, grått är för partilösa */
-    color: #8f8f8f;
-    fill: currentColor;
-    fill-opacity: 0.2;
-    stroke: currentColor;
-    stroke-linejoin: round;
-    pointer-events: all;
-    transition: fill-opacity 0.15s ease, opacity 0.15s ease;
+    color: #cbcbcb;
+    transition: opacity 0.15s ease;
   }
 
-  .partyArea.hovered{
-    fill-opacity: 0.3;
+  /* Grå bakgrund bakom varje parti, varannan ljusare och varannan mörkare */
+  .partyAreaShape{
+    fill: #000;
+    fill-opacity: 0.07;
+    stroke: none;
+    pointer-events: all;
+    transition: fill-opacity 0.15s ease;
+  }
+
+  .partyArea.darker .partyAreaShape{
+    fill-opacity: 0.14;
+  }
+
+  .partyArea.hovered .partyAreaShape{
+    fill-opacity: 0.18;
+  }
+
+  /* Partiets förkortning på insidan av bågen (läge från fanLayout.js) */
+  .partyLabel{
+    position: absolute;
+    /* Från bitens yttre kant en bit utåt (--dx/--dy sätts i votingsMapView.jsx): halva
+       textens storlek plus lite luft, så att texten aldrig rör kanten */
+    translate: calc(-50% + var(--dx) * (50% + 0.45em)) calc(-50% + var(--dy) * (50% + 0.45em));
+    font-size: clamp(10px, 1.7cqw, 17px);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .partyLabel.dimmed{
+    opacity: 0.35;
+  }
+
+  /* Den tjocka kanten längst ut */
+  .partyAreaEdge{
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: butt;
+    pointer-events: none;
   }
 
   /* Partivy: de andra partierna tonas ner, partiet man hovrar över syns helt */

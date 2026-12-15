@@ -42,9 +42,8 @@ export const VotingsMapPresenter = observer(
         bild: person?.bild_url_192 || null,
         partyLogo: findParty(member.parti)?.squareLogo || null,
         seatGroup: groupByParty ? member.parti : member.valkrets,
-        // Kantens och ytans färg i partivyn
-        partyColor: findParty(member.parti)?.color || null,
-        partyAreaColor: findParty(member.parti)?.areaColor || null
+        // Kantens färg i partivyn
+        partyColor: findParty(member.parti)?.color || null
       };
     }
 

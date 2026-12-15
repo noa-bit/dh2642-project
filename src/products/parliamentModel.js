@@ -37,7 +37,7 @@ export const model = {
   // Valkretsar att framhäva i röstkartan (tom lista = alla valkretsar)
   mapConstituencyFilters: [],
   // Partivy: röstkartan grupperas efter parti i stället för valkrets
-  mapPartyView: false,
+  mapPartyView: true,
   // Partiet man hovrar över i partivyn (partikod, "-" för partilösa) eller null
   mapHoveredParty: null,
   currentPerson: {},

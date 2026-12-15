@@ -55,11 +55,13 @@ export function VotingsMapView(props){
                 <PartyAreasView
                   frame={layout.frame}
                   lineWidth={partyLayout.lineWidth}
+                  edgeWidth={partyLayout.edgeWidth}
                   areas={sectors.map(getPartyAreaACB)}
                   hoveredParty={props.hoveredParty}
                   onEnterACB={props.onHoverPartyACB}
                   onLeaveACB={leavePartyACB}/>
               )}
+              {partyLayout && sectors.map(renderPartyLabelACB)}
               {props.members.map(getVotedButtonACB)}
             </div>
           </div>
@@ -71,9 +73,26 @@ export function VotingsMapView(props){
       return {
         code: sector.group,
         color: props.members[sector.start].partyColor,
-        areaColor: props.members[sector.start].partyAreaColor,
-        path: partyLayout.groups[index].path
+        path: partyLayout.groups[index].path,
+        edge: partyLayout.groups[index].edge
       };
+    }
+
+    // Partiets förkortning på insidan av bågen (partilösa, "-", får ingen).
+    // Vanlig text i stället för SVG, så att den har en läsbar minsta storlek.
+    function renderPartyLabelACB(sector, index){
+      if (sector.group === "-") return null;
+      const label = partyLayout.groups[index].label;
+      const dimmed = props.hoveredParty && props.hoveredParty !== sector.group;
+      return (
+        <span
+          key={sector.group}
+          className={dimmed ? "partyLabel dimmed" : "partyLabel"}
+          style={{ left: label.left + "%", top: label.top + "%", "--dx": label.dx, "--dy": label.dy }}
+          aria-hidden="true">
+          {sector.group}
+        </span>
+      );
     }
 
     // Partiet är kvar när musen går mellan partiets yta och bollarna i den

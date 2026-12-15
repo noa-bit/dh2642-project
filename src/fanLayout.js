@@ -86,7 +86,9 @@ export function fanLayout(numberOfSeats, settings) {
 // precis intill sidorna och resten jämnt fördelade emellan, så att kanterna blir helt raka.
 
 // Mått som andel av bollens storlek
-const LINE_WIDTH = 0.03;                      // kantens tjocklek (0 = ingen kant)
+const LINE_WIDTH = 0;                         // kantens tjocklek runt hela biten (0 = ingen kant)
+const EDGE_GAP = 0.2;                         // luft mellan den tjocka kanten och bollarna
+const EDGE_WIDTH = 0.5;                       // den tjocka kanten längst ut (yttre bågen)
 const LINE_PADDING = LINE_WIDTH / 2 + 0.08;  // från bollarna till kantens mitt (0.08 = luft)
 const LINE_MARGIN = LINE_WIDTH / 2 + 0.11;   // från kantens mitt till gränsen mot nästa parti (halva mellanrummet)
 const MIN_SPACING = 1.06;  // minsta avstånd mellan två bollar i samma rad
@@ -114,7 +116,12 @@ export function partyFanLayout(layout, groupSizes) {
   let start = Math.PI / 2 + span / 2;
   const groups = groupSizes.map(function groupACB(size, i) {
     const end = start - widths[i] - unused * size / sum(groupSizes);
-    const group = { seats: placeSeats(size, i, start, end), path: getPath(i, start, end) };
+    const group = {
+      seats: placeSeats(size, i, start, end),
+      path: getPath(i, start, end, false),
+      edge: getPath(i, start, end, true),
+      label: getLabelPosition(i, start, end)
+    };
     start = end;
     return group;
   });
@@ -122,6 +129,7 @@ export function partyFanLayout(layout, groupSizes) {
   return {
     ballSize: ball / frame.width * 100,
     lineWidth: ball * LINE_WIDTH,
+    edgeWidth: ball * EDGE_WIDTH,
     groups: groups
   };
 
@@ -208,11 +216,26 @@ export function partyFanLayout(layout, groupSizes) {
     });
   }
 
-  // Tårtbitens kontur: två raka sidor, en yttre och en inre båge, och rundade hörn
-  function getPath(i, from, to) {
-    const outer = radii[radii.length - 1] + ball * (0.5 + LINE_PADDING);
+  // Var partiförkortningen står (i procent, som platserna): på bitens yttre kant, mitt för
+  // biten. dx/dy pekar utåt; style.css flyttar texten dit med ett avstånd i em, så att den
+  // aldrig hamnar på kanten oavsett textstorlek.
+  function getLabelPosition(i, from, to) {
+    const outer = radii[radii.length - 1] + ball * (0.5 + LINE_PADDING + EDGE_GAP + EDGE_WIDTH);
+    const middle = (from - Math.asin(lineInset(isFirst(i)) / outer) + to + Math.asin(lineInset(isLast(i)) / outer)) / 2;
+    return {
+      left: (outer * Math.cos(middle) - frame.left) / frame.width * 100,
+      top: (-outer * Math.sin(middle) - frame.top) / frame.height * 100,
+      dx: Math.cos(middle),
+      dy: -Math.sin(middle),
+    };
+  }
+
+  // Tårtbitens kontur: två raka sidor, en yttre och en inre båge, och skarpa hörn.
+  // onlyEdge: bara den yttre bågen, för den tjocka kanten längst ut.
+  function getPath(i, from, to, onlyEdge) {
+    // Den tjocka kanten ligger innanför konturen, så bitarna blir högre för att ge den plats
+    const outer = radii[radii.length - 1] + ball * (0.5 + LINE_PADDING + EDGE_GAP + EDGE_WIDTH);
     const inner = radii[0] - ball * (0.5 + LINE_PADDING);
-    const corner = ball * 0.6;
 
     function left(r) { return from - Math.asin(lineInset(isFirst(i)) / r); }
     function right(r) { return to + Math.asin(lineInset(isLast(i)) / r); }
@@ -220,14 +243,12 @@ export function partyFanLayout(layout, groupSizes) {
       return (r * Math.cos(angle)).toFixed(4) + " " + (-r * Math.sin(angle)).toFixed(4);
     }
 
-    return "M" + at(inner + corner, left(inner + corner)) +
-      " L" + at(outer - corner, left(outer - corner)) +
-      " Q" + at(outer, left(outer)) + " " + at(outer, left(outer) - corner / outer) +
-      " A" + outer + " " + outer + " 0 0 1 " + at(outer, right(outer) + corner / outer) +
-      " Q" + at(outer, right(outer)) + " " + at(outer - corner, right(outer - corner)) +
-      " L" + at(inner + corner, right(inner + corner)) +
-      " Q" + at(inner, right(inner)) + " " + at(inner, right(inner) + corner / inner) +
-      " A" + inner + " " + inner + " 0 0 0 " + at(inner, left(inner) - corner / inner) +
-      " Q" + at(inner, left(inner)) + " " + at(inner + corner, left(inner + corner)) + " Z";
+    const outerArc = "M" + at(outer, left(outer)) +
+      " A" + outer + " " + outer + " 0 0 1 " + at(outer, right(outer));
+    if (onlyEdge) return outerArc;
+
+    return outerArc +
+      " L" + at(inner, right(inner)) +
+      " A" + inner + " " + inner + " 0 0 0 " + at(inner, left(inner)) + " Z";
   }
 }

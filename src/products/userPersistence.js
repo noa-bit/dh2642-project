@@ -22,7 +22,7 @@ function persistenceToModel(data, model) {
   model.mapPartyFilters = data?.mapPartyFilters ?? [];
   model.mapVoteFilter = data?.mapVoteFilter ?? "";
   model.mapConstituencyFilters = data?.mapConstituencyFilters ?? [];
-  model.mapPartyView = data?.mapPartyView ?? false;
+  model.mapPartyView = data?.mapPartyView ?? true;
   model.selectedMemberSeat = data?.selectedMemberSeat ?? 1;
 
   if (data?.currentDocId) {
