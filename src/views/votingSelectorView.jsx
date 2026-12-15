@@ -85,7 +85,8 @@ export function VotingSelectorView(props){
       {props.partyFilters.map(code => renderChip(code, () => props.onPartyFilterACB(code), partyChipStyle(code)))}
       {props.constituencyFilters.map(name => renderChip(name, () => props.onConstituencyFilterACB(name)))}
       {props.voteFilter && renderChip(props.voteFilter, () => props.onVoteFilterACB(""), voteChipStyle())}
-      {(props.partyFilters.length > 0 || props.constituencyFilters.length > 0 || props.voteFilter) && (
+      {/* "Rensa filter" behövs bara när det finns fler än ett filter; ett ensamt tas bort med sitt kryss */}
+      {props.partyFilters.length + props.constituencyFilters.length + (props.voteFilter ? 1 : 0) > 1 && (
         <button type="button" className="clearFilters" onClick={props.onClearFiltersACB}>Rensa filter</button>
       )}
     </div>
