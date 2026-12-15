@@ -3,6 +3,7 @@ import { MainView } from "../views/mainView.jsx";
 import { MemberVoteView } from "../views/memberVoteView.jsx";
 import { SidebarVotingsCalendarPresenter } from "../presenters/sidebarVotingsCalendarPresenter.jsx";
 import { VotingsDocSummaryPresenter } from "../presenters/votingsDocSummaryPresenter.jsx";
+import { UserLikePresenter } from "../presenters/userLikePresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
@@ -73,6 +74,11 @@ export const MainPresenter = observer(
                 hoveredParty={props.model.mapHoveredParty}
                 failed={docFailed}
                 onRetryACB={retryDocACB}/>
+            </aside>
+            <aside className="homeCard">
+              <div className="homeleft">        
+                <UserLikePresenter model={props.model}/>
+              </div>
             </aside>
           </div>
         </main>

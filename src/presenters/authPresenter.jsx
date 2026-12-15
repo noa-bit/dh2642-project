@@ -72,7 +72,6 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
     try {
       await logoutUser();
-      props.model.setLoggedIn(false);
     } catch (firebaseError) {
       setError(getAuthErrorMessage(firebaseError.code));
     }

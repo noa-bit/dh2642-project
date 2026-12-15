@@ -1,6 +1,27 @@
-import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/firestore";
-import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
 import { app, db } from "./firebaseConfig.js";
+
+import {
+  doc,
+  getDoc,
+  getDocs,
+  deleteDoc,
+  collection,
+  setDoc,
+  serverTimestamp,
+  writeBatch,
+  arrayUnion,
+  arrayRemove,
+  connectFirestoreEmulator,
+} from "firebase/firestore";
+
+import {
+  getFunctions,
+  connectFunctionsEmulator,
+  httpsCallable,
+} from "firebase/functions";
+
+import { getAuth } from "firebase/auth";
+
 
 //const db = getFirestore(app);
 const functions = getFunctions(app, "europe-west1");
@@ -20,6 +41,84 @@ function wait(ms) {
     setTimeout(resolve, ms);
   }
   return new Promise(waitACB);
+}
+
+export function castUserLike(dokId, value) {
+  if (value !== 1 && value !== -1) {
+    return Promise.reject(new Error("Vote must be 1 or -1"));
+  }
+
+  const user = getAuth().currentUser;
+  if (!user) {
+    return Promise.reject(new Error("Logga in för att rösta"));
+  }
+
+  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
+  const userRef = doc(db, "users", user.uid);
+  const batch = writeBatch(db);
+
+  console.log({
+    projectId: app.options.projectId,
+    uid: user.uid,
+    votePath: voteRef.path,
+    userPath: userRef.path,
+    value,
+  });
+
+  batch.set(voteRef, {
+    value,
+    updatedAt: serverTimestamp(),
+  });
+
+  batch.set(
+    userRef,
+    value === 1
+      ? {
+          likedDocIds: arrayUnion(dokId),
+          dislikedDocIds: arrayRemove(dokId),
+        }
+      : {
+          likedDocIds: arrayRemove(dokId),
+          dislikedDocIds: arrayUnion(dokId),
+        },
+    { merge: true }
+  );
+
+  return batch.commit();
+}
+
+
+export function removeUserLike(dokId) {
+  const user = getAuth().currentUser;
+  if (!user) {
+    return Promise.reject(new Error("Logga in för att rösta"));
+  }
+
+  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
+  const userRef = doc(db, "users", user.uid);
+  const batch = writeBatch(db);
+
+  batch.delete(voteRef);
+  batch.set(
+    userRef,
+    { 
+      likedDocIds: arrayRemove(dokId),      
+      dislikedDocIds: arrayRemove(dokId), 
+    },
+    { merge: true }
+  );
+
+  return batch.commit();
+}
+
+export function getLikes(dokId) {
+  return getDocs(collection(db, "votings", dokId, "likes"))
+    .then(snapshot =>
+      snapshot.docs.map(likeDoc => ({
+        userId: likeDoc.id,
+        ...likeDoc.data(),
+      }))
+    );
 }
 
 // One voting, by vote document ID ("HE19SoU3p2"). Resolves with the stored record.
