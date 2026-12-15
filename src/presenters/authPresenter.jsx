@@ -1,5 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { AuthView } from "../views/authView.jsx";
 import {
   registerUser,
@@ -16,6 +17,8 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const unsubscribe = observeAuthState((currentUser) => {
@@ -54,11 +57,13 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
       }
 
       setPassword("");
+      props.model.setLoggedIn(true);
+      // Tillbaka till sidan man var på innan man gick till inloggningen
+      navigate(location.state?.from || "/", { replace: true });
     } catch (firebaseError) {
       setError(getAuthErrorMessage(firebaseError.code));
     } finally {
       setLoading(false);
-      props.model.setLoggedIn(true);
     }
   }
 

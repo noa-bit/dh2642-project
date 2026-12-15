@@ -9,7 +9,7 @@ function MenuView(props) {
   }
 
   function loginClickACB() {
-    props.onNavigateACB("/login");
+    props.onLoginACB();
   }
 
   function buttonClass(path) {
@@ -35,7 +35,10 @@ function MenuView(props) {
         </button>
       </div>
 
-      <img className="menuImage" src="/logo.svg" alt="Logotyp" />
+      {/* Loggan leder alltid till startsidan */}
+      <button className="menuLogo" onClick={homeClickACB} aria-label="Till startsidan">
+        <img className="menuImage" src="/logo.svg" alt="" />
+      </button>
 
       <div className="menuRightGroup">
         <button

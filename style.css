@@ -81,6 +81,15 @@ button{
         gap: calc(var(--menu-size) * 1.2);
     }
 
+    /* Loggan är en knapp till startsidan, utan knappens eget utseende */
+    .menuLogo{
+        display: block;
+        padding: 0;
+        border: 0;
+        background: none;
+        cursor: pointer;
+    }
+
     .menuImage{
         display: block;
         width: auto;

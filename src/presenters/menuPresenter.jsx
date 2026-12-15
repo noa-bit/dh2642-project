@@ -13,11 +13,22 @@ const MenuPresenter = observer(function MenuPresenter(props) {
     <MenuView 
       currentPath={location.pathname} 
       onNavigateACB={onNavigateACB}
+      onLoginACB={onLoginACB}
       loggedIn={props.model.loggedIn} />
   );
 
   function onNavigateACB(path) {
     navigate(path);
+  }
+
+  // Inloggningssidan får veta vilken sida man kom ifrån, så att den kan skicka
+  // tillbaka dit efter inloggningen. Står man redan på inloggningssidan behålls den
+  // sida man kom ifrån från början.
+  function onLoginACB() {
+    const from = location.pathname === "/login"
+      ? location.state?.from
+      : location.pathname + location.search;
+    navigate("/login", { state: { from: from || "/" } });
   }
 });
 

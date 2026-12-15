@@ -11,9 +11,6 @@ export function VotingSelectorView(props){
   // Fråga och Frågepunkt visas bara när det finns fler än en att välja mellan
   const hasPunkter = punkter.length > 1 && punkter.some(punkt => punkt.punkt > 0);
   const hasQuestions = props.questions.length > 1;
-  // Finns flera frågor står Frågepunkt alltid kvar (grå om frågan bara har en punkt),
-  // så att rullgardinerna inte hoppar i sidled när man byter fråga
-  const showPunkter = hasPunkter || hasQuestions;
 
   return (
     <div className="votingSelectorBlock">
@@ -28,14 +25,13 @@ export function VotingSelectorView(props){
         onChange: props.onChooseQuestionACB,
       })}
 
-      {showPunkter && renderDropdown({
+      {hasPunkter && renderDropdown({
         label: "Frågepunkt",
         ariaLabel: "Välj förslagspunkt",
         count: punkter.length,
         value: props.selectedDocId || "",
         options: punkter.map(p => ({ value: p.id, text: "Förslagspunkt " + p.punkt })),
         onChange: props.onChooseDocumentACB,
-        disabled: !hasPunkter,
       })}
 
       {renderMultiDropdown({
