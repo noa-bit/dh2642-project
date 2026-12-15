@@ -1816,8 +1816,8 @@ body:has(.rep-overlay) {
   border-width: 3.5px;
 }
 
+/* Hover: ingen ruta, bara pilen blir mörkare */
 .userLikeArrow:not(:disabled):hover{
-  background-color: #e6e6e6;
   color: var(--text-color);
 }
 
@@ -2016,6 +2016,15 @@ body:has(.rep-overlay) {
 
 .accountItem:hover .accountItemDetails {
   color: #a8a8a8;
+}
+
+/* Pilen (punkten) tonas också ner */
+.accountItem .accountArrow {
+  transition: opacity 0.2s;
+}
+
+.accountItem:hover .accountArrow {
+  opacity: 0.45;
 }
 
 .accountItemText {

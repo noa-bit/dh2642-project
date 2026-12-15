@@ -19,7 +19,6 @@ export const SidebarVotingsCalendarPresenter = observer(
     
     console.log("You chose doc: "+id);
     props.model.searchForDocument(id);
-    props.model.searchForLikesForDoc(id);
 
   }
 

@@ -1,53 +1,44 @@
 import { observer } from "mobx-react-lite";
-import { getAuth } from "firebase/auth";
 import { UserLikeView } from "../views/userLikeView.jsx";
 import { castUserLike, removeUserLike } from "../products/firestoreSource.js";
 
-export const UserLikePresenter = observer(function  UserVotePresenter(props){
+// Gilla/ogilla den valda voteringen. Rösten sparas bara i användarens eget
+// users-dokument (det enda Firestore-reglerna tillåter), så siffran mellan pilarna
+// är den egna rösten: 1 (upp), -1 (ner) eller 0.
+export const UserLikePresenter = observer(function UserLikePresenter(props){
+  const dokId = props.model.currentDocId;
+  const userHasLiked = props.model.userLikes.liked.includes(dokId);
+  const userHasDisliked = props.model.userLikes.disliked.includes(dokId);
 
-  const likes = props.model.likesForDoc;
-  
-  const likesCount = [...likes].filter((like) => like.value === 1).length;
-  const dislikesCount = likes.filter((vote) => vote.value === -1).length;
-  
-  const userId = getAuth().currentUser?.uid;
-  const userHasLiked = Boolean(
-    userId && likes.some((like) => like.userId === userId && like.value === 1)
-  )
-  ;const userHasDisliked = Boolean(
-    userId && likes.some((vote) => vote.userId === userId && vote.value === -1)
-  );
-  
   function onLikeClickACB() {
-    changeVote(userHasLiked ? removeUserLike : () => castUserLike(props.model.currentDocId, 1));
+    changeVote(userHasLiked ? 0 : 1);
   }
 
   function onDislikeClickACB() {
-    changeVote(userHasDisliked ? removeUserLike : () => castUserLike(props.model.currentDocId, -1));
+    changeVote(userHasDisliked ? 0 : -1);
   }
 
-  
-  function changeVote(action) {
-    const dokId = props.model.currentDocId;
+  // Visas direkt; går sparandet fel återställs den tidigare rösten
+  function changeVote(value) {
+    const previous = userHasLiked ? 1 : userHasDisliked ? -1 : 0;
+    props.model.setUserLike(dokId, value);
 
-    Promise.resolve()
-      .then(() => action(dokId))
-      .then(() => props.model.searchForLikesForDoc(dokId))
-      .catch((error) => console.error("Could not change vote:", error));
+    const save = value === 0 ? removeUserLike(dokId) : castUserLike(dokId, value);
+    save.catch((error) => {
+      console.error("Could not change vote:", error);
+      props.model.setUserLike(dokId, previous);
+    });
   }
-
 
   return (
     <UserLikeView
       onLikeClickACB={onLikeClickACB}
       onDislikeClickACB={onDislikeClickACB}
-      likesCount={likesCount}
-      dislikesCount={dislikesCount}
+      likesCount={userHasLiked ? 1 : 0}
+      dislikesCount={userHasDisliked ? 1 : 0}
       userHasLiked={userHasLiked}
       userHasDisliked={userHasDisliked}
-      likeButtonsDisabled={!props.model.loggedIn}
+      likeButtonsDisabled={!props.model.loggedIn || !dokId}
       />
   );
-  
-
 });

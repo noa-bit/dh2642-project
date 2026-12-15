@@ -43,6 +43,9 @@ function wait(ms) {
   return new Promise(waitACB);
 }
 
+// Gilla/ogilla sparas bara i användarens eget dokument users/<uid> (likedDocIds /
+// dislikedDocIds). Firestore-reglerna tillåter bara att man läser och skriver sitt
+// eget users-dokument, så andras röster kan inte läsas eller räknas.
 export function castUserLike(dokId, value) {
   if (value !== 1 && value !== -1) {
     return Promise.reject(new Error("Vote must be 1 or -1"));
@@ -53,40 +56,14 @@ export function castUserLike(dokId, value) {
     return Promise.reject(new Error("Logga in för att rösta"));
   }
 
-  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
-  const userRef = doc(db, "users", user.uid);
-  const batch = writeBatch(db);
-
-  console.log({
-    projectId: app.options.projectId,
-    uid: user.uid,
-    votePath: voteRef.path,
-    userPath: userRef.path,
-    value,
-  });
-
-  batch.set(voteRef, {
-    value,
-    updatedAt: serverTimestamp(),
-  });
-
-  batch.set(
-    userRef,
+  return setDoc(
+    doc(db, "users", user.uid),
     value === 1
-      ? {
-          likedDocIds: arrayUnion(dokId),
-          dislikedDocIds: arrayRemove(dokId),
-        }
-      : {
-          likedDocIds: arrayRemove(dokId),
-          dislikedDocIds: arrayUnion(dokId),
-        },
+      ? { likedDocIds: arrayUnion(dokId), dislikedDocIds: arrayRemove(dokId) }
+      : { likedDocIds: arrayRemove(dokId), dislikedDocIds: arrayUnion(dokId) },
     { merge: true }
   );
-
-  return batch.commit();
 }
-
 
 export function removeUserLike(dokId) {
   const user = getAuth().currentUser;
@@ -94,21 +71,11 @@ export function removeUserLike(dokId) {
     return Promise.reject(new Error("Logga in för att rösta"));
   }
 
-  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
-  const userRef = doc(db, "users", user.uid);
-  const batch = writeBatch(db);
-
-  batch.delete(voteRef);
-  batch.set(
-    userRef,
-    { 
-      likedDocIds: arrayRemove(dokId),      
-      dislikedDocIds: arrayRemove(dokId), 
-    },
+  return setDoc(
+    doc(db, "users", user.uid),
+    { likedDocIds: arrayRemove(dokId), dislikedDocIds: arrayRemove(dokId) },
     { merge: true }
   );
-
-  return batch.commit();
 }
 
 // Voteringarna en användare har röstat upp och ner (sparas i users/<uid> av castUserLike)

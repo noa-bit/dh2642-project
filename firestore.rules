@@ -20,15 +20,6 @@ service cloud.firestore {
     // Anything not matched above (meta/sync, stray collections) is closed:
     // Firestore denies by default.
 
-    // Gilla/ogilla: alla kan läsa (antalet visas för alla). Inloggade får bara
-    // skriva sin egen röst (dokument-id = uid) med värdet 1 eller -1, och ta bort den.
-    match /votings/{dokId}/likes/{uid} {
-      allow read: if true;
-      allow create, update: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.value in [1, -1];
-      allow delete: if request.auth != null && request.auth.uid == uid;
-    }
-
     match /users/{uid} {
     allow read, write: if request.auth != null && request.auth.uid == uid;
   }

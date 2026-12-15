@@ -30,6 +30,8 @@ function persistenceToModel(data, model) {
   model.selectedMemberSeat = data?.selectedMemberSeat ?? 1;
   model.lastPartyCode = data?.lastPartyCode ?? model.lastPartyCode;
 
+  model.setUserLikes(data?.likedDocIds, data?.dislikedDocIds);
+
   if (data?.currentDocId) {
     model.setSelectedDate(data.selectedDate);
     model.chooseDocument(data.currentDocId);   // loads it via getVoting, even if it's old
@@ -47,7 +49,10 @@ export function connectToPersistence(model) {
 
   function authChangedACB(user) {
     uid = user?.uid ?? null;
-    runInAction(function notReadyACB() { model.ready = false; });
+    runInAction(function notReadyACB() {
+      model.ready = false;
+      model.setUserLikes([], []);   // utloggad: inga egna röster
+    });
 
     function loadedACB(snap) {
       runInAction(function restoreACB() {

@@ -33,6 +33,9 @@ export const model = {
   currentDocId: null,
   // Partikoder att framhäva i röstkartan (tom lista = alla partier)
   likesForDoc: [],
+  // Den inloggades egna röster: dok_id för voteringar man röstat upp och ner
+  // (läses från users/<uid> av userPersistence.js)
+  userLikes: { liked: [], disliked: [] },
 
 
   mapPartyFilters: [],
@@ -115,7 +118,20 @@ export const model = {
   chooseDocument(id){
     this.currentDocId = id;
     this.searchForDocument(id);
-    this.searchForLikesForDoc(id);
+  },
+
+  setUserLikes(liked, disliked){
+    this.userLikes = { liked: [...(liked || [])], disliked: [...(disliked || [])] };
+  },
+
+  // Röstar upp (1), ner (-1) eller tar bort rösten (0) på en votering, bara i modellen.
+  // Presentern sparar sedan i Firestore.
+  setUserLike(dokId, value){
+    const liked = this.userLikes.liked.filter(id => id !== dokId);
+    const disliked = this.userLikes.disliked.filter(id => id !== dokId);
+    if (value === 1) liked.push(dokId);
+    if (value === -1) disliked.push(dokId);
+    this.userLikes = { liked, disliked };
   },
 
   // Lägger till partiet i filtret, eller tar bort det om det redan är valt
