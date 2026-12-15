@@ -1,8 +1,25 @@
-import { collection, getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, deleteDoc } from "firebase/firestore";
-import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
 import { app, db } from "./firebaseConfig.js";
 
-import { setDoc, serverTimestamp } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  getDocs,
+  deleteDoc,
+  collection,
+  setDoc,
+  serverTimestamp,
+  writeBatch,
+  arrayUnion,
+  arrayRemove,
+  connectFirestoreEmulator,
+} from "firebase/firestore";
+
+import {
+  getFunctions,
+  connectFunctionsEmulator,
+  httpsCallable,
+} from "firebase/functions";
+
 import { getAuth } from "firebase/auth";
 
 
@@ -35,14 +52,38 @@ export function castUserLike(dokId, value) {
     return Promise.reject(new Error("Logga in för att rösta"));
   }
 
-  console.log("user: "+user.uid+" dokid "+dokId+" röstade "+value);
-  
   const voteRef = doc(db, "votings", dokId, "likes", user.uid);
+  const userRef = doc(db, "users", user.uid);
+  const batch = writeBatch(db);
 
-  return setDoc(voteRef, {
+  console.log({
+    projectId: app.options.projectId,
+    uid: user.uid,
+    votePath: voteRef.path,
+    userPath: userRef.path,
+    value,
+  });
+
+  batch.set(voteRef, {
     value,
     updatedAt: serverTimestamp(),
   });
+
+  batch.set(
+    userRef,
+    value === 1
+      ? {
+          likedDocIds: arrayUnion(dokId),
+          dislikedDocIds: arrayRemove(dokId),
+        }
+      : {
+          likedDocIds: arrayRemove(dokId),
+          dislikedDocIds: arrayUnion(dokId),
+        },
+    { merge: true }
+  );
+
+  return batch.commit();
 }
 
 
@@ -53,7 +94,20 @@ export function removeUserLike(dokId) {
   }
 
   const voteRef = doc(db, "votings", dokId, "likes", user.uid);
-  return deleteDoc(voteRef);
+  const userRef = doc(db, "users", user.uid);
+  const batch = writeBatch(db);
+
+  batch.delete(voteRef);
+  batch.set(
+    userRef,
+    { 
+      likedDocIds: arrayRemove(dokId),      
+      dislikedDocIds: arrayRemove(dokId), 
+    },
+    { merge: true }
+  );
+
+  return batch.commit();
 }
 
 export function getLikes(dokId) {
