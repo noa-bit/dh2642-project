@@ -9,6 +9,14 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+    // Gilla/ogilla: alla kan läsa (antalet visas för alla). Inloggade får bara
+    // skriva sin egen röst (dokument-id = uid) med värdet 1 eller -1, och ta bort den.
+    match /votings/{dokId}/likes/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.value in [1, -1];
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
 
     // Member rows for member history (a later phase).
     // {path=**} makes the rule apply to collection-group queries across all votings.
@@ -27,5 +35,6 @@ service cloud.firestore {
     allow read: if true;
     allow write: if false;
 }
+
   }
 }
