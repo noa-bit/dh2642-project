@@ -125,11 +125,7 @@ const RepPresenter = observer(function RepPresenter(props) {
   // En ny mandatperiod börjar i slutet av september valåret (de avgående slutar den 28:e),
   // och ett nytt riksmöte i september varje år.
   function getTerm(person) {
-    const chamberAssignments = getAssignments(person).filter(
-      assignment =>
-        assignment.typ === "kammaruppdrag" &&
-        assignment.roll_kod === "Riksdagsledamot"
-    );
+    const chamberAssignments = getAssignments(person).filter(isChamberSeat);
     const ends = chamberAssignments
       .map(assignment => assignment.tom?.slice(0, 10) || today)
       .sort();
@@ -151,10 +147,65 @@ const RepPresenter = observer(function RepPresenter(props) {
     return { startYear, riksmoten };
   }
 
+  // Ledamöter som är lediga från riksdagen (t.ex. statsråd) röstar inte: en ersättare
+  // röstar i deras ställe. Då visas en kort text i stället för röststapeln.
+  // Ersättaren står i kammaruppdragets uppgift, t.ex.
+  // "Hans Eklind 2026-09-28 - 2026-12-04, Hans Eklind 2026-12-04 - 2030-09-23".
+  function getLeaveText(person) {
+    const current = getAssignments(person).find(
+      assignment =>
+        assignment.typ === "kammaruppdrag" &&
+        assignment.roll_kod === "Riksdagsledamot" &&
+        isActive(assignment)
+    );
+    if (!current) return null;
+
+    const substitute = getSubstitute(current);
+    const isMinister = /minister/i.test(person.status || "");
+    if (current.status !== "Ledig" && !substitute && !isMinister) return null;
+
+    const name = person.tilltalsnamn + " " + person.efternamn;
+    const intro = isMinister
+      ? name + " är " + person.status.toLowerCase() + " och därför ledig från riksdagen. Statsråd röstar inte."
+      : name + " är ledig från riksdagen.";
+
+    // Ersättaren får en länk till sin egen ruta om hen finns i ledamotslistan
+    const substitutePerson = substitute && props.model.peopleArr.find(
+      p => p.tilltalsnamn + " " + p.efternamn === substitute
+    );
+    return {
+      intro,
+      substitute: substitute ? { name: substitute, id: substitutePerson?.intressent_id || null } : null
+    };
+  }
+
+  function onOpenRepACB(id) {
+    navigate({ search: "?rep=" + encodeURIComponent(id) });
+  }
+
+  // Ersättaren vars period gäller i dag, eller null
+  function getSubstitute(assignment) {
+    const text = (Array.isArray(assignment.uppgift) ? assignment.uppgift : [assignment.uppgift])
+      .filter(part => typeof part === "string")
+      .join(", ");
+    const periods = [...text.matchAll(/([^,]+?) (\d{4}-\d{2}-\d{2}) - (\d{4}-\d{2}-\d{2})/g)];
+    const now = periods.find(match => match[2] <= today && today <= match[3]);
+    return now ? now[1].trim() : null;
+  }
+
   function getVoteStats() {
+    const leave = person ? getLeaveText(person) : null;
+    if (leave) return { status: "leave", leave, startYear: term.startYear };
+
     const stats = voteKey ? props.model.memberVoteStats[voteKey] : null;
     if (!stats) return null;
     return { ...stats, startYear: term.startYear };
+  }
+
+  // En plats i kammaren: som ordinarie ledamot eller som ersättare
+  function isChamberSeat(assignment) {
+    return assignment.typ === "kammaruppdrag" &&
+      (assignment.roll_kod === "Riksdagsledamot" || /ersättare/i.test(assignment.roll_kod || ""));
   }
 
   function capitalize(text) {
@@ -183,13 +234,13 @@ const RepPresenter = observer(function RepPresenter(props) {
         };
       });
 
-    const chamberAssignments = getAssignments(person).filter(
-      assignment =>
-        assignment.typ === "kammaruppdrag" &&
-        assignment.roll_kod === "Riksdagsledamot"
-    );
+    const chamberAssignments = getAssignments(person).filter(isChamberSeat);
 
     const isCurrentlyMember = chamberAssignments.some(isActive);
+    // Ersättare (t.ex. statsrådsersättare) sitter i riksdagen men är inte ordinarie ledamöter
+    const isSubstitute = chamberAssignments.some(
+      assignment => isActive(assignment) && assignment.roll_kod !== "Riksdagsledamot"
+    );
 
     // Använd partiet från den historiska voteringen om det finns.
     const partyCode = historicalParty ?? person.parti;
@@ -203,7 +254,7 @@ const RepPresenter = observer(function RepPresenter(props) {
     if (isWild) {
       roleTitle = "Politisk vilde";
     } else if (isCurrentlyMember) {
-      roleTitle = `${getLeaderRole(person) || "Ledamot"} för ${partyName}`;
+      roleTitle = `${getLeaderRole(person) || (isSubstitute ? "Ersättare" : "Ledamot")} för ${partyName}`;
     } else {
       roleTitle = `Före detta riksdagsledamot för ${partyName}`;
     }
@@ -227,6 +278,7 @@ const RepPresenter = observer(function RepPresenter(props) {
       }
       personInfo={getPersonInfo(person)}
       voteStats={getVoteStats()}
+      onOpenRepACB={onOpenRepACB}
       onCloseACB={onCloseACB}
     />
   );

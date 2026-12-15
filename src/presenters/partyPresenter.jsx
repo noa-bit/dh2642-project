@@ -26,9 +26,18 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   // Antal gånger man klickat "visa mer"
   const [extraPages, setExtraPages] = useState(0);
 
+  // Utan parti i adressen visas partiet man senast var inne på
   const selectedParty =
     parties.find(party => party.code === partyCode) ||
+    parties.find(party => party.code === props.model.lastPartyCode) ||
     parties.find(party => party.code === "S");
+
+  // Kom ihåg partiet till nästa gång
+  useEffect(() => {
+    if (selectedParty.code !== props.model.lastPartyCode) {
+      props.model.setLastPartyCode(selectedParty.code);
+    }
+  }, [selectedParty.code]);
 
   // Börja om med få ledamöter när man byter parti
   useEffect(() => {

@@ -38,7 +38,7 @@ function RepView(props) {
   );
 
   function renderVotes() {
-    return renderVotesSection(props.voteStats);
+    return renderVotesSection(props.voteStats, props.onOpenRepACB);
   }
 
   function renderPerson() {
@@ -123,10 +123,34 @@ function RepView(props) {
 
 // Hur ledamoten har röstat sedan mandatperiodens start: fördelningen på Ja, Nej,
 // Avstår och Frånvarande.
-function renderVotesSection(stats) {
+function renderVotesSection(stats, onOpenRepACB) {
   if (!stats) return null;
 
   const title = "Voteringar sedan mandatperiodens start (" + stats.startYear + ")";
+
+  if (stats.status === "leave") {
+    return (
+      <section className="rep-box rep-votes">
+        <h3>{title}</h3>
+        <p className="rep-votes-leave">
+          {stats.leave.intro}{" "}
+          {stats.leave.substitute ? (
+            <>
+              {stats.leave.substitute.id ? (
+                <button
+                  type="button"
+                  className="rep-link"
+                  onClick={() => onOpenRepACB(stats.leave.substitute.id)}>
+                  {stats.leave.substitute.name}
+                </button>
+              ) : stats.leave.substitute.name}
+              {" "}är ersättare och röstar i stället.
+            </>
+          ) : "En ersättare röstar i stället."}
+        </p>
+      </section>
+    );
+  }
 
   if (stats.status === "loading") {
     return (

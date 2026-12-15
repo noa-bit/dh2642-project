@@ -998,6 +998,8 @@ body:has(.rep-overlay) {
 
 .rep-votes {
   grid-column: 2;
+  /* Listan under stapeln anpassar textstorleken efter rutans bredd (cqw) */
+  container-type: inline-size;
 }
 
 .rep-vote-bar {
@@ -1032,19 +1034,46 @@ body:has(.rep-overlay) {
 .rep-vote-bar .vote-abstains { background-color: var(--vote-abstains); }
 .rep-vote-bar .vote-absent { background-color: var(--vote-absent); }
 
+/* Ja, Nej, Avstår och Frånvarande på en rad, utspridda över stapelns bredd. Texten
+   krymper med rutan så att raden alltid får plats. I riktigt smala rutor (där texten
+   skulle bli för liten) blir det två och två i stället. */
 .rep-vote-list {
   display: flex;
-  flex-wrap: wrap;
-  gap: calc(0.3 * var(--ps)) calc(1.4 * var(--ps));
+  justify-content: space-between;
+  gap: 0.6em;
+  font-size: min(calc(1.15 * var(--ps)), 3.2cqw);
+  white-space: nowrap;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@container (max-width: 330px) {
+  .rep-vote-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    justify-content: start;
+    gap: 0.3em 1.4em;
+    font-size: calc(1.15 * var(--ps));
+    white-space: normal;
+  }
 }
 
 .rep-vote-list li {
   display: flex;
   align-items: center;
   gap: 0.4em;
+}
+
+/* Länk till en annan ledamots ruta (t.ex. ersättaren), ser ut som en vanlig länk */
+.rep-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .rep-assignments {

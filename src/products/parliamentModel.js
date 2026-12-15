@@ -40,6 +40,8 @@ export const model = {
   mapPartyView: true,
   // Partiet man hovrar över i partivyn (partikod, "-" för partilösa) eller null
   mapHoveredParty: null,
+  // Partiet man senast var inne på på partisidan (öppnas när man går till /party)
+  lastPartyCode: "S",
   currentPerson: {},
   // Ledamöter som inte sitter kvar (finns inte i peopleArr), per intressent_id:
   // { bild, formerParty } från riksdagens persondata. null = hämtas just nu.
@@ -324,6 +326,10 @@ export const model = {
 
   retryCurrentDoc(){
     this.searchForDocument(this.currentDocId);
+  },
+
+  setLastPartyCode(code){
+    this.lastPartyCode = code;
   },
 
   setSelectedMemberSeat(seat){

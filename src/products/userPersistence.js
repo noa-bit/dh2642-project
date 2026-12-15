@@ -13,8 +13,12 @@ function modelToPersistence(model) {
     selectedDate: model.selectedDate,
     currentDocId: model.currentDocId,
     selectedMemberSeat: model.selectedMemberSeat,
+    lastPartyCode: model.lastPartyCode,
   };
 }
+
+// Senaste partiet sparas också i webbläsaren, så att det kommer ihåg även utan inloggning
+const LAST_PARTY_KEY = "parlaview.lastPartyCode";
 
 // Writes saved values back; anything missing gets its default.
 // The position is only restored if one was saved.
@@ -24,6 +28,7 @@ function persistenceToModel(data, model) {
   model.mapConstituencyFilters = data?.mapConstituencyFilters ?? [];
   model.mapPartyView = data?.mapPartyView ?? true;
   model.selectedMemberSeat = data?.selectedMemberSeat ?? 1;
+  model.lastPartyCode = data?.lastPartyCode ?? model.lastPartyCode;
 
   if (data?.currentDocId) {
     model.setSelectedDate(data.selectedDate);
@@ -59,6 +64,19 @@ export function connectToPersistence(model) {
     if (!uid) return readyAnywayACB();
     getDoc(doc(db, "users", uid)).then(loadedACB).catch(readyAnywayACB);
   }
+
+  const savedParty = readLastParty();
+  if (savedParty) runInAction(function restorePartyACB() { model.lastPartyCode = savedParty; });
+
+  function readLastParty() {
+    try { return localStorage.getItem(LAST_PARTY_KEY); } catch { return null; }
+  }
+
+  function lastPartyACB() { return model.lastPartyCode; }
+  function saveLastPartyACB(code) {
+    try { localStorage.setItem(LAST_PARTY_KEY, code); } catch { /* t.ex. privat läge */ }
+  }
+  reaction(lastPartyACB, saveLastPartyACB);
 
   onAuthStateChanged(auth, authChangedACB);
   reaction(function savedFieldsACB() { return JSON.stringify(modelToPersistence(model)); }, saveACB);
