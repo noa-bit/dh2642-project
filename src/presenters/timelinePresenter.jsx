@@ -7,6 +7,9 @@ import { parties } from "../products/parties.js";
 import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
 
 
+// "Partiet" för ledamöter utan parti, i partifiltret
+const WILD_MEMBERS = { code: "-", name: "Politiska vildar", chipText: "Politiska vildar", color: "#8f8f8f", textColor: "white" };
+
 export const TimelinePresenter = observer(
   function TimelinePresenter(props){
     // calendarMonth: månaden som visas i kalendern ("2026-12"), eller null = kalendern är stängd
@@ -27,6 +30,11 @@ export const TimelinePresenter = observer(
       questions.find(question =>
         question.punkter.some(punkt => punkt.id === props.model.currentDocId)
       ) || questions[0] || null;
+
+    // Politiska vildar (parti "-" i voteringen) går också att filtrera på, men bara när
+    // det finns några i voteringen som visas
+    const hasWildMembers = (props.model.currentDoc?.ledamoter || []).some(member => member.parti === "-");
+    const filterParties = hasWildMembers ? [...parties, WILD_MEMBERS] : parties;
 
 
     return (
@@ -53,7 +61,7 @@ export const TimelinePresenter = observer(
           )}
         </TimelineView>
         <VotingSelectorView
-          parties={parties}
+          parties={filterParties}
           partyFilters={props.model.mapPartyFilters}
           questions={questions}
           selectedQuestion={selectedQuestion}

@@ -39,7 +39,8 @@ export function VotingSelectorView(props){
         ariaLabel: "Lägg till eller ta bort parti i röstkartans filter",
         allText: "Alla partier",
         selected: props.partyFilters,
-        options: props.parties.map(party => ({ value: party.code, text: party.name + " (" + party.code + ")" })),
+        // Politiska vildar har ingen riktig förkortning ("-"), så bara namnet
+        options: props.parties.map(party => ({ value: party.code, text: party.code === "-" ? party.name : party.name + " (" + party.code + ")" })),
         onToggle: props.onPartyFilterACB,
         onAll: props.onAllPartiesACB,
       })}
@@ -82,7 +83,7 @@ export function VotingSelectorView(props){
     {/* Valda filter som rutor, centrerade under raden; krysset tar bort filtret.
         Raden har alltid samma höjd så att kartan inte flyttar sig. */}
     <div className="activeFilters">
-      {props.partyFilters.map(code => renderChip(code, () => props.onPartyFilterACB(code), partyChipStyle(code)))}
+      {props.partyFilters.map(code => renderChip(partyChipText(code), () => props.onPartyFilterACB(code), partyChipStyle(code)))}
       {props.constituencyFilters.map(name => renderChip(name, () => props.onConstituencyFilterACB(name)))}
       {props.voteFilter && renderChip(props.voteFilter, () => props.onVoteFilterACB(""), voteChipStyle())}
       {/* "Rensa filter" behövs bara när det finns fler än ett filter; ett ensamt tas bort med sitt kryss */}
@@ -94,6 +95,10 @@ export function VotingSelectorView(props){
   );
 
   // Partirutan får partiets färg, samma som på partisidan
+  function partyChipText(code){
+    return props.parties.find(p => p.code === code)?.chipText || code;
+  }
+
   function partyChipStyle(code){
     const party = props.parties.find(p => p.code === code);
     if (!party) return undefined;
