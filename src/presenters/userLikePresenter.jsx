@@ -1,14 +1,22 @@
 import { observer } from "mobx-react-lite";
 import { UserLikeView } from "../views/userLikeView.jsx";
 import { castUserLike, removeUserLike } from "../products/firestoreSource.js";
+import { useEffect } from "react";
 
-// Gilla/ogilla den valda voteringen. Rösten sparas bara i användarens eget
-// users-dokument (det enda Firestore-reglerna tillåter), så siffran mellan pilarna
-// är den egna rösten: 1 (upp), -1 (ner) eller 0.
+// Gilla/ogilla den valda voteringen. Siffrorna är det totala antalet gillanden och
+// ogillanden från alla användare (votings/<dokId>/likes).
 export const UserLikePresenter = observer(function UserLikePresenter(props){
   const dokId = props.model.currentDocId;
   const userHasLiked = props.model.userLikes.liked.includes(dokId);
   const userHasDisliked = props.model.userLikes.disliked.includes(dokId);
+  const likes = props.model.likesForDoc;
+  const likesCount = likes.filter(like => like.value === 1).length;
+  const dislikesCount = likes.filter(like => like.value === -1).length;
+
+  // Hämta voteringens röster när en annan votering väljs
+  useEffect(() => {
+    if (dokId) props.model.searchForLikesForDoc(dokId);
+  }, [dokId]);
 
   function onLikeClickACB() {
     changeVote(userHasLiked ? 0 : 1);
@@ -23,19 +31,24 @@ export const UserLikePresenter = observer(function UserLikePresenter(props){
     const previous = userHasLiked ? 1 : userHasDisliked ? -1 : 0;
     props.model.setUserLike(dokId, value);
 
-    const save = value === 0 ? removeUserLike(dokId) : castUserLike(dokId, value);
-    save.catch((error) => {
+    function reloadLikesACB() {
+      props.model.searchForLikesForDoc(dokId);
+    }
+    function failedACB(error) {
       console.error("Could not change vote:", error);
       props.model.setUserLike(dokId, previous);
-    });
+    }
+
+    const save = value === 0 ? removeUserLike(dokId) : castUserLike(dokId, value);
+    save.then(reloadLikesACB).catch(failedACB);
   }
 
   return (
     <UserLikeView
       onLikeClickACB={onLikeClickACB}
       onDislikeClickACB={onDislikeClickACB}
-      likesCount={userHasLiked ? 1 : 0}
-      dislikesCount={userHasDisliked ? 1 : 0}
+      likesCount={likesCount}
+      dislikesCount={dislikesCount}
       userHasLiked={userHasLiked}
       userHasDisliked={userHasDisliked}
       likeButtonsDisabled={!props.model.loggedIn || !dokId}
