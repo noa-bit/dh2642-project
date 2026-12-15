@@ -52,6 +52,16 @@ export function getDocumentListPage(filters, page = 1) {
   }).then(documentListPageACB);
 }
 
+export function getPersonList(filters) {
+  function personListACB(data) {
+  return toArray(data.personlista.person);
+  }
+
+
+  return fetchJson("personlista/", { ...filters, utformat: "json" })
+    .then(personListACB);
+}
+
 export function getDocument(dokId) {
     // A single document (the vote document's HTML is in .dokument.html)
     function dokumentstatusACB(data) {

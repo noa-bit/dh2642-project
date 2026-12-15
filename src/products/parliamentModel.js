@@ -1,5 +1,5 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
-import { getVoting } from "./firestoreSource.js";
+import { getVoting, getPersonList } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
 import { when, runInAction } from "mobx";
@@ -20,6 +20,7 @@ export const model = {
   votingListPromiseState: {},
   docPromiseState: {},
   personPromiseState: {},
+  peoplePromiseState: {},
 
   // data structures for gathering data from fetches
   votingDocsArr: [],
@@ -45,6 +46,16 @@ export const model = {
   selectedMemberSeat: 1,
   selectedDate: todayAsString(),
 
+  // true när inloggningsläget är känt och ev. sparade inställningar är återställda
+  // (sätts av userPersistence.js)
+  ready: false,
+  //user
+  loggedIn: false,
+
+  setLoggedIn(val){
+    this.loggedIn= val;
+  },
+
 
 
 
@@ -57,10 +68,14 @@ export const model = {
 
     
     // When we have gotten the votings we alter the date to be the date for the last voting
+    // Väntar också på ready, så att en sparad position hinner återställas först
     when(
-      () => this.votingDocsArr.length > 0,
+      () => this.votingDocsArr.length > 0 && this.ready,
       () => {
-        // Sidan öppnar alltid på det senaste datumet som har en votering
+        // En sparad votering återställdes: behåll den
+        if (this.currentDocId) return;
+
+        // Annars öppnar sidan på det senaste datumet som har en votering
         const latestDate = this.votingDocsArr
           .map(doc => doc.datum)
           .reduce((latest, date) => (date > latest ? date : latest));
@@ -300,28 +315,35 @@ export const model = {
   },
 
   
-  searchForPerson(personId) {
-  resolvePromise(
-    searchPersonList(this.personSearchParams),
-    this.personPromiseState,
-    () => {
-      if (this.personPromiseState.data) {
-        const people =
-          this.personPromiseState.data.personlista.person;
+    searchForPerson(personId) {
+      const params = {
+        utformat: "json",
+        iid: personId
+      };
 
-        const personArray = Array.isArray(people)
-          ? people
-          : [people];
+      resolvePromise(
+        searchPersonList(params),
+        this.personPromiseState,
+        () => {
+          if (this.personPromiseState.data) {
+            const people =
+              this.personPromiseState.data.personlista.person;
 
-        const foundPerson = personArray.find(
-          person => person.intressent_id === personId
-        );
+            const personArray = Array.isArray(people)
+              ? people
+              : people
+                ? [people]
+                : [];
 
-        this.setCurrentPerson(foundPerson || {});
+            const foundPerson = personArray.find(
+              person => person.intressent_id === personId
+            );
+
+            this.setCurrentPerson(foundPerson || {});
+          }
         }
-      }
-    );
-  },
+      );
+    },
 
 
   setCurrentPerson(person) {
@@ -329,26 +351,11 @@ export const model = {
   },
   
   searchForPeople() {
-    resolvePromise(
-      searchPersonList(this.personSearchParams),
-      this.personPromiseState,
-      () => {
-        if (this.personPromiseState.data) {
-          const people =
-            this.personPromiseState.data.personlista.person;
-
-          const personArray = Array.isArray(people)
-            ? people
-            : people
-              ? [people]
-              : [];
-
-          runInAction(() => {
-            this.peopleArr = personArray;
-          });
-        }
-      }
-    );
+    resolvePromise(getPersonList(), this.peoplePromiseState, () => {
+      runInAction(() => {
+        this.peopleArr = this.peoplePromiseState.data;
+      });
+    });
   },
 
   getCurrentMembers() {

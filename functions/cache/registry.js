@@ -1,8 +1,8 @@
 import { votingsType } from "./types/votings.js";
+import { personListType } from "./types/personList.js";
 // will add more types later
 
-const types = { votings: votingsType, /*more types*/}
-// will add more types later
+const types = { votings: votingsType, personList: personListType }; // will add more types later
 
 export function getType(name) {
   if (typeof name !== "string" || !Object.hasOwn(types, name)) {

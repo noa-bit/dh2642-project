@@ -23,6 +23,7 @@ function MenuView(props) {
     return "menuButtons";
   }
 
+
   return (
     <div className="menuFrame">
       <div className="menuButtonGroup">
@@ -41,7 +42,7 @@ function MenuView(props) {
           onClick={loginClickACB}
           className={buttonClass("/login")}
         >
-          Logga in
+          { !props.loggedIn ? "Logga in" : "Inloggad" }
         </button>
       </div>
     </div>

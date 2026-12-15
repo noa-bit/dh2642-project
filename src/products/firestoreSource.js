@@ -1,8 +1,8 @@
 import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/firestore";
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
-import { app } from "./firebaseConfig.js";
+import { app, db } from "./firebaseConfig.js";
 
-const db = getFirestore(app);
+//const db = getFirestore(app);
 const functions = getFunctions(app, "europe-west1");
 
 // Local testing against the emulators: VITE_USE_EMULATORS=true npm run dev
@@ -16,9 +16,10 @@ const RETRY_MS = 2000;
 const MAX_TRIES = 5;
 
 function wait(ms) {
-  return new Promise(function waitACB(resolve) {
+  function waitACB(resolve) {
     setTimeout(resolve, ms);
-  });
+  }
+  return new Promise(waitACB);
 }
 
 // One voting, by vote document ID ("HE19SoU3p2"). Resolves with the stored record.
@@ -46,4 +47,46 @@ export function getVoting(dokId, triesLeft = MAX_TRIES) {
   return Promise.resolve()
     .then(readFirestoreACB)
     .then(fromFirestoreACB);
+}
+
+function isYoungerThanADay(record) {
+  return Date.now() - record.fetchedAt.toMillis() < 24 * 60 * 60 * 1000;
+}
+
+// Everyone in riksdagen's person list. Resolves with the array of people.
+export function getPersonList(triesLeft = MAX_TRIES) {
+  function readFirestoreACB() {
+    return getDoc(doc(db, "personLists", "current"));
+  }
+
+  function fromFirestoreACB(snap) {
+    const data = snap.data();
+    if (data?.status === "full" && isYoungerThanADay(data)){ // cached and fresh
+      return data
+    }
+    return getRecord({ type: "personList", id: "current" }).then(fromFunctionACB);
+  }
+
+  function fromFunctionACB(result) {
+    if (result.data.status !== "pending"){
+      return result.data;
+    }
+    if (triesLeft <= 1) {
+      throw new Error("Person list is still loading. Try again.");
+    }
+
+    function retryACB() {
+      return getPersonList(triesLeft - 1);
+    }
+    return wait(RETRY_MS).then(retryACB); // someone else is fetching it
+  }
+
+  function peopleACB(record) {
+    return record.people;
+  }
+
+  return Promise.resolve()
+    .then(readFirestoreACB)
+    .then(fromFirestoreACB)
+    .then(peopleACB);
 }
