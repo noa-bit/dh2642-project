@@ -150,7 +150,7 @@ export function VotingsMapView(props){
                   alt=""
                   loading="lazy"
                   onError={event => { event.currentTarget.style.display = "none"; }}/>}
-              {member.parti}
+              {member.partyText || member.parti}
             </span>
             <span className="seatTooltipVote">
               Bänk {member.bank}, röstade: <span className={"seatTooltipVoteValue " + vote_type}>{member.rost}</span>
@@ -162,6 +162,7 @@ export function VotingsMapView(props){
       function enterSeatACB(event){
         placeTooltipACB(event);
         props.onHoverPartyACB(member.parti);
+        props.onHoverMemberACB?.(member);
       }
 
       function onMemberVoteClickACB(bank){

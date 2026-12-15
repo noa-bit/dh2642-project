@@ -24,8 +24,8 @@ export const VotingsMapPresenter = observer(
       }
     }, [props.model]);
 
-    // Voteringen har bara namn och parti, så porträttet slås upp på "Förnamn Efternamn|parti".
-    // Ledamöter som inte längre sitter i riksdagen finns inte i listan och får ingen bild.
+    // Porträttet slås upp på ledamotens id. Ledamöter som inte längre sitter i riksdagen
+    // finns inte i listan: deras bild och tidigare parti hämtas när man hovrar (formerMembers).
     const peopleById = new Map(
       (props.model?.peopleArr || []).map(person => [
         person.intressent_id,
@@ -35,11 +35,16 @@ export const VotingsMapPresenter = observer(
 
     function withPictureACB(member) {
       const person = peopleById.get(member.intressent_id);
+      const former = props.model?.formerMembers?.[member.intressent_id];
 
       return {
         ...member,
         voteCategory: getVoteCategory(member.rost),
-        bild: person?.bild_url_192 || null,
+        bild: person?.bild_url_192 || former?.bild || null,
+        // Partilösa visas som "Politisk vilde (tidigare SD)" när det tidigare partiet är känt
+        partyText: member.parti !== "-" ? member.parti
+          : former?.formerParty ? "Politisk vilde (tidigare " + former.formerParty + ")"
+          : "Politisk vilde",
         partyLogo: findParty(member.parti)?.squareLogo || null,
         seatGroup: groupByParty ? member.parti : member.valkrets,
         // Kantens färg i partivyn
@@ -60,6 +65,7 @@ export const VotingsMapPresenter = observer(
         partyView={groupByParty}
         hoveredParty={groupByParty ? props.model.mapHoveredParty : null}
         onHoverPartyACB={onHoverPartyACB}
+        onHoverMemberACB={onHoverMemberACB}
         constituencyFilters={props.constituencyFilters}
         voteFilter={props.voteFilter}
         loaded={loaded}
@@ -71,6 +77,16 @@ export const VotingsMapPresenter = observer(
     // Partivyn: kortet bredvid kartan visar hur partiet man hovrar över har röstat
     function onHoverPartyACB(code){
       if (groupByParty && code !== props.model.mapHoveredParty) props.model.setMapHoveredParty(code);
+    }
+
+    // Hämtar bild och tidigare parti för ledamöter som inte sitter kvar (eller är partilösa).
+    // Väntar tills ledamotslistan har laddats, annars ser alla ut att saknas.
+    function onHoverMemberACB(member){
+      const peopleLoaded = props.model?.peopleArr?.length > 0;
+      if (!peopleLoaded) return;
+      if (!peopleById.has(member.intressent_id) || member.parti === "-") {
+        props.model.lookUpFormerMember(member.intressent_id);
+      }
     }
 
     function observeFanWidthACB(){

@@ -34,7 +34,7 @@ export const VotingsDocSummaryPresenter = observer(
 
     // Vilka siffrorna gäller
     function getLegendTitle(){
-      if (hoveredParty) return findParty(hoveredParty)?.name || "Utan parti";
+      if (hoveredParty) return findParty(hoveredParty)?.name || "Politiska vildar";
       return props.partyFilters?.length > 0 ? "Valda partier" : "Alla partier";
     }
   }

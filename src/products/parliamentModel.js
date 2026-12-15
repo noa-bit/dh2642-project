@@ -41,6 +41,9 @@ export const model = {
   // Partiet man hovrar över i partivyn (partikod, "-" för partilösa) eller null
   mapHoveredParty: null,
   currentPerson: {},
+  // Ledamöter som inte sitter kvar (finns inte i peopleArr), per intressent_id:
+  // { bild, formerParty } från riksdagens persondata. null = hämtas just nu.
+  formerMembers: {},
 
   // For showing data
   selectedMemberSeat: 1,
@@ -370,5 +373,44 @@ export const model = {
 
   getCurrentMembers() {
     return this.peopleArr;
+  },
+
+  // Hämtar bild och tidigare parti för en ledamot som inte sitter kvar i riksdagen
+  // (en gång per ledamot). Partilösa ("politiska vildar") har parti "-" i voteringen;
+  // partiet de lämnade står i persondatan som TidigarePartibeteckning.
+  lookUpFormerMember(id) {
+    if (!id || id in this.formerMembers) return;
+    const self = this;
+    this.formerMembers = { ...this.formerMembers, [id]: null };
+
+    function gotPersonACB(data) {
+      const people = data?.personlista?.person;
+      const list = Array.isArray(people) ? people : people ? [people] : [];
+      const person = list.find(p => p.intressent_id === id);
+      const details = person?.personuppgift?.uppgift || [];
+      const formerParty = details.find(d => d.kod === "TidigarePartibeteckning")?.uppgift;
+      runInAction(() => {
+        self.formerMembers = {
+          ...self.formerMembers,
+          [id]: {
+            bild: person?.bild_url_192 || null,
+            formerParty: (Array.isArray(formerParty) ? formerParty[0] : formerParty) || null
+          }
+        };
+      });
+    }
+
+    // Gick det inte att hämta försöker vi igen nästa gång man hovrar
+    function failedACB() {
+      runInAction(() => {
+        const rest = { ...self.formerMembers };
+        delete rest[id];
+        self.formerMembers = rest;
+      });
+    }
+
+    searchPersonList({ utformat: "json", iid: id, rdlstatus: "samtliga" })
+      .then(gotPersonACB)
+      .catch(failedACB);
   },
 }
