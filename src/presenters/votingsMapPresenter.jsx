@@ -41,8 +41,9 @@ export const VotingsMapPresenter = observer(
         partyLogo: findParty(member.parti)?.squareLogo || null,
         // Sektorn ledamoten hör till i kartan: valkretsen, eller partiet i partivyn
         seatGroup: groupByParty ? member.parti : member.valkrets,
-        // Ytans och kantens färg i partivyn
-        partyColor: findParty(member.parti)?.color || null
+        // Kantens och ytans färg i partivyn
+        partyColor: findParty(member.parti)?.color || null,
+        partyAreaColor: findParty(member.parti)?.areaColor || null
       };
     }
 
