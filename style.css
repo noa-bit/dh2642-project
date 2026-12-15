@@ -1558,8 +1558,10 @@ body:has(.rep-overlay) {
   margin: 24px auto;
   padding: 20px;
   box-sizing: border-box;
-  background: #f0f0f0;
-  border-radius: 6px;
+  /* Samma ram, hörn och bakgrund som kortet på startsidan och rutorna på partisidan */
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background: #f4f4f4;
 }
 
 .authPanel h2 {
@@ -1574,22 +1576,27 @@ body:has(.rep-overlay) {
 
 .authPanel input {
   padding: 9px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
   font: inherit;
 }
 
 .authPanel button {
   padding: 9px 12px;
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius);
   cursor: pointer;
+}
+
+/* "Logga in" och "Logga ut": samma färg som loggan (fyllningen i public/logo.svg) */
+.authPanel form button,
+.authPanel > button:not(.authSwitch) {
+  background: #3E3D40;
+  color: white;
 }
 
 .authPanel form button {
   margin-top: 8px;
-  background: #0d1b36;
-  color: white;
 }
 
 .authPanel button:disabled {
