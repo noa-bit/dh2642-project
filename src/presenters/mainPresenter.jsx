@@ -28,6 +28,9 @@ export const MainPresenter = observer(
     }, [props.model]);
     */
 
+    // Den valda voteringen gick inte att hämta: kortet visar ett fel och kartan tonas ner
+    const docFailed = props.model.isCurrentDocFailed();
+
     return (
       <div className="flexparent">
         <main className="main-content">
@@ -52,6 +55,7 @@ export const MainPresenter = observer(
                 voteFilter={props.model.mapVoteFilter}
                 partyView={props.model.mapPartyView}
                 model={props.model}
+                stale={docFailed}
                 selectMemberSeatACB={selectMemberSeatACB}/>
             </div>
             <aside className="homeCard">
@@ -66,12 +70,18 @@ export const MainPresenter = observer(
                 constituencyFilters={props.model.mapConstituencyFilters}
                 voteFilter={props.model.mapVoteFilter}
                 partyView={props.model.mapPartyView}
-                hoveredParty={props.model.mapHoveredParty}/>
+                hoveredParty={props.model.mapHoveredParty}
+                failed={docFailed}
+                onRetryACB={retryDocACB}/>
             </aside>
           </div>
         </main>
       </div>
     );
+
+    function retryDocACB(){
+      props.model.retryCurrentDoc();
+    }
 
     function backToPartyACB(){
       navigate("/party/" + fromParty.code);

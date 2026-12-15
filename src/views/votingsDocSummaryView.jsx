@@ -2,6 +2,17 @@ import { LoadingView } from "./loadingView.jsx";
 
 // Kortet på startsidan: rubrik, beskrivning, länk och förklaring
 export function VotingsDocSummaryView(props){
+  // Den valda voteringen gick inte att hämta (kartan visar fortfarande den förra, nedtonad)
+  if (props.failed) {
+    return (
+      <div className="votingQuestion">
+        <div className="loadingError">
+          <p>Kunde inte hämta voteringen från riksdagen just nu.</p>
+          <button type="button" onClick={props.onRetryACB}>Försök igen</button>
+        </div>
+      </div>
+    );
+  }
   if (!props.loaded) return <LoadingView small/>;
 
   return (

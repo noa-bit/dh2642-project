@@ -310,6 +310,16 @@ export const model = {
 
   setCurrentDoc(doc){ this.currentDoc = doc; },
 
+  // Sant när den valda voteringen inte gick att hämta. Då visas fortfarande den förra
+  // voteringen (currentDoc), så vyerna måste visa att den inte stämmer med valet.
+  isCurrentDocFailed(){
+    return Boolean(this.docPromiseState.error) && this.currentDoc?.dok_id !== this.currentDocId;
+  },
+
+  retryCurrentDoc(){
+    this.searchForDocument(this.currentDocId);
+  },
+
   setSelectedMemberSeat(seat){
     this.selectedMemberSeat = seat;
   },

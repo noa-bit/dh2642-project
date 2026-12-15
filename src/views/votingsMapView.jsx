@@ -43,7 +43,8 @@ export function VotingsMapView(props){
     const ballSize = (partyLayout || layout).ballSize;
 
     return (
-      <div className="votingMap">
+      // stale: kartan visar en äldre votering än den valda (den nya gick inte att hämta)
+      <div className={props.stale ? "votingMap stale" : "votingMap"}>
         <div className="seatFanArea">
           <div className="seatFanRow">
             <div

@@ -1020,6 +1020,16 @@ body:has(.rep-overlay) {
 }
 
 /* Liten laddare (bara loggan) där en del av en sida laddar */
+/* Kartan när den valda voteringen inte gick att hämta: den förra visas nedtonad */
+.votingMap.stale {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+.votingQuestion .loadingError {
+  margin-top: 0;
+}
+
 .loadingSmall {
   display: flex;
   justify-content: center;

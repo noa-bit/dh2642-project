@@ -21,6 +21,8 @@ export const VotingsDocSummaryPresenter = observer(
     return (
       <VotingsDocSummaryView
         loaded={loaded}
+        failed={props.failed}
+        onRetryACB={props.onRetryACB}
         question={question}
         description={description}
         docLink={docLink}
