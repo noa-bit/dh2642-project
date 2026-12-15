@@ -1,4 +1,4 @@
-import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/firestore";
+import { collection, getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, deleteDoc } from "firebase/firestore";
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
 import { app, db } from "./firebaseConfig.js";
 
@@ -43,6 +43,27 @@ export function castUserLike(dokId, value) {
     value,
     updatedAt: serverTimestamp(),
   });
+}
+
+
+export function removeUserLike(dokId) {
+  const user = getAuth().currentUser;
+  if (!user) {
+    return Promise.reject(new Error("Logga in för att rösta"));
+  }
+
+  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
+  return deleteDoc(voteRef);
+}
+
+export function getLikes(dokId) {
+  return getDocs(collection(db, "votings", dokId, "likes"))
+    .then(snapshot =>
+      snapshot.docs.map(likeDoc => ({
+        userId: likeDoc.id,
+        ...likeDoc.data(),
+      }))
+    );
 }
 
 // One voting, by vote document ID ("HE19SoU3p2"). Resolves with the stored record.

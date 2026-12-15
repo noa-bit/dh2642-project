@@ -1,5 +1,5 @@
 import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
-import { getVoting } from "./firestoreSource.js";
+import { getVoting, getLikes } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
 import { when, runInAction } from "mobx";
@@ -19,6 +19,7 @@ export const model = {
   votingDocsPromiseState: {},
   votingListPromiseState: {},
   docPromiseState: {},
+  likesForDocPromiseState: {},
   personPromiseState: {},
 
   // data structures for gathering data from fetches
@@ -30,6 +31,9 @@ export const model = {
   // dok_id (t.ex. "HE19SoU3p3") för den votering som är vald, sätts direkt vid val
   currentDocId: null,
   // Partikoder att framhäva i röstkartan (tom lista = alla partier)
+  likesForDoc: [],
+
+
   mapPartyFilters: [],
   // Svar att framhäva i röstkartan ("Ja", "Nej", "Avstår", "Frånvarande" eller "" = alla)
   mapVoteFilter: "",
@@ -100,6 +104,7 @@ export const model = {
   chooseDocument(id){
     this.currentDocId = id;
     this.searchForDocument(id);
+    this.searchForLikesForDoc(id);
   },
 
   // Lägger till partiet i filtret, eller tar bort det om det redan är valt
@@ -285,6 +290,18 @@ export const model = {
       ()=>{
         const voting = this.docPromiseState.data;
         this.setCurrentDoc({ ...voting, dok_id: voting.dokId });
+      }
+    );
+  },
+
+  searchForLikesForDoc(id) {
+    resolvePromise(
+      getLikes(id),
+      this.likesForDocPromiseState,
+      () => {
+        if (this.likesForDocPromiseState.data) {
+          this.likesForDoc = this.likesForDocPromiseState.data;
+        }
       }
     );
   },
