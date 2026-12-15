@@ -258,8 +258,14 @@ button{
   }
 
   /* Partivy: de andra partierna tonas ner, partiet man hovrar över syns helt */
-  .partyOutlines.hasHovered .partyArea:not(.hovered){
+  .partyOutlines.hasHovered .partyArea:not(.hovered),
+  .partyArea.filteredOut{
     opacity: 0.35;
+  }
+
+  /* Bortfiltrerade partier går inte att hovra, precis som deras bollar */
+  .partyArea.filteredOut .partyAreaShape{
+    pointer-events: none;
   }
 
   .seatFan button.seatOtherParty,

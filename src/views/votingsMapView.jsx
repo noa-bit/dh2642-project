@@ -58,6 +58,7 @@ export function VotingsMapView(props){
                   edgeWidth={partyLayout.edgeWidth}
                   areas={sectors.map(getPartyAreaACB)}
                   hoveredParty={props.hoveredParty}
+                  partyFilters={props.partyFilters}
                   onEnterACB={props.onHoverPartyACB}
                   onLeaveACB={leavePartyACB}/>
               )}
@@ -83,7 +84,9 @@ export function VotingsMapView(props){
     function renderPartyLabelACB(sector, index){
       if (sector.group === "-") return null;
       const label = partyLayout.groups[index].label;
-      const dimmed = props.hoveredParty && props.hoveredParty !== sector.group;
+      // Tonas ner när man hovrar över ett annat parti eller filtrerar bort partiet
+      const dimmed = (props.hoveredParty && props.hoveredParty !== sector.group) ||
+        (props.partyFilters?.length > 0 && !props.partyFilters.includes(sector.group));
       return (
         <span
           key={sector.group}
