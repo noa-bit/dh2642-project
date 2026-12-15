@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { portraitErrorACB } from "./portraitFallback.js";
 import { LoadingView } from "./loadingView.jsx";
 
@@ -35,6 +36,10 @@ function RepView(props) {
       </div>
     </div>
   );
+
+  function renderVotes() {
+    return renderVotesSection(props.voteStats);
+  }
 
   function renderPerson() {
     const name = `${person.tilltalsnamn} ${person.efternamn}`;
@@ -84,7 +89,7 @@ function RepView(props) {
           </div>
 
           <div className="rep-modal-boxes">
-            <section className="rep-box">
+            <section className="rep-box rep-assignments-box">
               <h3>Politiska uppdrag</h3>
               {info.assignments.length > 0 ? (
                 <ul className="rep-assignments">
@@ -100,17 +105,120 @@ function RepView(props) {
               )}
             </section>
 
+            {renderVotes()}
+
             <section className="rep-box">
               <h3>Personlig information</h3>
               <p><strong>Ålder:</strong> {info.age || "Uppgift saknas"}</p>
               <p><strong>Kön:</strong> {info.gender || "Uppgift saknas"}</p>
               <p><strong>Tid i riksdagen:</strong> {info.timeInParliament || "Uppgift saknas"}</p>
             </section>
+
           </div>
         </div>
       </div>
     );
   }
+}
+
+// Hur ledamoten har röstat sedan mandatperiodens start: fördelningen på Ja, Nej,
+// Avstår och Frånvarande.
+function renderVotesSection(stats) {
+  if (!stats) return null;
+
+  const title = "Voteringar sedan mandatperiodens start (" + stats.startYear + ")";
+
+  if (stats.status === "loading") {
+    return (
+      <section className="rep-box rep-votes">
+        <h3>{title}</h3>
+        <p>Hämtar voteringar…</p>
+      </section>
+    );
+  }
+
+  if (stats.status === "error" || stats.total === 0) {
+    return (
+      <section className="rep-box rep-votes">
+        <h3>{title}</h3>
+        <p>{stats.status === "error" ? "Kunde inte hämta voteringarna." : "Inga voteringar under perioden."}</p>
+      </section>
+    );
+  }
+
+  const rows = [
+    { label: "Ja", count: stats.ja, voteClass: "vote-yes" },
+    { label: "Nej", count: stats.nej, voteClass: "vote-no" },
+    { label: "Avstår", count: stats.avstar, voteClass: "vote-abstains" },
+    { label: "Frånvarande", count: stats.franvarande, voteClass: "vote-absent" },
+  ];
+
+  return (
+    <section className="rep-box rep-votes">
+      <h3>{title}</h3>
+      <VoteBreakdown rows={rows} total={stats.total}/>
+    </section>
+  );
+}
+
+// Stapeln med procenten i varje bit (vänsterställd) och antalet under. Får procenten
+// inte plats i sin bit döljs den där och står i stället efter antalet under stapeln.
+// Vilka som får plats mäts när stapeln ritas och när den ändrar bredd.
+function VoteBreakdown(props) {
+  const barRef = useRef(null);
+  const [tooNarrow, setTooNarrow] = useState([]);
+
+  useLayoutEffect(function measureLabelsACB() {
+    const bar = barRef.current;
+    if (!bar) return;
+
+    function checkACB() {
+      const narrow = [...bar.children]
+        .filter(segment => segment.firstChild.offsetWidth > segment.clientWidth - 2 * LABEL_PADDING)
+        .map(segment => segment.dataset.label);
+      setTooNarrow(current => current.join() === narrow.join() ? current : narrow);
+    }
+
+    checkACB();
+    const observer = new ResizeObserver(checkACB);
+    observer.observe(bar);
+    return function stopACB() { observer.disconnect(); };
+  }, [props.total]);
+
+  return (
+    <>
+      <div className="rep-vote-bar" ref={barRef}>
+        {props.rows.filter(row => row.count > 0).map(row => (
+          <span
+            key={row.label}
+            data-label={row.label}
+            className={row.voteClass}
+            style={{ width: (row.count / props.total * 100) + "%" }}
+            title={row.label + " " + percent(row.count, props.total) + " %"}>
+            <span className={tooNarrow.includes(row.label) ? "rep-vote-bar-text hidden" : "rep-vote-bar-text"}>
+              {percent(row.count, props.total)} %
+            </span>
+          </span>
+        ))}
+      </div>
+      <ul className="rep-vote-list">
+        {props.rows.map(row => (
+          <li key={row.label}>
+            <span className={"party-voting-swatch " + row.voteClass}/>
+            {row.label} {row.count.toLocaleString("sv-SE")}
+            {tooNarrow.includes(row.label) && " (" + percent(row.count, props.total) + " %)"}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+// Luften till vänster och höger om procenten i stapeln (px, samma som i style.css)
+const LABEL_PADDING = 7;
+
+function percent(part, total) {
+  return Math.round(part / total * 100);
 }
 
 export { RepView };

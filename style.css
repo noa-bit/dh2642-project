@@ -982,12 +982,69 @@ body:has(.rep-overlay) {
 }
 
 .rep-box h3 {
-  margin: 0 0 calc(0.8 * var(--ps));
-  font-size: calc(1.7 * var(--ps));
+  margin: 0 0 calc(0.7 * var(--ps));
+  font-size: calc(1.4 * var(--ps));
 }
 
 .rep-box p {
   margin: 0 0 calc(0.3 * var(--ps));
+}
+
+/* Politiska uppdrag till vänster, lika hög som de två rutorna till höger:
+   Personlig information och under den Voteringar */
+.rep-assignments-box {
+  grid-row: span 2;
+}
+
+.rep-votes {
+  grid-column: 2;
+}
+
+.rep-vote-bar {
+  display: flex;
+  height: calc(1.9 * var(--ps));
+  font-size: calc(1.1 * var(--ps));
+  line-height: calc(1.9 * var(--ps));
+  white-space: nowrap;
+  margin: calc(0.6 * var(--ps)) 0 calc(0.7 * var(--ps));
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--vote-absent);
+}
+
+.rep-vote-bar > span {
+  box-sizing: border-box;
+  padding: 0 7px;
+  overflow: hidden;
+}
+
+/* Procenten i biten. Får den inte plats (mäts i repView.jsx) står den under stapeln. */
+.rep-vote-bar-text {
+  display: inline-block;
+}
+
+.rep-vote-bar-text.hidden {
+  visibility: hidden;
+}
+
+.rep-vote-bar .vote-yes { background-color: var(--vote-yes); color: white; }
+.rep-vote-bar .vote-no { background-color: var(--vote-no); color: white; }
+.rep-vote-bar .vote-abstains { background-color: var(--vote-abstains); }
+.rep-vote-bar .vote-absent { background-color: var(--vote-absent); }
+
+.rep-vote-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(0.3 * var(--ps)) calc(1.4 * var(--ps));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rep-vote-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
 }
 
 .rep-assignments {
@@ -1016,6 +1073,13 @@ body:has(.rep-overlay) {
   .rep-overlay .rep-modal-content,
   .rep-overlay .rep-modal-boxes {
     grid-template-columns: 1fr;
+  }
+
+  /* En kolumn: rutorna under varandra */
+  .rep-assignments-box,
+  .rep-votes {
+    grid-row: auto;
+    grid-column: auto;
   }
 
   .rep-overlay .rep-modal-image {

@@ -58,6 +58,16 @@ export function searchDocument(doc_name){
   
 }
 
+// En ledamots röster räknade per svar (Ja, Nej, Avstår, Frånvarande) under de
+// riksmöten som anges, t.ex. ["2022/23", "2023/24"]. Riksdagen räknar ihop dem åt oss
+// (gruppering=iid), så det blir en liten hämtning även för en hel mandatperiod.
+export function searchMemberVotes(personId, riksmoten) {
+  const params = new URLSearchParams({ iid: personId, gruppering: "iid", utformat: "json", sz: "10000" });
+  riksmoten.forEach(function addRiksmoteACB(rm) { params.append("rm", rm); });
+  return fetchWithRetry(VOTE_URL + "?" + params.toString())
+    .catch(errorACB);
+}
+
 export function searchPersonList(searchParams) {
 
   console.log(

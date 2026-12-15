@@ -43,9 +43,7 @@ const RepPresenter = observer(function RepPresenter(props) {
     navigate({ search: "" });
   }
 
-  if (!personId) return null;
-
-  const person =
+  const person = !personId ? null :
     props.model.peopleArr.find(
       p => p.intressent_id === personId
     ) ||
@@ -53,13 +51,25 @@ const RepPresenter = observer(function RepPresenter(props) {
       ? props.model.currentPerson
       : null);
 
+  const today = new Date().toISOString().slice(0, 10);
+
+  // Röstningen under mandatperioden: för den som sitter i riksdagen nu den pågående
+  // perioden, annars den period ledamoten satt sist
+  const term = person ? getTerm(person) : null;
+  const voteKey = term ? personId + "|" + term.riksmoten.join(",") : null;
+
+  useEffect(() => {
+    if (term) props.model.lookUpMemberVotes(personId, term.riksmoten);
+  }, [voteKey]);
+
+  if (!personId) return null;
+
   function getAssignments(person) {
     const assignments = person?.personuppdrag?.uppdrag;
     if (!assignments) return [];
     return Array.isArray(assignments) ? assignments : [assignments];
   }
 
-  const today = new Date().toISOString().slice(0, 10);
 
   function isActive(assignment) {
     const start = assignment.from?.slice(0, 10);
@@ -108,6 +118,43 @@ const RepPresenter = observer(function RepPresenter(props) {
     if (starts.length === 0) return null;
 
     return `Sedan ${starts[0].slice(0, 4)}`;
+  }
+
+  // Mandatperioden (fyra år från valet) som ledamoten satt i sist, som riksmöten
+  // ("2022/23" ...) fram till det riksmöte som pågår nu eller då ledamoten slutade.
+  // En ny mandatperiod börjar i slutet av september valåret (de avgående slutar den 28:e),
+  // och ett nytt riksmöte i september varje år.
+  function getTerm(person) {
+    const chamberAssignments = getAssignments(person).filter(
+      assignment =>
+        assignment.typ === "kammaruppdrag" &&
+        assignment.roll_kod === "Riksdagsledamot"
+    );
+    const ends = chamberAssignments
+      .map(assignment => assignment.tom?.slice(0, 10) || today)
+      .sort();
+    const lastDay = chamberAssignments.some(isActive) || ends.length === 0
+      ? today
+      : ends[ends.length - 1];
+
+    const year = Number(lastDay.slice(0, 4));
+    const monthDay = lastDay.slice(5);
+    // Valår: 2018, 2022, 2026 ... Perioden börjar valåret om dagen är efter starten
+    const electionYear = year - (((year - 2) % 4) + 4) % 4;
+    const startYear = electionYear === year && monthDay < "10-01" ? electionYear - 4 : electionYear;
+    const lastRiksmote = Math.min(monthDay >= "09-01" ? year : year - 1, startYear + 3);
+
+    const riksmoten = [];
+    for (let y = startYear; y <= lastRiksmote; y++) {
+      riksmoten.push(y + "/" + String(y + 1).slice(2));
+    }
+    return { startYear, riksmoten };
+  }
+
+  function getVoteStats() {
+    const stats = voteKey ? props.model.memberVoteStats[voteKey] : null;
+    if (!stats) return null;
+    return { ...stats, startYear: term.startYear };
   }
 
   function capitalize(text) {
@@ -179,6 +226,7 @@ const RepPresenter = observer(function RepPresenter(props) {
           : findParty(historicalParty ?? person?.parti)
       }
       personInfo={getPersonInfo(person)}
+      voteStats={getVoteStats()}
       onCloseACB={onCloseACB}
     />
   );

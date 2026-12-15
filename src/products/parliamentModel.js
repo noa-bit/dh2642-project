@@ -1,4 +1,4 @@
-import { searchDocumentList, searchVoteList, searchDocument, searchPersonList } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchDocument, searchPersonList, searchMemberVotes } from "./govSource.js";
 import { getVoting, getPersonList } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
 import { parseHtmlToJson, todayAsString } from "./utilities.js";
@@ -44,6 +44,9 @@ export const model = {
   // Ledamöter som inte sitter kvar (finns inte i peopleArr), per intressent_id:
   // { bild, formerParty } från riksdagens persondata. null = hämtas just nu.
   formerMembers: {},
+  // Ledamöternas röster under mandatperioden, per "intressent_id|riksmöten":
+  // { status: "loading" | "done" | "error", ja, nej, avstar, franvarande, total }
+  memberVoteStats: {},
 
   // For showing data
   selectedMemberSeat: 1,
@@ -373,6 +376,38 @@ export const model = {
 
   getCurrentMembers() {
     return this.peopleArr;
+  },
+
+  // Hämtar hur en ledamot har röstat under de angivna riksmötena (en gång per ledamot)
+  lookUpMemberVotes(id, riksmoten) {
+    const key = id + "|" + riksmoten.join(",");
+    if (!id || riksmoten.length === 0 || this.memberVoteStats[key]?.status === "loading" || this.memberVoteStats[key]?.status === "done") return;
+    const self = this;
+    setStats({ status: "loading" });
+
+    function setStats(stats) {
+      runInAction(() => { self.memberVoteStats = { ...self.memberVoteStats, [key]: stats }; });
+    }
+
+    function gotVotesACB(data) {
+      const rows = data?.voteringlista?.votering;
+      const row = (Array.isArray(rows) ? rows : rows ? [rows] : [])
+        .find(r => r.intressent_id === id) || {};
+      const count = name => Number(row[name]) || 0;
+      const stats = {
+        status: "done",
+        ja: count("Ja"),
+        nej: count("Nej"),
+        avstar: count("Avstår"),
+        franvarande: count("Frånvarande"),
+      };
+      stats.total = stats.ja + stats.nej + stats.avstar + stats.franvarande;
+      setStats(stats);
+    }
+
+    function failedACB() { setStats({ status: "error" }); }
+
+    searchMemberVotes(id, riksmoten).then(gotVotesACB).catch(failedACB);
   },
 
   // Hämtar bild och tidigare parti för en ledamot som inte sitter kvar i riksdagen
