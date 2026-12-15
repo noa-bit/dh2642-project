@@ -3,6 +3,7 @@ import { MainView } from "../views/mainView.jsx";
 import { MemberVoteView } from "../views/memberVoteView.jsx";
 import { SidebarVotingsCalendarPresenter } from "../presenters/sidebarVotingsCalendarPresenter.jsx";
 import { VotingsDocSummaryPresenter } from "../presenters/votingsDocSummaryPresenter.jsx";
+import { UserLikePresenter } from "../presenters/userLikePresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
@@ -67,6 +68,11 @@ export const MainPresenter = observer(
                 voteFilter={props.model.mapVoteFilter}
                 partyView={props.model.mapPartyView}
                 hoveredParty={props.model.mapHoveredParty}/>
+            </aside>
+            <aside className="homeCard">
+              <div className="homeleft">        
+                <UserLikePresenter model={props.model}/>
+              </div>
             </aside>
           </div>
         </main>

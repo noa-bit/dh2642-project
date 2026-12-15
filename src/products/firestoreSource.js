@@ -2,6 +2,10 @@ import { getFirestore, connectFirestoreEmulator, doc, getDoc } from "firebase/fi
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from "firebase/functions";
 import { app, db } from "./firebaseConfig.js";
 
+import { setDoc, serverTimestamp } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
+
+
 //const db = getFirestore(app);
 const functions = getFunctions(app, "europe-west1");
 
@@ -18,6 +22,26 @@ const MAX_TRIES = 5;
 function wait(ms) {
   return new Promise(function waitACB(resolve) {
     setTimeout(resolve, ms);
+  });
+}
+
+export function castUserLike(dokId, value) {
+  if (value !== 1 && value !== -1) {
+    return Promise.reject(new Error("Vote must be 1 or -1"));
+  }
+
+  const user = getAuth().currentUser;
+  if (!user) {
+    return Promise.reject(new Error("Logga in för att rösta"));
+  }
+
+  console.log("user: "+user.uid+" dokid "+dokId+" röstade "+value);
+  
+  const voteRef = doc(db, "votings", dokId, "likes", user.uid);
+
+  return setDoc(voteRef, {
+    value,
+    updatedAt: serverTimestamp(),
   });
 }
 
