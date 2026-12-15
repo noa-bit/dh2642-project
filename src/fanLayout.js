@@ -86,9 +86,9 @@ export function fanLayout(numberOfSeats, settings) {
 // precis intill sidorna och resten jämnt fördelade emellan, så att kanterna blir helt raka.
 
 // Mått som andel av bollens storlek
-const LINE_WIDTH = 0.07;                     // kantens tjocklek
+const LINE_WIDTH = 0.03;                      // kantens tjocklek (0 = ingen kant)
 const LINE_PADDING = LINE_WIDTH / 2 + 0.08;  // från bollarna till kantens mitt (0.08 = luft)
-const LINE_MARGIN = LINE_WIDTH / 2 + 0.04;   // från kantens mitt till gränsen mot nästa parti
+const LINE_MARGIN = LINE_WIDTH / 2 + 0.11;   // från kantens mitt till gränsen mot nästa parti (halva mellanrummet)
 const MIN_SPACING = 1.06;  // minsta avstånd mellan två bollar i samma rad
 
 // layout: resultatet från fanLayout. groupSizes: antal platser per parti, från vänster.
@@ -119,7 +119,11 @@ export function partyFanLayout(layout, groupSizes) {
     return group;
   });
 
-  return { ballSize: ball / frame.width * 100, lineWidth: ball * LINE_WIDTH, groups: groups };
+  return {
+    ballSize: ball / frame.width * 100,
+    lineWidth: ball * LINE_WIDTH,
+    groups: groups
+  };
 
   function sum(numbers) {
     return numbers.reduce(function addACB(total, n) { return total + n; }, 0);

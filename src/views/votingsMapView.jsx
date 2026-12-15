@@ -70,6 +70,7 @@ export function VotingsMapView(props){
       return {
         code: sector.group,
         color: props.members[sector.start].partyColor,
+        areaColor: props.members[sector.start].partyAreaColor,
         path: partyLayout.groups[index].path
       };
     }

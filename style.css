@@ -207,23 +207,23 @@ button{
     pointer-events: none;
   }
 
-  .partyOutlines path{
+  .partyArea{
     /* Partifärgen (color) sätts i partyAreasView.jsx, grått är för partilösa */
     color: #8f8f8f;
     fill: currentColor;
-    fill-opacity: 0.1;
+    fill-opacity: 0.2;
     stroke: currentColor;
     stroke-linejoin: round;
     pointer-events: all;
     transition: fill-opacity 0.15s ease, opacity 0.15s ease;
   }
 
-  .partyOutlines path.hovered{
-    fill-opacity: 0.15;
+  .partyArea.hovered{
+    fill-opacity: 0.3;
   }
 
   /* Partivy: de andra partierna tonas ner, partiet man hovrar över syns helt */
-  .partyOutlines.hasHovered path:not(.hovered){
+  .partyOutlines.hasHovered .partyArea:not(.hovered){
     opacity: 0.35;
   }
 
@@ -1607,15 +1607,15 @@ body:has(.rep-overlay) {
   color: #c62828;
   font-size: 0.85rem;
 }
-.menuFrame {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
+/* .menuFrame är ett grid (1fr auto 1fr, se högre upp), så att loggan alltid står
+   mitt i fönstret även när knappgrupperna är olika breda */
 .menuButtonGroup,
 .menuRightGroup {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.menuRightGroup {
+  justify-self: end;
 }
