@@ -30,7 +30,7 @@ export function DocSearchBarResult (props){
 
   function renderVotingCB(voting){
     
-    const date = voting.systemdatum?.slice(0, 10);
+    const date = voting.datum.slice(0, 10);
 
     return (
       <article
@@ -49,8 +49,9 @@ export function DocSearchBarResult (props){
     );
   }
 
-  function onChooseDocumentACB(id){
-    props.onChooseDocumentACB(id);
+  function onChooseDocumentACB(id, date){
+    console.log("I ResultV, " + date)
+    props.onChooseDocumentACB(id, date);
   }
 
 

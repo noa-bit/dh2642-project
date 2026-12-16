@@ -64,36 +64,42 @@ export const MainPresenter = observer(
                 stale={docFailed}
                 selectMemberSeatACB={selectMemberSeatACB}/>
             </div>
-            <aside className="homeCard">
-              <DocSearchBarView 
-                query={props.model.docSearchBarQuery}
-                onSearchACB={onDocSearchBarSearchACB}/>
-              <DocSearchBarResult
-                resultArr={props.model.docSearchBarSearchVotingDocsArr}
-                onChooseDocumentACB={onChooseDocumentACB}
-                triedToSearch={props.model.docSearchBarQuery.length > 0}
-                docLink={getRiksdagenSearchLink(props.model.docSearchBarQuery)}/>
-            </aside>
             
+            <div className="homeCards">
+              
+                <aside className="homeCard">
+                {fromParty && (
+                  <BackButtonView
+                    text={"Tillbaka till " + (fromParty === ALL_PARTIES ? "alla partier" : fromParty.name)}
+                    onBackACB={backToPartyACB}/>
+                )}
+                <VotingsDocSummaryPresenter
+                  currentDoc={props.model.currentDoc}
+                  partyFilters={props.model.mapPartyFilters}
+                  constituencyFilters={props.model.mapConstituencyFilters}
+                  voteFilter={props.model.mapVoteFilter}
+                  partyView={props.model.mapPartyView}
+                  hoveredParty={props.model.mapHoveredParty}
+                  failed={docFailed}
+                  onRetryACB={retryDocACB}>
+                  {/* Gilla/ogilla står i kortet, bredvid Ja/Nej/Avstår/Frånvarande */}
+                  <UserLikePresenter model={props.model}/>
+                </VotingsDocSummaryPresenter>
+              </aside>
+
               <aside className="homeCard">
-              {fromParty && (
-                <BackButtonView
-                  text={"Tillbaka till " + (fromParty === ALL_PARTIES ? "alla partier" : fromParty.name)}
-                  onBackACB={backToPartyACB}/>
-              )}
-              <VotingsDocSummaryPresenter
-                currentDoc={props.model.currentDoc}
-                partyFilters={props.model.mapPartyFilters}
-                constituencyFilters={props.model.mapConstituencyFilters}
-                voteFilter={props.model.mapVoteFilter}
-                partyView={props.model.mapPartyView}
-                hoveredParty={props.model.mapHoveredParty}
-                failed={docFailed}
-                onRetryACB={retryDocACB}>
-                {/* Gilla/ogilla står i kortet, bredvid Ja/Nej/Avstår/Frånvarande */}
-                <UserLikePresenter model={props.model}/>
-              </VotingsDocSummaryPresenter>
-            </aside>
+                <DocSearchBarView 
+                  query={props.model.docSearchBarQuery}
+                  onSearchACB={onDocSearchBarSearchACB}/>
+                <DocSearchBarResult
+                  resultArr={props.model.docSearchBarSearchVotingDocsArr}
+                  onChooseDocumentACB={onChooseDocumentACB}
+                  triedToSearch={props.model.docSearchBarQuery.length > 0}
+                  docLink={getRiksdagenSearchLink(props.model.docSearchBarQuery)}/>
+              </aside>
+
+            </div>
+
           </div>
         </main>
       </div>
@@ -121,7 +127,7 @@ export const MainPresenter = observer(
 
     async function onChooseDocumentACB(id, date){
       await props.model.chooseDocument(id);
-
+      console.log("I mainP "+date);
       props.model.setSelectedDate(date);
     }
   }

@@ -1652,6 +1652,12 @@ body:has(.rep-overlay) {
   background-color: rgba(0, 0, 0, 0.12);
 }
 
+.homeCards{
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
 /* Kortet till höger */
 .homeCard{
   display: flex;
