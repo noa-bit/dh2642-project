@@ -76,6 +76,51 @@ export const model = {
 
 
 
+  // Things for searching in the searchbar
+    
+
+  docSearchBarSearchParams: { 
+      sok: "", utformat: "json", doktyp: "votering", 
+      sz: "3", sort: "datum", sortorder: "desc"},
+  docSearchBarSearchPromiseState: {},
+  
+  docSearchBarSearchVotingDocsArr: [],
+  
+  setDocSearchBarSearchVotingDocsArr(arr){
+    this.docSearchBarSearchVotingDocsArr = [...arr];
+  },
+
+
+  
+  docSearchBarQuery: "",
+  
+  setDocSearchBarQuery(newQuery){
+    this.docSearchBarQuery = newQuery;
+  },
+
+
+  searchForDocSearchBarVotingDocs(){
+
+    this.docSearchBarSearchParams.sok = this.docSearchBarQuery;
+
+    resolvePromise(
+      searchDocumentList(this.docSearchBarSearchParams),
+      this.docSearchBarSearchPromiseState,
+      ()=>{
+        //Saving the specific data we are after in our votingDocsArr when the promiseState is done. 
+        if(this.docSearchBarSearchPromiseState.data){
+          this.setDocSearchBarSearchVotingDocsArr(this.docSearchBarSearchPromiseState.data.dokumentlista.dokument);
+        };
+   
+      });
+
+
+  },
+
+
+
+
+
   initialize: async function () {
     
 

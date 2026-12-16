@@ -7,8 +7,11 @@ import { UserLikePresenter } from "../presenters/userLikePresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
+import { DocSearchBarView } from "../views/docSearchBarView.jsx";
+import { DocSearchBarResult } from "../views/docSearchBarResultView.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { findParty, ALL_PARTIES } from "../products/parties.js";
+import { getRiksdagenSearchLink } from "../products/utilities.js";
 import "/style.css";
 
 // Sidebaren (SidebarVotingsCalendarPresenter) är borttagen från startsidan för att matcha designen.
@@ -31,6 +34,8 @@ export const MainPresenter = observer(
 
     // Den valda voteringen gick inte att hämta: kortet visar ett fel och kartan tonas ner
     const docFailed = props.model.isCurrentDocFailed();
+
+
 
     return (
       <div className="flexparent">
@@ -60,6 +65,17 @@ export const MainPresenter = observer(
                 selectMemberSeatACB={selectMemberSeatACB}/>
             </div>
             <aside className="homeCard">
+              <DocSearchBarView 
+                query={props.model.docSearchBarQuery}
+                onSearchACB={onDocSearchBarSearchACB}/>
+              <DocSearchBarResult
+                resultArr={props.model.docSearchBarSearchVotingDocsArr}
+                onChooseDocumentACB={onChooseDocumentACB}
+                triedToSearch={props.model.docSearchBarQuery.length > 0}
+                docLink={getRiksdagenSearchLink(props.model.docSearchBarQuery)}/>
+            </aside>
+            
+              <aside className="homeCard">
               {fromParty && (
                 <BackButtonView
                   text={"Tillbaka till " + (fromParty === ALL_PARTIES ? "alla partier" : fromParty.name)}
@@ -94,6 +110,19 @@ export const MainPresenter = observer(
     function selectMemberSeatACB(seat){
       console.log("From mainPresenter "+seat);
       props.model.setSelectedMemberSeat(seat);
+    }
+
+    function onDocSearchBarSearchACB(query){
+      props.model.setDocSearchBarQuery(query);
+      console.log(props.model.docSearchBarQuery);
+
+      props.model.searchForDocSearchBarVotingDocs()
+    }
+
+    async function onChooseDocumentACB(id, date){
+      await props.model.chooseDocument(id);
+
+      props.model.setSelectedDate(date);
     }
   }
 );
