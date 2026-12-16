@@ -1,13 +1,12 @@
 export function DocSearchBarView(props) {
+
   function onSubmitACB(event) {
     event.preventDefault();
 
     const formData = new FormData(event.currentTarget);
     const query = formData.get("query")?.toString().trim();
 
-    if (query) {
-      props.onSearchACB(query);
-    }
+    props.onSearchACB(query);
   }
 
   return (

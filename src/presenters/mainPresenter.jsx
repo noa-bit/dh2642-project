@@ -119,10 +119,12 @@ export const MainPresenter = observer(
     }
 
     function onDocSearchBarSearchACB(query){
-      props.model.setDocSearchBarQuery(query);
-      console.log(props.model.docSearchBarQuery);
 
-      props.model.searchForDocSearchBarVotingDocs()
+      props.model.setDocSearchBarQuery(query);
+
+      if (query){
+        props.model.searchForDocSearchBarVotingDocs()
+      }
     }
 
     async function onChooseDocumentACB(id, date){

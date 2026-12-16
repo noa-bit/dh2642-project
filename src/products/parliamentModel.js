@@ -101,6 +101,9 @@ export const model = {
 
   searchForDocSearchBarVotingDocs(){
 
+    this.docSearchBarSearchVotingDocsArr = [];
+    this.docSearchBarSearchPromiseState.data = {};
+
     this.docSearchBarSearchParams.sok = this.docSearchBarQuery;
 
     resolvePromise(
