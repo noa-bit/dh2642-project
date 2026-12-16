@@ -9,7 +9,7 @@ export const VotingsDocSummaryPresenter = observer(
     const loaded = Boolean(props.currentDoc?.rubrik);
     const question = loaded ? props.currentDoc.rubrik : "";
     const description = loaded ? getDescription(props.currentDoc) : "";
-    const docLink = loaded ? getRiksdagenSearchLink(props.currentDoc.dok_id) : null;
+    const docLink = loaded ? getRiksdagenSearchLink(props.currentDoc.underrubrik) : null;
 
     // Förklaringen (Ja/Nej/Avstår/Frånvarande). Med parti-/valkretsfilter bara de rösterna.
     const members = props.currentDoc?.ledamoter || [];
