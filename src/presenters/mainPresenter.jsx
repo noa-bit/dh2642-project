@@ -7,15 +7,12 @@ import { UserLikePresenter } from "../presenters/userLikePresenter.jsx";
 import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
-import { DocSearchBarView } from "../views/docSearchBarView.jsx";
-import { DocSearchBarResult } from "../views/docSearchBarResultView.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
 import { findParty, ALL_PARTIES } from "../products/parties.js";
-import { getRiksdagenSearchLink } from "../products/utilities.js";
 import "/style.css";
 
 // Sidebaren (SidebarVotingsCalendarPresenter) är borttagen från startsidan för att matcha designen.
-// Lägg tillbaka den här, och sätt --sidebar-space till calc(200px + 1rem) i style.css (.timeline,
+// Lägg tillbaka den här, och sätt --sidebar-space till calc(200px + 1rem) i styles/votingMap.css (.timeline,
 // .votingQuestion, .votingMap), om den behövs igen.
 
 export const MainPresenter = observer(
@@ -87,17 +84,6 @@ export const MainPresenter = observer(
                 </VotingsDocSummaryPresenter>
               </aside>
 
-              <aside className="homeCard">
-                <DocSearchBarView 
-                  query={props.model.docSearchBarQuery}
-                  onSearchACB={onDocSearchBarSearchACB}/>
-                <DocSearchBarResult
-                  resultArr={props.model.docSearchBarSearchVotingDocsArr}
-                  onChooseDocumentACB={onChooseDocumentACB}
-                  triedToSearch={props.model.docSearchBarQuery.length > 0}
-                  docLink={getRiksdagenSearchLink(props.model.docSearchBarQuery)}/>
-              </aside>
-
             </div>
 
           </div>
@@ -118,19 +104,5 @@ export const MainPresenter = observer(
       props.model.setSelectedMemberSeat(seat);
     }
 
-    function onDocSearchBarSearchACB(query){
-
-      props.model.setDocSearchBarQuery(query);
-
-      if (query){
-        props.model.searchForDocSearchBarVotingDocs()
-      }
-    }
-
-    async function onChooseDocumentACB(id, date){
-      await props.model.chooseDocument(id);
-      console.log("I mainP "+date);
-      props.model.setSelectedDate(date);
-    }
   }
 );

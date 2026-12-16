@@ -9,7 +9,7 @@ import { PartyAreasView } from "./partyAreasView.jsx";
 //              Högre = större hål och tunnare solfjäder.
 // spanDegrees: Hur många grader tårtbiten är. 180 = halvcirkel, lägre = smalare tårtbit.
 
-// Samma form på alla skärmar. Storleken anpassas efter fönstret i style.css (.seatFan).
+// Samma form på alla skärmar. Storleken anpassas efter fönstret i styles/votingMap.css (.seatFan).
 // Platserna fylls tårtbit för tårtbit från vänster, i den ordning presentern sorterar
 // ledamöterna, så att varje valkrets (eller parti i partivyn) blir en egen sektor.
 const FAN_SETTINGS = {

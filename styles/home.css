@@ -1,0 +1,597 @@
+/* Startsidan: rullgardiner och filter, datum och månadskalender, kortet och gilla/ogilla */
+
+/* ===== Rullgardiner under tidslinjen (Filtrera / Fråga / Förslagspunkt) ===== */
+
+.votingSelector{
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 10px;
+}
+
+.votingDropdown{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.votingDropdown.active{
+  font-weight: 700;
+}
+
+.votingDropdown.disabled{
+  color: var(--calendar-disabled);
+  cursor: default;
+}
+
+/* Den riktiga <select> ligger osynlig ovanpå texten och tar emot klicken */
+.votingDropdown select{
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: inherit;
+  font: inherit;
+}
+
+.votingDropdownArrow{
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+/* Antal frågor/förslagspunkter, i en ljusgrå ruta */
+.votingDropdownCount{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--calendar-box);
+  color: var(--calendar-muted-text);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.votingDropdownCount.many{
+  background-color: #e2e2e2;
+  color: var(--text-color);
+}
+
+/* ===== Startsidan: två kolumner ===== */
+
+.home{
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 40px;
+  /* Kortet blir minst lika högt som kartkolumnen; blir det högre (lång
+     rubrik) växer det nedåt utan att flytta kartan */
+  align-items: stretch;
+  /* Högermarginalen motsvarar luften till vänster om kartan (4% av kartkolumnen),
+     så att karta och kort tillsammans ligger centrerade */
+  padding: 24px calc(2.6% + 17.9px) 24px 20px;
+}
+
+.homeLeft{
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Alltid mot överkanten: kartan ska inte flytta sig när kortets höjd
+     ändras (t.ex. längre rubrik när man byter datum eller fråga) */
+  justify-content: flex-start;
+}
+
+/* Datum och rullgardiner centrerade ovanför kartan */
+.homeControls{
+  /* Allt här har fast höjd, så att kartan under står helt stilla */
+  --selector-row: max(22px, calc(var(--home-text) * 1.5));
+  container-type: inline-size;
+  /* Ovanför kartan, så att månadskalendern inte hamnar bakom bollarna */
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Rullgardinerna och filterrutorna under dem, centrerade */
+.votingSelectorBlock{
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+}
+
+.dateHeader{
+  /* Månadskalendern placeras i förhållande till rubriken och ligger ovanpå kartan */
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: min(14px, 2cqw);
+}
+
+.dateHeader h2{
+  /* Datumet ligger ovanpå det osynliga bredaste datumet, som ger rubriken dess bredd */
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  white-space: nowrap;
+  font-size: calc(var(--home-text) * 1.6);
+  font-weight: 700;
+}
+
+.dateHeader h2 > *{
+  grid-area: 1 / 1;
+}
+
+.dateHeaderWidest{
+  visibility: hidden;
+}
+
+.dateHeaderArrow{
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--home-text) * 1.6);
+  height: calc(var(--home-text) * 1.6);
+  padding: 3px 6px;
+  border: none;
+  background-color: transparent;
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.dateHeaderArrow svg{
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.dateHeaderArrow:disabled{
+  color: var(--calendar-disabled);
+  cursor: default;
+}
+
+/* Datumet är en knapp som öppnar månadskalendern */
+.dateHeaderButton{
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.monthCalendar{
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  translate: -50% 0;
+  width: calc(var(--home-text) * 19);
+  padding: var(--home-text);
+  box-sizing: border-box;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: white;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-size: var(--home-text);
+}
+
+.monthCalendarHeader{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.6em;
+}
+
+.monthCalendarGrid{
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.monthCalendarWeekday{
+  padding-bottom: 0.3em;
+  color: var(--calendar-muted-text);
+  font-size: 0.75em;
+  text-align: center;
+}
+
+.monthCalendarDay{
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0 0 0.3em;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.monthCalendarDay:disabled{
+  color: var(--calendar-muted-text);
+  cursor: default;
+}
+
+.monthCalendarDay:not(:disabled):hover{
+  background-color: var(--calendar-box-hover);
+}
+
+.monthCalendarDay.selected{
+  background-color: var(--calendar-box-selected);
+  font-weight: 700;
+}
+
+/* Punkten: dagen har haft omröstning */
+.monthCalendarDot{
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  translate: -50% 0;
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+  background-color: var(--text-color);
+}
+
+.homeControls .votingSelector{
+  justify-content: center;
+  align-content: flex-start;
+  gap: 6px 16px;
+  min-height: var(--selector-row);
+  margin-top: 6px;
+}
+
+/* Smalt: raden bryts när Fråga/Frågepunkt visas, så två (eller tre) rader får alltid plats */
+@container (max-width: 560px){
+  .homeControls .votingSelector{
+    min-height: calc(2 * var(--selector-row) + 6px);
+  }
+}
+
+@container (max-width: 300px){
+  .homeControls .votingSelector{
+    min-height: calc(3 * var(--selector-row) + 12px);
+  }
+}
+
+.homeControls .votingDropdown{
+  height: var(--selector-row);
+  box-sizing: border-box;
+  font-size: calc(var(--home-text) * 0.95);
+}
+
+/* Valda filter som rutor under rullgardinerna. Raden har alltid en rutas höjd
+   så att kartan inte flyttar sig när ett filter väljs eller tas bort. */
+.activeFilters{
+  display: flex;
+  /* En rad: får inte alla rutor plats krymper de långa, och sedan går raden att scrolla i sidled */
+  justify-content: safe center;
+  align-items: center;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  gap: 6px;
+  height: calc(var(--home-text) * 1.9);
+  margin-top: 8px;
+  font-size: calc(var(--home-text) * 0.85);
+}
+
+.activeFilterChip{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: calc(var(--home-text) * 1.9);
+  min-width: 4.8em;
+  max-width: 24em;
+  padding: 0 0.3em 0 0.7em;
+  box-sizing: border-box;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+/* Lång text (t.ex. valkrets) kortas med "…" (hela syns när man hovrar) */
+.activeFilterChipText{
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.activeFilterChip button{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font-size: 1.15em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Partivy: av/på-knapp i raden med rullgardiner, med en liten kryssruta */
+.votingToggle{
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+.votingToggleBox{
+  width: 0.8em;
+  height: 0.8em;
+  box-sizing: border-box;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+
+.votingToggle.active .votingToggleBox{
+  background-color: currentColor;
+  box-shadow: inset 0 0 0 1.5px white;
+}
+
+/* "Rensa filter": bara text, tar bort alla filter */
+.clearFilters{
+  flex: none;
+  /* Alltid synlig, även när raden går att scrolla */
+  position: sticky;
+  right: 0;
+  height: 100%;
+  background-color: white;
+  padding: 0 0.3em;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.activeFilterChip button:hover{
+  background-color: rgba(0, 0, 0, 0.12);
+}
+
+.homeCards{
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Kortet till höger. Fyller hela höjden, så att det slutar i linje med kartan
+   (överkant i linje med datumet, nederkant i linje med nedersta raden säten) */
+.homeCard{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: calc(var(--home-text) * 1.6) calc(var(--home-text) * 1.8);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+/* Fyller kortet, så att rösterna (.votingResult) kan ligga längst ner till vänster */
+.votingQuestion{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.votingResult{
+  /* Hela kortets bredd, så att gilla/ogilla hamnar längst till höger */
+  align-self: stretch;
+  margin-top: auto;
+  padding-top: 1.5em;
+}
+
+.votingQuestion h1{
+  max-width: 100%;
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.7);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.votingQuestion p{
+  margin: 12px 0 0;
+  font-size: var(--home-text);
+  line-height: 1.4;
+}
+
+.votingQuestionLink{
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--text-color);
+  font-size: var(--home-text);
+}
+
+/* "‹ Tillbaka till partiet" överst i kortet (när man kommit från partisidan) */
+.backButton{
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0 0 1.4em;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  font-size: var(--home-text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.backButton svg{
+  width: 0.6em;
+  height: 0.95em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.backButton:hover{
+  text-decoration: underline;
+}
+
+/* Förklaringen: en rad per röstalternativ */
+.voteLegend{
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--home-text);
+}
+
+.voteLegendItem{
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Partivy: vilket parti siffrorna gäller. Fast höjd så att raderna under står stilla. */
+.voteLegendTitle{
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  height: 1.6em;
+  font-size: calc(var(--home-text) * 1.1);
+  font-weight: 700;
+}
+
+.voteLegendTitle img{
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: var(--radius);
+}
+
+.voteLegendTitle + .votingResultRow{
+  margin-top: 0.7em;
+}
+
+/* Förklaringen och gilla/ogilla bredvid varandra, nederkanterna i linje */
+.votingResultRow{
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+}
+
+/* Gilla/ogilla: pil upp, poäng, pil ner */
+.userLike{
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+}
+
+.userLikeArrow{
+  display: flex;
+  padding: 0.15em;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: #9a9a9a;
+  cursor: pointer;
+}
+
+/* Grå pilar i samma stil som filtrens pil (tunn vinkel); den valda får färg (grön upp, röd ner) */
+.userLikeArrow{
+  width: 1.7em;
+  height: 1.7em;
+  align-items: center;
+  justify-content: center;
+}
+
+.userLikeChevron{
+  width: 0.55em;
+  height: 0.55em;
+  border-right: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: translateY(-0.15em) rotate(45deg);
+}
+
+.userLikeArrow.up .userLikeChevron{
+  transform: translateY(0.15em) rotate(-135deg);
+}
+
+.userLikeArrow.chosen .userLikeChevron{
+  border-width: 3.5px;
+}
+
+/* Hover: ingen ruta, bara pilen blir mörkare */
+.userLikeArrow:not(:disabled):hover{
+  color: var(--text-color);
+}
+
+.userLikeArrow.up.chosen{ color: var(--vote-yes); }
+.userLikeArrow.down.chosen{ color: var(--vote-no); }
+
+.userLikeArrow:disabled{
+  cursor: default;
+  opacity: 0.5;
+}
+
+.userLikeScore{
+  font-size: 1.15em;
+  line-height: 1;
+}
+
+.userLikeScore.voted{
+  font-weight: 600;
+}
+
+/* Svarsfilter: övriga rader i förklaringen tonas ner */
+.voteLegendItem.dimmed{
+  opacity: 0.35;
+}
+
+.voteLegendDot{
+  width: 1.2em;
+  height: 1.2em;
+  border-radius: var(--radius);
+}
+
+.voteLegendDot.vote-yes{ background-color: var(--vote-yes); }
+.voteLegendDot.vote-no{ background-color: var(--vote-no); }
+.voteLegendDot.vote-abstains{ background-color: var(--vote-abstains); }
+.voteLegendDot.vote-absent{ background-color: var(--vote-absent); }
+
+/* Smala skärmar: kortet hamnar under kartan */
+@media (max-width: 860px){
+  .home{
+    /* minmax(0, ...): långa ord i kortet får inte göra kolumnen (och kartan) bredare */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 28px 20px 40px;
+  }
+
+  /* Kartan först, kortet under */
+  .homeCard{
+    padding: 28px 24px 32px;
+  }
+}

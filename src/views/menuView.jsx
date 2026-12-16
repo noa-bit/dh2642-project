@@ -33,6 +33,8 @@ function MenuView(props) {
         <button onClick={partyClickACB} className={buttonClass("/party")}>
           Parti
         </button>
+        {/* Sökfältet (SearchPresenter, skickas in som children från menuPresenter.jsx) */}
+        {props.children}
       </div>
 
       {/* Loggan leder alltid till startsidan */}

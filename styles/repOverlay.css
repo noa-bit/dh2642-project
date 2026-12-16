@@ -1,0 +1,332 @@
+/* Ledamotsrutan (overlay) som öppnas från röstkartan och partisidan */
+
+/* ===== Ledamot-overlay ===== */
+
+body:has(.rep-overlay) {
+  overflow: hidden;
+}
+
+.rep-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(13, 27, 54, 0.35);
+}
+
+/* Ledamotsrutan mitt på skärmen (klick på ett säte i röstkartan eller på en
+   ledamot på partisidan). Allt skalar med fönstret: --ps (all text) följer
+   --home-text, och bildens och rutans bredd följer fönsterbredden. Bilden
+   behåller sina proportioner (3:4) och inforutorna linjerar med dess underkant.
+   Under 640px läggs bilden ovanför texten. */
+.rep-overlay {
+  --ps: calc(var(--home-text) * 0.8);
+}
+
+/* Bredden växer med fönstret (aldrig bredare än fönstret och högst 1120px), och
+   rutan är aldrig högre än fönstret: får innehållet inte plats scrollar det i rutan */
+.rep-overlay .rep-modal {
+  width: min(1120px, 100%, calc(55vw + 300px));
+  max-height: 100%;
+  overflow-y: auto;
+  padding: clamp(12px, 1.2vw, 18px);
+}
+
+.rep-overlay .rep-modal-content {
+  grid-template-columns: minmax(0, clamp(140px, 17vw, 250px)) minmax(0, 1fr);
+  gap: clamp(12px, 1.4vw, 20px);
+}
+
+.rep-overlay .rep-modal-info {
+  padding-top: calc(2.2 * var(--ps));
+}
+
+.rep-modal {
+  position: relative;
+  width: min(920px, 100%);
+  /* Overlayen ska aldrig gå att scrolla */
+  overflow: hidden;
+  box-sizing: border-box;
+  padding: 24px;
+  background-color: white;
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+}
+
+.rep-modal-inner {
+  position: relative;
+}
+
+.rep-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+  font-size: calc(1.3 * var(--ps));
+  line-height: 1;
+  cursor: pointer;
+}
+
+.rep-close:hover {
+  background-color: var(--calendar-box-selected);
+}
+
+.rep-modal-content {
+  display: grid;
+  /* Inforutornas underkant linjerar alltid med bildens underkant */
+  align-items: end;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 24px;
+}
+
+.rep-modal-image {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: var(--radius);
+}
+
+/* Omslaget ska inte påverka layouten: bilden beter sig som ett direkt barn */
+.rep-modal-image-wrap {
+  display: contents;
+}
+
+.rep-modal-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--calendar-box);
+  color: var(--calendar-muted-text);
+}
+
+.rep-modal-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(0.9 * var(--ps));
+  padding-top: 40px;
+}
+
+.rep-modal-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rep-modal-name h2 {
+  margin: 0;
+  font-size: calc(2.6 * var(--ps));
+  line-height: 1.15;
+}
+
+.rep-modal-party-logo {
+  position: relative;
+  flex-shrink: 0;
+  width: calc(2.4 * var(--ps));
+  height: calc(2.4 * var(--ps));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background-color: var(--party-color);
+  color: var(--party-text, white);
+  font-size: calc(0.7 * var(--ps));
+  font-weight: 700;
+}
+
+.rep-modal-party-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rep-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.rep-tag {
+  padding: calc(0.45 * var(--ps)) calc(0.9 * var(--ps));
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+  font-size: calc(1.25 * var(--ps));
+}
+
+.rep-modal-boxes {
+  display: grid;
+  /* Högra kolumnen (Voteringar och Personlig information) är bredare, så att
+     Ja/Nej/Avstår/Frånvarande får plats på en rad */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: calc(0.7 * var(--ps));
+}
+
+.rep-box {
+  padding: calc(1.2 * var(--ps)) calc(1.3 * var(--ps)) calc(1.4 * var(--ps));
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+  font-size: calc(1.3 * var(--ps));
+  line-height: 1.45;
+}
+
+.rep-box h3 {
+  margin: 0 0 calc(0.7 * var(--ps));
+  font-size: calc(1.4 * var(--ps));
+}
+
+.rep-box p {
+  margin: 0 0 calc(0.3 * var(--ps));
+}
+
+/* Politiska uppdrag till vänster, lika hög som de två rutorna till höger:
+   Personlig information och under den Voteringar */
+.rep-assignments-box {
+  grid-row: span 2;
+}
+
+.rep-votes {
+  grid-column: 2;
+  /* Listan under stapeln anpassar textstorleken efter rutans bredd (cqw) */
+  container-type: inline-size;
+}
+
+.rep-vote-bar {
+  display: flex;
+  height: calc(1.9 * var(--ps));
+  font-size: calc(1.1 * var(--ps));
+  line-height: calc(1.9 * var(--ps));
+  white-space: nowrap;
+  margin: calc(0.6 * var(--ps)) 0 calc(0.7 * var(--ps));
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: var(--vote-absent);
+}
+
+.rep-vote-bar > span {
+  box-sizing: border-box;
+  padding: 0 7px;
+  overflow: hidden;
+}
+
+/* Procenten i biten. Får den inte plats (mäts i repView.jsx) står den under stapeln. */
+.rep-vote-bar-text {
+  display: inline-block;
+}
+
+.rep-vote-bar-text.hidden {
+  visibility: hidden;
+}
+
+.rep-vote-bar .vote-yes { background-color: var(--vote-yes); color: white; }
+.rep-vote-bar .vote-no { background-color: var(--vote-no); color: white; }
+.rep-vote-bar .vote-abstains { background-color: var(--vote-abstains); }
+.rep-vote-bar .vote-absent { background-color: var(--vote-absent); }
+
+/* Ja, Nej, Avstår och Frånvarande på en rad, efter varandra från vänster. Texten
+   krymper med rutan så att raden alltid får plats. I riktigt smala rutor (där texten
+   skulle bli för liten) blir det två och två i stället. */
+.rep-vote-list {
+  display: flex;
+  gap: 1.1em;
+  font-size: min(calc(1.15 * var(--ps)), 3.05cqw);
+  white-space: nowrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 330px) {
+  .rep-vote-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, max-content));
+    justify-content: start;
+    gap: 0.3em 1.4em;
+    font-size: calc(1.15 * var(--ps));
+    white-space: normal;
+  }
+}
+
+.rep-vote-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+/* Länk till en annan ledamots ruta (t.ex. ersättaren), ser ut som en vanlig länk */
+.rep-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.rep-assignments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rep-assignments li {
+  position: relative;
+  padding-left: 1.2em;
+  margin-bottom: 0.3em;
+}
+
+.rep-assignments li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45em;
+  width: 0.5em;
+  height: 0.5em;
+  background-color: var(--party-color);
+}
+
+/* Mellanstora fönster: rutorna under varandra i full bredd i stället för två smala
+   kolumner (bilden står kvar till vänster) */
+@media (max-width: 1000px) {
+  .rep-overlay .rep-modal-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-assignments-box,
+  .rep-votes {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .rep-overlay .rep-modal-content,
+  .rep-overlay .rep-modal-boxes {
+    grid-template-columns: 1fr;
+  }
+
+  .rep-overlay .rep-modal-image {
+    max-width: 160px;
+  }
+
+  .rep-overlay .rep-modal-info {
+    padding-top: 0;
+  }
+}

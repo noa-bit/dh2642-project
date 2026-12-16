@@ -1,0 +1,301 @@
+/* Startsidan: röstkartan (solfjädern med sätena och hover-rutorna) */
+
+.votingMap{
+  --sidebar-space: 0px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  translate: calc(var(--sidebar-space) / -2) 0;
+
+  .seatFanArea{
+    width: 100%;
+    box-sizing: border-box;
+    /* Ingen utfyllnad under kartan, så att vänsterkolumnen slutar vid kartans nederkant.
+       Platsen ovanför ligger i .seatFanRow, där den kan räknas från textstorleken. */
+    padding: 0;
+    container-type: inline-size;
+  }
+
+  .seatFan{
+    position: relative;
+    flex: none;
+    container-type: inline-size;
+    /* Lite luft på sidorna, som i skissen */
+    width: min(92cqw, var(--home-fan-width));
+  }
+
+  .seatFanRow{
+    /* Partiförkortningarnas storlek (används av .partyLabel). Den växer med kartan. */
+    --party-label-size: clamp(10px, 1.7cqw, 17px);
+    position: relative;
+    width: 100%;
+    /* Plats ovanför för förkortningarna utanför kanten (C och L sticker upp ungefär
+       2.5 gånger textens storlek över kartan), plus luft mot filterraden */
+    padding-top: calc(var(--party-label-size) * 2.5 + 14px);
+    display: flex;
+    justify-content: center;
+  }
+
+  .seatFan button{
+    position: absolute;
+    width: var(--ball-size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+
+  /* Partivy: kant och genomskinlig yta i partifärgen runt varje partis bollar (ritas i partyAreasView.jsx) */
+  .partyOutlines{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .partyArea{
+    /* Partifärgen (color) sätts i partyAreasView.jsx, grått är för partilösa */
+    color: #cbcbcb;
+    transition: opacity 0.15s ease;
+  }
+
+  /* Grå bakgrund bakom varje parti, varannan ljusare och varannan mörkare */
+  .partyAreaShape{
+    fill: #000;
+    fill-opacity: 0.07;
+    stroke: none;
+    pointer-events: all;
+    transition: fill-opacity 0.15s ease;
+  }
+
+  .partyArea.darker .partyAreaShape{
+    fill-opacity: 0.14;
+  }
+
+  .partyArea.hovered .partyAreaShape{
+    fill-opacity: 0.18;
+  }
+
+  /* Partiets förkortning på insidan av bågen (läge från fanLayout.js) */
+  .partyLabel{
+    position: absolute;
+    /* Från bitens yttre kant en bit utåt (--dx/--dy sätts i votingsMapView.jsx): halva
+       textens storlek plus lite luft, så att texten aldrig rör kanten */
+    translate: calc(-50% + var(--dx) * (50% + 0.45em)) calc(-50% + var(--dy) * (50% + 0.45em));
+    font-size: var(--party-label-size);
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
+  }
+
+  .partyLabel.dimmed{
+    opacity: 0.35;
+  }
+
+  /* Den tjocka kanten längst ut */
+  .partyAreaEdge{
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: butt;
+    pointer-events: none;
+  }
+
+  /* Partivy: de andra partierna tonas ner, partiet man hovrar över syns helt */
+  .partyOutlines.hasHovered .partyArea:not(.hovered),
+  .partyArea.filteredOut{
+    opacity: 0.35;
+  }
+
+  /* Bortfiltrerade partier går inte att hovra, precis som deras bollar */
+  .partyArea.filteredOut .partyAreaShape{
+    pointer-events: none;
+  }
+
+  .seatFan button.seatOtherParty,
+  .seatFan:has(button:hover) button.seatOtherParty:not(:hover){
+    opacity: 0.2;
+  }
+
+  .seatFan:has(.hasHovered):has(button:hover) button:not(:hover):not(.seatOtherParty):not(.seatDimmed){
+    opacity: 1;
+  }
+
+  .seatFan button:hover{
+    transform: scale(1.5);
+    z-index: 1;
+  }
+
+  .seatFan:has(button:hover) button:not(:hover){
+    opacity: 0.4;
+  }
+
+  /* Parti-, valkrets- eller svarsfilter: platser som inte matchar tonas ner
+     och går inte att hovra eller klicka på (ingen tooltip) */
+  .seatFan button.seatDimmed,
+  .seatFan:has(button:hover) button.seatDimmed{
+    opacity: 0.15;
+    pointer-events: none;
+    cursor: default;
+  }
+
+  .seatTooltip{
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    /* --tip-shift (sätts vid hover i votingsMapView.jsx) flyttar rutan i sidled så att
+       den ryms på skärmen. Delas med 1.5 eftersom bollen förstoras. */
+    translate: calc(-50% + var(--tip-shift, 0px) / 1.5) 0;
+    /* Bollen förstoras 1.5x vid hover; 1/1.5 gör att rutan visas i sin riktiga storlek */
+    scale: 0.6667;
+    transform-origin: bottom center;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4em;
+    /* Samma storlek för alla ledamöter. Alla mått är i em, så hela rutan
+       växer och krymper med fönstret (--home-text). */
+    width: 19em;
+    padding: 1em;
+    box-sizing: border-box;
+    border-radius: var(--radius);
+    background-color: #dcdcdc;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    color: var(--text-color);
+    font-family: inherit;
+    font-size: calc(var(--home-text) * 0.95);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .seatTooltip::after{
+    content: "";
+    position: absolute;
+    top: 100%;
+    /* Pilen pekar på bollen även när rutan är flyttad i sidled */
+    left: calc(50% - var(--tip-shift, 0px));
+    translate: -50% 0;
+    border: 12px solid transparent;
+    border-top-color: #dcdcdc;
+  }
+
+  .seatFan button:hover .seatTooltip{
+    display: flex;
+  }
+
+  /* Övre raderna (eller om rutan annars hamnar under menyn): rutan under bollen,
+     med pilen uppåt. data-tip sätts när man hovrar (se votingsMapView.jsx). */
+  .seatFan button.tooltipBelow:not([data-tip="above"]) .seatTooltip,
+  .seatFan button[data-tip="below"] .seatTooltip{
+    top: calc(100% + 14px);
+    bottom: auto;
+    transform-origin: top center;
+  }
+
+  .seatFan button.tooltipBelow:not([data-tip="above"]) .seatTooltip::after,
+  .seatFan button[data-tip="below"] .seatTooltip::after{
+    top: auto;
+    bottom: 100%;
+    border-top-color: transparent;
+    border-bottom-color: #dcdcdc;
+  }
+
+  .seatTooltipImage{
+    flex: none;
+    width: 6.4em;
+    height: 8em;
+    margin-bottom: 0.25em;
+    border-radius: var(--radius);
+    object-fit: cover;
+  }
+
+  .seatTooltipNoImage{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #c8c8c8;
+    color: var(--calendar-muted-text);
+  }
+
+  /* Alltid en rad: ett för långt namn kortas med "…" */
+  .seatTooltipName{
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 1.05em;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .seatTooltipParty{
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    height: 1.5em;
+    color: var(--text-color);
+  }
+
+  .seatTooltipPartyLogo{
+    width: 1.4em;
+    height: 1.4em;
+    border-radius: var(--radius);
+    object-fit: contain;
+  }
+
+  .seatTooltipVote{
+    margin-top: 0.15em;
+    line-height: 1.7;
+    color: var(--text-color);
+  }
+
+  .seatTooltipVoteValue{
+    padding: 0.15em 0.5em;
+    border-radius: var(--radius);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+    color: var(--text-color);
+  }
+
+  .seatTooltipVoteValue.vote-yes,
+  .seatTooltipVoteValue.vote-no{
+    color: white;
+  }
+
+  .vote-yes{
+    background-color: var(--vote-yes);
+  }
+  .vote-no{
+    background-color: var(--vote-no);
+  }
+  .vote-abstains{
+    background-color: var(--vote-abstains);
+  }
+  .vote-absent{
+    background-color: var(--vote-absent);
+  }
+
+  /* Med filter på eller i partivyn: frånvarande blir mörkare, annars syns de inte
+     bland de nedtonade platserna eller mot partiernas färgytor */
+  .seatFan.darkAbsent button.vote-absent:not(.seatDimmed){
+    background-color: #9E9E9E;
+  }
+
+  @media (max-width: 1200px){
+    translate: none;
+
+  }
+}
+
+/* Kartan när den valda voteringen inte gick att hämta: den förra visas nedtonad */
+.votingMap.stale {
+  opacity: 0.25;
+  pointer-events: none;
+}

@@ -1,0 +1,115 @@
+/* Grund: färger och mått (variabler), body, knappar och sidans ram */
+
+:root{
+    --text-color: #0d1b36;
+    --calendar-box: #f0f0f0;
+    --calendar-box-hover: #e6e6e6;
+    --calendar-box-selected: #d6d6d6;
+    --calendar-muted-text: #8a8a8a;
+    --calendar-disabled: #cccccc;
+    --radius: 3px;
+
+    /* Startsidans mått, från skissen */
+    --home-width: 1600px;         /* startsidan och menyn */
+    --party-width: var(--home-width); /* partisidan: lika bred som startsidan */
+
+    /* Partisidans och ledamotsrutans textenhet ("1rem" som växer med fönstret):
+       ca 15px på en 1280px-skärm, ca 18px på 1920px */
+    --ps: calc(var(--home-text) * 1.15);
+    --scrollbar-space: 15px;      /* luft på båda sidor, så att rullningslisten inte täcker innehåll */
+    --home-fan-width: 1050px;     /* röstkartan (vänsterkolumnen) */
+
+    /* Startsidans text växer med fönstret, mellan en minsta och största storlek */
+    --home-text: clamp(0.8rem, 0.5rem + 0.4vw, 1.05rem);
+    --vote-yes: #43A968;
+    --vote-no: #E34545;
+    --vote-abstains: #F2C83E;
+    --vote-absent: #D9D9D9;
+}
+
+/* Sidan är alltid lika bred som hela fönstret (100vw), även när rullningslisten
+   syns. Då går menylinjen ända ut i kanterna och inget flyttar sig i sidled. */
+@media (pointer: coarse){
+    /* Mobilens rullningslist tar ingen plats */
+    :root{
+        --scrollbar-space: 0px;
+    }
+}
+
+#root{
+    overflow-x: clip;
+}
+
+body{
+    margin: 0;
+    font-family: "Krub", sans-serif;
+    color: var(--text-color);
+}
+
+button{
+    color: inherit;
+}
+
+#root > div{
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    /* Minst fönstrets höjd; blir innehållet högre går sidan att skrolla */
+    min-height: 100dvh;
+}
+
+button{
+    font-family: inherit;
+}
+
+.sidebar{
+  flex: 0 0 200px;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.main-content{
+  /* Startsidan är max lika bred som skissen och centrerad */
+  width: 100%;
+  max-width: min(var(--home-width), calc(100% - 2 * var(--scrollbar-space)));
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.flexParent{
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  flex: 1 0 auto;
+}
+
+@media (max-width: 1200px){
+  .flexParent{
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sidebar{
+    flex: none;
+    max-height: 150px;
+    overflow-y: auto;
+  }
+
+  .main-content{
+    flex: 1 0 auto;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 600px){
+  .main-content{
+    padding: 0 4px;
+  }
+}

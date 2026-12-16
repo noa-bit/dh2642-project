@@ -16,10 +16,13 @@ function PartyView(props) {
       <header className="party-header">
         <h1>{props.showsAllParties ? selectedParty.name : selectedParty.name + " (" + selectedParty.code + ")"}</h1>
         <p>{selectedParty.description}</p>
-        {selectedParty.website && (
+        {selectedParty.website ? (
           <a className="party-website-link" href={selectedParty.website} target="_blank" rel="noopener noreferrer">
             Läs mer på {selectedParty.website.replace(/^https?:\/\/(www\.)?/, "")}
           </a>
+        ) : (
+          // Tom rad med samma höjd, så att sidan inte hoppar när man byter till "Alla partier"
+          <span className="party-website-link party-website-placeholder" aria-hidden="true">&nbsp;</span>
         )}
       </header>
 

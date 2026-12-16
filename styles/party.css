@@ -1,0 +1,431 @@
+/* Partisidan: partiloggor, rubrik, senaste voteringar och ledamöter */
+
+/* ===== Partivy ===== */
+
+.party-view {
+  --party-color: #E8112D;
+  /* Samma ljusgrå som kortet på startsidan; ljusare vid hover */
+  --card-bg: #fafafa;
+  --card-bg-strong: #f4f4f4;
+  --muted-text: #6b6b6b;
+
+  width: calc(100% - 2 * var(--scrollbar-space));
+  max-width: var(--party-width);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+}
+
+.party-navigation {
+  /* Alla nio loggor (åtta partier + alla partier) på en rad: i smalt läge krymper de i stället för att bryta */
+  --logo-gap: clamp(8px, 2.6vw, 22px);
+  display: flex;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: var(--logo-gap);
+}
+
+.party-logo {
+  --logo-size: min(calc(3 * var(--ps)), calc((100vw - 2 * var(--scrollbar-space) - 40px - 8 * var(--logo-gap)) / 9));
+  flex: 0 0 auto;
+  width: var(--logo-size);
+  height: var(--logo-size);
+  border-radius: 50%;
+  border: none;
+  /* Partifärgen bakom loggan, så att loggans mjuka kant inte får en ljus ring */
+  background-color: var(--logo-color);
+  color: var(--logo-text);
+  font-weight: 700;
+  font-size: calc(0.95 * var(--ps));
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.2s, transform 0.2s;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+}
+
+.party-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.party-logo:hover,
+.party-logo:focus-visible {
+  opacity: 0.8;
+  transform: scale(1.06);
+}
+
+.party-logo.active {
+  opacity: 1;
+  cursor: default;
+  transform: none;
+}
+
+/* Rutan för alla partier: mörkgrå fyrkant med appens logga i vitt i mitten */
+.party-logo.all-parties {
+  border-radius: var(--radius);
+  background-color: #3E3D40;
+}
+
+.party-logo.all-parties img {
+  inset: 22%;
+  width: 56%;
+  height: 56%;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.party-logo.all-parties .party-logo-fallback {
+  display: none;
+}
+
+.party-header {
+  text-align: center;
+  margin: 28px 0 32px;
+}
+
+.party-header h1 {
+  margin: 0;
+  font-size: calc(1.9 * var(--ps));
+}
+
+.party-header p {
+  margin: 6px 0 0;
+  font-size: calc(0.85 * var(--ps));
+}
+
+/* "Läs mer på partiets webbplats", understruken text som på startsidan */
+.party-website-link {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--text-color);
+  font-size: calc(0.85 * var(--ps));
+}
+
+.party-website-placeholder {
+  visibility: hidden;
+}
+
+.party-section {
+  margin-bottom: 40px;
+}
+
+.party-section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: calc(1.25 * var(--ps));
+}
+
+.party-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(2.1 * var(--ps));
+  height: calc(2.1 * var(--ps));
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--party-color);
+  color: var(--party-text, white);
+  font-size: calc(1 * var(--ps));
+}
+
+/* Voteringskort */
+
+.party-votings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Fyra omröstningar per rad på stora skärmar, två och två på mindre */
+@media (max-width: 1100px) {
+  .party-votings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.party-voting-card {
+  position: relative;
+  padding: 14px 12px 14px;
+  background-color: var(--card-bg-strong);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  color: var(--text-color);
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.party-voting-card:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 2px;
+}
+
+/* Hover: bara texten blir ljusare, rutan behåller sin färg */
+.party-voting-card:hover {
+  color: var(--muted-text);
+}
+
+.party-voting-card .party-voting-swatch {
+  transition: opacity 0.2s;
+}
+
+.party-voting-card:hover .party-voting-swatch {
+  opacity: 0.55;
+}
+
+.party-voting-date {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: calc(0.75 * var(--ps));
+}
+
+.party-voting-card h3 {
+  margin: 14px 0 0;
+  font-size: calc(1.4 * var(--ps));
+}
+
+.party-voting-point {
+  margin: 0;
+  font-size: calc(0.75 * var(--ps));
+}
+
+.party-voting-description {
+  margin: 6px 0 14px;
+  font-size: calc(0.85 * var(--ps));
+  line-height: 1.35;
+  /* Alltid plats för tre rader, så att korten (och allt under) inte hoppar
+     när beskrivningarna laddas */
+  min-height: calc(3 * 1.35em);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.party-voting-results {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: start;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: calc(0.7 * var(--ps));
+}
+
+.party-voting-results li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.party-voting-swatch {
+  width: calc(0.6 * var(--ps));
+  height: calc(0.6 * var(--ps));
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.party-voting-swatch.vote-yes { background-color: var(--vote-yes); }
+.party-voting-swatch.vote-no { background-color: var(--vote-no); }
+.party-voting-swatch.vote-abstains { background-color: var(--vote-abstains); }
+.party-voting-swatch.vote-absent { background-color: var(--vote-absent); }
+
+/* Ledamotskort */
+
+.party-members-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Alla rader lika höga, så att alla kort blir lika stora även när ett namn
+     bryts på två rader (bilden överst, namnet alltid lika långt under) */
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+
+.party-member-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 8px 10px;
+  background-color: var(--card-bg-strong);
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  color: var(--text-color);
+  cursor: pointer;
+  text-align: center;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
+}
+
+.party-member-card:hover,
+.party-member-card:focus-visible {
+  background-color: var(--card-bg);
+  border-color: #e0e0e0;
+  color: var(--muted-text);
+  transform: translateY(-2px);
+}
+
+.party-member-card img,
+.party-member-card .party-member-no-image {
+  transition: opacity 0.2s;
+}
+
+.party-member-card:hover img,
+.party-member-card:focus-visible img,
+.party-member-card:hover .party-member-no-image,
+.party-member-card:focus-visible .party-member-no-image {
+  opacity: 0.55;
+}
+
+.party-member-card img,
+.party-member-no-image {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center 15%;
+  border-radius: var(--radius);
+}
+
+.party-member-no-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ddd;
+  color: var(--muted-text);
+  font-size: calc(0.75 * var(--ps));
+}
+
+.party-member-card strong {
+  font-size: calc(0.7 * var(--ps));
+}
+
+.party-member-card.leader {
+  grid-column: span 2;
+  grid-row: span 2;
+  justify-content: center;
+  padding: 14px 20px 20px;
+}
+
+.party-member-card.leader strong {
+  margin-top: 8px;
+  font-size: calc(1.2 * var(--ps));
+}
+
+.party-member-card.leader span {
+  margin-top: -4px;
+  font-size: calc(0.95 * var(--ps));
+}
+
+.party-member-card .party-member-party,
+.party-member-card .party-member-detail {
+  margin-top: -3px;
+  font-size: calc(0.6 * var(--ps));
+  opacity: 0.8;
+}
+
+.party-member-card .party-member-party {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.party-member-card .party-member-party-logo {
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+/* Rubriken "Ledamöter" med sorteringen till höger */
+.party-members-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+
+  .party-section-title {
+    margin: 0;
+  }
+}
+
+.party-sort {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: calc(0.75 * var(--ps));
+
+  .votingDropdown {
+    font-size: inherit;
+  }
+}
+
+/* "Ordning" ser ut som rullgardinerna men är en knapp som vänder ordningen */
+.party-sort-direction {
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+}
+
+/* Samma pil som rullgardinen: nedåt = högst först, vriden uppåt = lägst först */
+.party-sort-arrow {
+  transition: transform 0.2s;
+}
+
+.party-sort-arrow.up {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.party-show-more {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0 auto;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  font-size: calc(1 * var(--ps));
+  font-weight: 700;
+  cursor: pointer;
+  /* Ligger ovanpå ledamotsrutan så att den går att klicka även när den är öppen */
+  position: relative;
+  z-index: 11;
+}
+
+.party-show-more-arrow {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(45deg);
+}
+
+.party-show-less-arrow {
+  width: 7px;
+  height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-3px) rotate(225deg);
+}
+
+@media (max-width: 760px) {
+  .party-members-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .party-members-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

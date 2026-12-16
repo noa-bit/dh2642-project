@@ -1,0 +1,299 @@
+/* Inloggningssidan (utloggad och inloggad) */
+
+/* ===== Inloggningssidan: upplägg och textstorlek som startsidan ===== */
+
+.accountPage {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr);
+  gap: 40px;
+  align-items: start;
+  width: calc(100% - 2 * var(--scrollbar-space));
+  max-width: var(--home-width);
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  box-sizing: border-box;
+  font-size: var(--home-text);
+}
+
+.accountPage h1 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.9);
+}
+
+.accountPage .homeCard h2 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 1.5);
+}
+
+/* Samma tunna pil som gilla/ogilla och filtren: grön uppåt, röd nedåt */
+.accountArrow {
+  flex: 0 0 auto;
+  width: 0.5em;
+  height: 0.5em;
+  margin: 0 0.25em;
+  border-right: 3px solid var(--vote-yes);
+  border-bottom: 3px solid var(--vote-yes);
+  transform: translateY(0.15em) rotate(-135deg);
+}
+
+.accountArrow.down {
+  border-color: var(--vote-no);
+  transform: translateY(-0.15em) rotate(45deg);
+}
+
+/* Understrukna textknappar, som "Läs mer på riksdagen.se" på startsidan */
+.accountLink {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Inloggad: centrerad rubrik och två kolumner, uppröstade (grön) och nedröstade (röd) */
+.accountPage.loggedIn {
+  display: block;
+}
+
+.accountHeader {
+  margin: 20px 0 32px;
+  text-align: center;
+
+  p {
+    margin: 6px 0;
+    color: #6b6b6b;
+  }
+}
+
+.accountColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.accountColumn {
+  --column-color: var(--vote-yes);
+  padding: calc(var(--home-text) * 1.2) calc(var(--home-text) * 1.4);
+  border: 1px solid #cfcfcf;
+  border-top: 4px solid var(--column-color);
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+}
+
+.accountColumn.down {
+  --column-color: var(--vote-no);
+}
+
+.accountColumnTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: calc(var(--home-text) * 1.35);
+}
+
+/* Antalet i en ruta i kolumnens färg */
+.accountCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  height: 1.6em;
+  padding: 0 6px;
+  box-sizing: border-box;
+  border-radius: var(--radius);
+  background-color: var(--column-color);
+  color: white;
+  font-size: 0.8em;
+}
+
+.accountColumn .accountList li:last-child {
+  border-bottom: none;
+}
+
+
+.accountList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.accountList li {
+  border-bottom: 1px solid #e4e4e4;
+}
+
+.accountItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 8px;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+/* Hover: bara texten blir ljusare */
+.accountItem:hover {
+  color: #8a8a8a;
+}
+
+.accountItem:hover .accountItemDetails {
+  color: #a8a8a8;
+}
+
+/* Pilen (punkten) tonas också ner */
+.accountItem .accountArrow {
+  transition: opacity 0.2s;
+}
+
+.accountItem:hover .accountArrow {
+  opacity: 0.45;
+}
+
+.accountItemText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accountItemTitle {
+  font-weight: 600;
+}
+
+.accountItemDetails {
+  font-size: 0.85em;
+  color: #6b6b6b;
+}
+
+.accountMessage {
+  margin: 14px 0 0;
+  color: #6b6b6b;
+}
+
+.accountStats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+/* Utloggad: ett kort med presentation till vänster och formuläret till höger */
+.accountPage.loggedOut {
+  display: block;
+}
+
+.accountLogin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: stretch;
+  width: min(820px, 100%);
+  margin: 24px auto 0;
+  box-sizing: border-box;
+}
+
+.accountIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.authPanel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 40px;
+  border-left: 1px solid #cfcfcf;
+}
+
+.authPanel form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.authPanel label {
+  font-weight: 600;
+}
+
+.authPanel input {
+  margin-bottom: 6px;
+  padding: 9px;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: white;
+  font: inherit;
+}
+
+/* "Logga in": samma färg som loggan (fyllningen i public/logo.svg) */
+.authPanel form button {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: #3E3D40;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.authPanel form button:hover {
+  background: #2c2b2e;
+}
+
+.authPanel form button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.authPanel .accountLink {
+  align-self: flex-start;
+}
+
+/* Smalt fönster: allt i en kolumn */
+@media (max-width: 760px) {
+  .accountPage {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .accountLogin,
+  .accountColumns {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .authPanel {
+    padding: 24px 0 0;
+    border-left: none;
+    border-top: 1px solid #cfcfcf;
+  }
+}
+
+.authError {
+  margin: 0 0 10px;
+  color: #c62828;
+}

@@ -1,16 +1,22 @@
+import { LoadingView } from "./loadingView.jsx";
+
 export function DocSearchBarResult (props){
 
   return (
-    <div>
+    <div className="search-results">
       { (props.triedToSearch) ? outputIfResults(props.resultArr) : "" }
     </div>
   );
 
   function outputIfResults(res){
+    if (props.loading) return <LoadingView small/>;
+
     return (
       <div>
 
-        { (res.length > 0) && res.map(renderVotingCB)}
+        {(res.length > 0)
+          ? <div className="party-votings">{res.map(renderVotingCB)}</div>
+          : <p className="search-empty">Inga voteringar hittades.</p>}
         
         <a className="votingQuestionLink" href={props.docLink} target="_blank" rel="noopener noreferrer">
           Sök på riksdagen.se

@@ -27,7 +27,7 @@ export function PartyAreasView(props){
       <g
         key={area.code}
         className={"partyArea" + (index % 2 === 1 ? " darker" : "") + (area.code === props.hoveredParty ? " hovered" : "") + (filteredOut ? " filteredOut" : "")}
-        // Partilösa har ingen färg och får grått (se style.css)
+        // Partilösa har ingen färg och får grått (se styles/votingMap.css)
         style={{ color: area.color || undefined }}>
         <clipPath id={clipId}><path d={area.path}/></clipPath>
         <path

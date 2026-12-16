@@ -1,0 +1,177 @@
+/* Sökfältet i menyn och resultatrutan under det */
+
+.menuSearch {
+  position: relative;
+  z-index: 3;
+  /* Knappen är bredare än själva glaset (2em mot 1.15em, och cirkeln börjar en bit in
+     i ikonen). Dra in knappen så att glaset står lika långt från "Parti" som
+     "Parti" står från "Hem": (2 - 1.15) / 2 + 1.15 * 2.9 / 24 ≈ 0.56,
+     plus lite för att jämna ut bokstävernas egen luft = 0.62 */
+  margin-left: calc(var(--menu-size) * -0.62);
+  /* Fältets höjd; ihopfällt är det en rund knapp lika stor */
+  --search-h: calc(var(--menu-size) * 2);
+}
+
+.menuSearchSlot {
+  position: relative;
+  width: var(--search-h);
+  height: var(--search-h);
+}
+
+/* Fältet fälls ut åt höger från förstoringsglaset. Samma stil som startsidan:
+   grå ruta, tunn ram och raka hörn (som filterchipsen) */
+.menuSearchForm {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: var(--search-h);
+  height: var(--search-h);
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background-color: transparent;
+  font-size: var(--menu-size);
+  transition: width 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.menuSearch.expanded .menuSearchForm {
+  width: clamp(200px, 22vw, 340px);
+  border-color: #dcdcdc;
+  background-color: #fafafa;
+}
+
+/* Bara lite mörkare ram när man skriver */
+.menuSearch.expanded .menuSearchForm:focus-within {
+  border-color: #c4c4c4;
+}
+
+.menuSearchIcon {
+  flex: 0 0 var(--search-h);
+  height: var(--search-h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-color);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.menuSearchForm input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px 0 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  font-size: calc(var(--menu-size) * 0.85);
+  color: var(--text-color);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.menuSearchForm input::placeholder {
+  color: var(--calendar-muted-text);
+}
+
+/* Krysset som tömmer fältet: marinblått i stället för webbläsarens blå */
+.menuSearchForm input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.65em;
+  height: 0.65em;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='%230d1b36' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.menuSearch.expanded .menuSearchForm input {
+  opacity: 1;
+}
+
+/* Resultatrutan under sökfältet: som månadskalendern på startsidan
+   (vit, tunn ram, raka hörn, mjuk skugga) och med startsidans textstorlek */
+.search-panel {
+  --ps: var(--home-text);
+  --card-bg-strong: #f4f4f4;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  /* Över sidans rullgardiner (z-index 20), under ledamotsrutan (100) */
+  z-index: 50;
+  width: min(460px, calc(100vw - 20px - var(--scrollbar-space)));
+  max-height: min(70vh, 640px);
+  overflow-y: auto;
+  padding: var(--home-text);
+  box-sizing: border-box;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: white;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  font-size: var(--home-text);
+}
+
+/* Smalt läge: fältet fälls ut över loggan, men aldrig utanför skärmen,
+   och resultaten hamnar under hela menyraden */
+@media (max-width: 720px) {
+  .menuSearch {
+    position: static;
+  }
+
+  .menuSearch.expanded .menuSearchForm {
+    /* Täcker loggan men inte "Logga in" */
+    width: clamp(150px, calc(100vw - 205px), 340px);
+  }
+
+  .search-panel {
+    left: 10px;
+    top: calc(100% + 6px);
+    width: calc(100% - 20px);
+  }
+}
+
+/* Resultaten som en lista, ett kort per rad */
+.search-results .party-votings {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.search-results .party-voting-card {
+  padding: 10px 12px;
+}
+
+.search-results .party-voting-card h3 {
+  margin: 0;
+}
+
+/* Hover som rutorna i månadskalendern på startsidan */
+.search-results .party-voting-card {
+  transition: background-color 0.15s;
+}
+
+.search-results .party-voting-card:hover {
+  background-color: var(--calendar-box-hover);
+  color: var(--text-color);
+}
+
+.search-results .party-voting-description {
+  min-height: 0;
+  margin: 4px 0 0;
+}
+
+.search-results .votingQuestionLink {
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+}
+
+.search-empty {
+  margin: 0;
+  text-align: center;
+}

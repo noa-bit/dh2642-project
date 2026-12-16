@@ -1,0 +1,64 @@
+/* Laddning: hela laddningssidan och den lilla laddaren inne på sidorna */
+
+/* Laddningssidan när appen startar (som skissen): loggan animerad, rubrik och text */
+.loadingPage {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 20px;
+  box-sizing: border-box;
+  text-align: center;
+  color: var(--text-color);
+  font-size: var(--home-text);
+}
+
+.loadingPage img {
+  width: clamp(110px, 12vw, 170px);
+  height: auto;
+  margin-bottom: 1em;
+}
+
+.loadingPage h1 {
+  margin: 0;
+  font-size: calc(var(--home-text) * 2);
+}
+
+.loadingPage p {
+  max-width: 32em;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.loadingError {
+  margin-top: 1.4em;
+}
+
+.loadingError button {
+  margin-top: 0.6em;
+  padding: 0.4em 1em;
+  border: 1px solid #cfcfcf;
+  border-radius: var(--radius);
+  background-color: #f4f4f4;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Liten laddare (bara loggan) där en del av en sida laddar */
+.votingQuestion .loadingError {
+  margin-top: 0;
+}
+
+.loadingSmall {
+  display: flex;
+  justify-content: center;
+  padding: 32px 0;
+}
+
+.loadingSmall img {
+  width: 72px;
+  height: auto;
+}

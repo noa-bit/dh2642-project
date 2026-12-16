@@ -36,7 +36,7 @@ export function UserLikeView(props) {
     </div>
   );
 
-  // Samma tunna pil som i filtren (rullgardinerna); den övre vänds uppåt i style.css
+  // Samma tunna pil som i filtren (rullgardinerna); den övre vänds uppåt i styles/home.css
   function renderArrow() {
     return <span className="userLikeChevron" aria-hidden="true"/>;
   }

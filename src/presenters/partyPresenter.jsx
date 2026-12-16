@@ -39,11 +39,9 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const [sortKey, setSortKey] = useState("name");
   const [sortAscending, setSortAscending] = useState(true);
 
-  // Utan parti i adressen visas partiet man senast var inne på
+  // Utan parti i adressen (t.ex. via "Parti" i menyn) visas alltid alla partier
   const selectedParty =
-    NAV_PARTIES.find(party => party.code === partyCode) ||
-    NAV_PARTIES.find(party => party.code === props.model.lastPartyCode) ||
-    parties.find(party => party.code === "S");
+    NAV_PARTIES.find(party => party.code === partyCode) || ALL_PARTIES;
   const showsAllParties = selectedParty === ALL_PARTIES;
 
   // Kom ihåg partiet till nästa gång

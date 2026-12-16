@@ -238,7 +238,7 @@ function VoteBreakdown(props) {
   );
 }
 
-// Luften till vänster och höger om procenten i stapeln (px, samma som i style.css)
+// Luften till vänster och höger om procenten i stapeln (px, samma som i styles/repOverlay.css)
 const LABEL_PADDING = 7;
 
 function percent(part, total) {

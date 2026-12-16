@@ -217,7 +217,7 @@ export function partyFanLayout(layout, groupSizes) {
   }
 
   // Var partiförkortningen står (i procent, som platserna): på bitens yttre kant, mitt för
-  // biten. dx/dy pekar utåt; style.css flyttar texten dit med ett avstånd i em, så att den
+  // biten. dx/dy pekar utåt; styles/votingMap.css flyttar texten dit med ett avstånd i em, så att den
   // aldrig hamnar på kanten oavsett textstorlek.
   function getLabelPosition(i, from, to) {
     const outer = radii[radii.length - 1] + ball * (0.5 + LINE_PADDING + EDGE_GAP + EDGE_WIDTH);

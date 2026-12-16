@@ -81,7 +81,7 @@ export const model = {
 
   docSearchBarSearchParams: { 
       sok: "", utformat: "json", doktyp: "votering", 
-      sz: "3", sort: "datum", sortorder: "desc"},
+      sz: "12", sort: "datum", sortorder: "desc"},
   docSearchBarSearchPromiseState: {},
   
   docSearchBarSearchVotingDocsArr: [],
