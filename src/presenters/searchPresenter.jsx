@@ -1,12 +1,14 @@
 import { observer } from "mobx-react-lite";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DocSearchBarView } from "../views/docSearchBarView.jsx";
 import { DocSearchBarResult } from "../views/docSearchBarResultView.jsx";
 import { getRiksdagenSearchLink } from "../products/utilities.js";
 
-// Sökfältet i menyn (se menuPresenter.jsx). Förstoringsglaset fäller ut fältet;
-// efter en sökning visas resultaten i en ruta under. Klickar man på ett resultat
+// Sökfältet i menyn (se menuPresenter.jsx). Fältet fälls ut när man hovrar över
+// förstoringsglaset (eller klickar, på pekskärm) och fälls ihop när musen lämnar det,
+// om det är tomt och man inte skriver i det.
+// Efter en sökning visas resultaten i en ruta under. Klickar man på ett resultat
 // öppnas voteringen på startsidan. Escape eller ett klick utanför stänger rutan,
 // och fältet fälls ihop om det är tomt.
 const SearchPresenter = observer(function SearchPresenter(props) {
@@ -14,6 +16,7 @@ const SearchPresenter = observer(function SearchPresenter(props) {
   const location = useLocation();
   const [expanded, setExpanded] = useState(Boolean(props.model.docSearchBarQuery));
   const [resultsOpen, setResultsOpen] = useState(false);
+  const hovered = useRef(false);
   const query = props.model.docSearchBarQuery;
   const promiseState = props.model.docSearchBarSearchPromiseState;
 
@@ -38,7 +41,10 @@ const SearchPresenter = observer(function SearchPresenter(props) {
   }, []);
 
   return (
-    <div className={"menuSearch" + (expanded ? " expanded" : "")}>
+    <div
+      className={"menuSearch" + (expanded ? " expanded" : "")}
+      onMouseEnter={mouseEnterACB}
+      onMouseLeave={mouseLeaveACB}>
       {/* Platsen i menyn är bara glasets storlek; fältet fälls ut ovanpå,
           så att resten av menyn (loggan, "Logga in") står still */}
       <div className="menuSearchSlot">
@@ -47,7 +53,8 @@ const SearchPresenter = observer(function SearchPresenter(props) {
           expanded={expanded}
           onSearchACB={onDocSearchBarSearchACB}
           onIconACB={onIconACB}
-          onInputClickACB={onInputClickACB}/>
+          onInputClickACB={onInputClickACB}
+          onBlurACB={collapseIfUnusedACB}/>
       </div>
       {resultsOpen && query && (
         <div className="search-panel" aria-label="Sökresultat">
@@ -62,6 +69,26 @@ const SearchPresenter = observer(function SearchPresenter(props) {
     </div>
   );
 
+  function mouseEnterACB(){
+    hovered.current = true;
+    setExpanded(true);
+  }
+
+  function mouseLeaveACB(){
+    hovered.current = false;
+    collapseIfUnusedACB();
+  }
+
+  // Fäll ihop när fältet är tomt, inte har fokus och musen inte är över det
+  function collapseIfUnusedACB(){
+    // Vänta en bildruta: vid blur har fokus inte flyttats än
+    requestAnimationFrame(() => {
+      const input = document.getElementById("doc-search-input");
+      if (hovered.current || !input || input.value.trim() || document.activeElement === input) return;
+      setExpanded(false);
+    });
+  }
+
   // Stäng resultaten; fäll ihop fältet om inget är sökt
   function closeACB(){
     setResultsOpen(false);
@@ -69,16 +96,11 @@ const SearchPresenter = observer(function SearchPresenter(props) {
     if (!input?.value.trim()) setExpanded(false);
   }
 
-  // Förstoringsglaset: fäll ut fältet, sök om det står något i det, annars fäll ihop
+  // Förstoringsglaset: sök om det står något i fältet, annars ställ markören i det
   function onIconACB(text){
-    if (!expanded) {
-      setExpanded(true);
-      requestAnimationFrame(() => document.getElementById("doc-search-input")?.focus());
-    } else if (text) {
-      onDocSearchBarSearchACB(text);
-    } else {
-      setExpanded(false);
-    }
+    setExpanded(true);
+    if (text) onDocSearchBarSearchACB(text);
+    else requestAnimationFrame(() => document.getElementById("doc-search-input")?.focus());
   }
 
   function onDocSearchBarSearchACB(text){

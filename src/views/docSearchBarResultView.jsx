@@ -16,12 +16,14 @@ export function DocSearchBarResult (props){
 
         {(res.length > 0)
           ? <div className="party-votings">{res.map(renderVotingCB)}</div>
-          : <p className="search-empty">Inga voteringar hittades.</p>}
-        
-        <a className="votingQuestionLink" href={props.docLink} target="_blank" rel="noopener noreferrer">
-          Sök på riksdagen.se
-        </a>
-        
+          : <>
+              {/* Länken till riksdagen.se visas bara när sökningen inte gav något */}
+              <p className="search-empty">Inga voteringar hittades.</p>
+              <a className="votingQuestionLink" href={props.docLink} target="_blank" rel="noopener noreferrer">
+                Sök på riksdagen.se
+              </a>
+            </>}
+
       </div>
     );
   }

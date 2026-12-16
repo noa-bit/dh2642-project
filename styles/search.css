@@ -5,9 +5,8 @@
   z-index: 3;
   /* Knappen är bredare än själva glaset (2em mot 1.15em, och cirkeln börjar en bit in
      i ikonen). Dra in knappen så att glaset står lika långt från "Parti" som
-     "Parti" står från "Hem": (2 - 1.15) / 2 + 1.15 * 2.9 / 24 ≈ 0.56,
-     plus lite för att jämna ut bokstävernas egen luft = 0.62 */
-  margin-left: calc(var(--menu-size) * -0.62);
+     "Parti" står från "Hem" (0.62), men lite längre åt höger (0.42) */
+  margin-left: calc(var(--menu-size) * -0.42);
   /* Fältets höjd; ihopfällt är det en rund knapp lika stor */
   --search-h: calc(var(--menu-size) * 2);
 }
@@ -38,7 +37,7 @@
 }
 
 .menuSearch.expanded .menuSearchForm {
-  width: clamp(200px, 22vw, 340px);
+  width: clamp(170px, 15vw, 250px);
   border-color: #dcdcdc;
   background-color: #fafafa;
 }
@@ -105,9 +104,12 @@
   left: 0;
   /* Över sidans rullgardiner (z-index 20), under ledamotsrutan (100) */
   z-index: 50;
-  width: min(460px, calc(100vw - 20px - var(--scrollbar-space)));
+  width: min(340px, calc(100vw - 20px - var(--scrollbar-space)));
   max-height: min(70vh, 640px);
-  overflow-y: auto;
+  /* Bara listan skrollar (se nedan); länken till riksdagen.se står kvar under den */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   padding: var(--home-text);
   box-sizing: border-box;
   border: 1px solid #cfcfcf;
@@ -126,7 +128,7 @@
 
   .menuSearch.expanded .menuSearchForm {
     /* Täcker loggan men inte "Logga in" */
-    width: clamp(150px, calc(100vw - 205px), 340px);
+    width: clamp(150px, calc(100vw - 205px), 250px);
   }
 
   .search-panel {
@@ -137,9 +139,21 @@
 }
 
 /* Resultaten som en lista, ett kort per rad */
+/* Rutan -> resultaten -> listan: varje nivå får krympa, så att listan skrollar */
+.search-results,
+.search-results > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
 .search-results .party-votings {
   grid-template-columns: 1fr;
   gap: 8px;
+  min-height: 0;
+  overflow-y: auto;
+  /* Lite luft till skrollisten */
+  padding-right: 4px;
 }
 
 .search-results .party-voting-card {
@@ -162,13 +176,16 @@
 
 .search-results .party-voting-description {
   min-height: 0;
+  /* Rutan är smal: fyra rader, så att förslagspunkten i slutet syns */
+  -webkit-line-clamp: 4;
   margin: 4px 0 0;
 }
 
+/* "Sök på riksdagen.se" centrerad under "Inga voteringar hittades." */
 .search-results .votingQuestionLink {
-  display: block;
-  width: fit-content;
-  margin: 12px auto 0;
+  flex: none;
+  align-self: center;
+  margin: 8px 0 0;
 }
 
 .search-empty {

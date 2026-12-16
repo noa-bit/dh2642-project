@@ -1,4 +1,4 @@
-// Sökfältet i menyn: bara förstoringsglaset syns tills man klickar på det,
+// Sökfältet i menyn: bara förstoringsglaset syns tills man hovrar över det,
 // då fälls fältet ut åt höger (se .menuSearch i styles/search.css).
 export function DocSearchBarView(props) {
 
@@ -45,6 +45,7 @@ export function DocSearchBarView(props) {
         defaultValue={props.query}
         onChange={inputChangeACB}
         onClick={props.onInputClickACB}
+        onBlur={props.onBlurACB}
       />
     </form>
   );
