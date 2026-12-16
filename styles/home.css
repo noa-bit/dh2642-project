@@ -77,9 +77,9 @@
   /* Kortet blir minst lika högt som kartkolumnen; blir det högre (lång
      rubrik) växer det nedåt utan att flytta kartan */
   align-items: stretch;
-  /* Högermarginalen motsvarar luften till vänster om kartan (4% av kartkolumnen),
-     så att karta och kort tillsammans ligger centrerade */
-  padding: 24px calc(2.6% + 17.9px) 24px 20px;
+  /* 20px kant på båda sidor, som partisidan: "Hem" och "Logga in" i menyn står
+     i linje med kartans vänsterkant och kortets högerkant */
+  padding: 24px 20px;
 }
 
 .homeLeft{

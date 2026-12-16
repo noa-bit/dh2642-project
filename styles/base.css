@@ -104,12 +104,5 @@ button{
 
   .main-content{
     flex: 1 0 auto;
-    padding: 0 8px;
-  }
-}
-
-@media (max-width: 600px){
-  .main-content{
-    padding: 0 4px;
   }
 }
