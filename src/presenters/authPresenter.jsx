@@ -1,3 +1,4 @@
+
 import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -7,7 +8,8 @@ import {
   registerUser,
   loginUser,
   logoutUser,
-  observeAuthState
+  observeAuthState,
+  authCurrentUser
 } from "../products/authModel.js";
 
 export const AuthPresenter = observer(function AuthPresenter(props) {
@@ -22,45 +24,135 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
   const navigate = useNavigate();
   const [likedDocs, setLikedDocs] = useState(null);
 
+  // Lyssna på ändringar i Firebase Authentication.
   useEffect(() => {
     const unsubscribe = observeAuthState((currentUser) => {
-      setUser(currentUser);
-      setAuthReady(true);
+      if (!currentUser) {
+        setUser(null);
+        setLikedDocs(null);
+        props.model.setLoggedIn(false);
+        setAuthReady(true);
+        return;
+      }
+
+      // Kontrollera aktuell verifieringsstatus.
+      currentUser.reload().then(() => {
+        if (currentUser.emailVerified) {
+          setUser(currentUser);
+          props.model.setLoggedIn(true);
+        } else {
+          setUser(null);
+          props.model.setLoggedIn(false);
+        }
+
+        setAuthReady(true);
+      }).catch(() => {
+        setUser(null);
+        props.model.setLoggedIn(false);
+        setAuthReady(true);
+      });
     });
 
     return unsubscribe;
-  }, []);
+  }, [props.model]);
 
-  // Hämtar den inloggades upp- och nedröstade voteringar
+  // Uppdatera verifieringsstatus när användaren kommer tillbaka till fliken.
   useEffect(() => {
-    if (!user) return;
+    async function refreshAuthACB() {
+      const currentUser = authCurrentUser();
+
+      if (!currentUser) return;
+
+      try {
+        await currentUser.reload();
+
+        if (currentUser.emailVerified) {
+          setUser(currentUser);
+          props.model.setLoggedIn(true);
+        } else {
+          setUser(null);
+          props.model.setLoggedIn(false);
+          await logoutUser();
+        }
+      } catch (error) {
+        console.error("Kunde inte uppdatera auth-status:", error);
+      }
+    }
+
+    function onVisibilityChangeACB() {
+      if (document.visibilityState === "visible") {
+        refreshAuthACB();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      onVisibilityChangeACB
+    );
+
+    window.addEventListener("focus", refreshAuthACB);
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        onVisibilityChangeACB
+      );
+      window.removeEventListener("focus", refreshAuthACB);
+    };
+  }, [props.model]);
+
+  // Hämta användarens sparade voteringar.
+  useEffect(() => {
+    if (!user) {
+      setLikedDocs(null);
+      return;
+    }
+
     let current = true;
     setLikedDocs(null);
+
     getUserLikedDocs(user.uid)
-      .then(docs => { if (current) setLikedDocs(docs); })
-      .catch(() => { if (current) setLikedDocs({ liked: [], disliked: [], failed: true }); });
-    return () => { current = false; };
+      .then(docs => {
+        if (current) setLikedDocs(docs);
+      })
+      .catch(() => {
+        if (current) {
+          setLikedDocs({
+            liked: [],
+            disliked: [],
+            failed: true
+          });
+        }
+      });
+
+    return () => {
+      current = false;
+    };
   }, [user?.uid]);
 
-  // En votering i listan: rubrik, beteckning, förslagspunkt och datum från de hämtade
-  // voteringsdokumenten (finns den inte där visas bara id:t). Senaste rösten först.
   function getVotingItems(ids, direction) {
     return [...ids].reverse().map(id => {
-      const voting = props.model.votingDocsArr.find(d => d.dok_id === id);
+      const voting = props.model.votingDocsArr.find(
+        d => d.dok_id === id
+      );
+
       if (!voting) return { id, direction, title: id };
+
       const punkt = Number(voting.tempbeteckning) || 0;
+
       return {
         id,
         direction,
-        title: voting.undertitel || (voting.titel || "").replace(/^Omröstning:\s*/, ""),
+        title:
+          voting.undertitel ||
+          (voting.titel || "").replace(/^Omröstning:\s*/, ""),
         beteckning: voting.beteckning,
         punkt,
-        date: voting.datum,
+        date: voting.datum
       };
     });
   }
 
-  // Öppnar voteringen i röstkartan på startsidan
   function onOpenVotingACB(item) {
     if (item.date) props.model.setSelectedDate(item.date);
     props.model.chooseDocument(item.id);
@@ -76,7 +168,7 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
   }
 
   function onSwitchModeACB() {
-    setMode((currentMode) =>
+    setMode(currentMode =>
       currentMode === "login" ? "register" : "login"
     );
     setError("");
@@ -90,16 +182,22 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
     try {
       if (mode === "register") {
         await registerUser(email, password);
-      } else {
-        await loginUser(email, password);
+
+        setPassword("");
+        setError(
+          "Ett verifieringsmejl har skickats till din Gmail-adress. Klicka på länken innan du loggar in."
+        );
+        setMode("login");
+        return;
       }
+
+      await loginUser(email, password);
 
       setPassword("");
       props.model.setLoggedIn(true);
-      // Tillbaka till sidan man var på innan man gick till inloggningen
       navigate(location.state?.from || "/", { replace: true });
     } catch (firebaseError) {
-      setError(getAuthErrorMessage(firebaseError.code));
+      setError(getAuthErrorMessage(firebaseError));
     } finally {
       setLoading(false);
     }
@@ -110,8 +208,11 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
     try {
       await logoutUser();
+      setUser(null);
+      setLikedDocs(null);
+      props.model.setLoggedIn(false);
     } catch (firebaseError) {
-      setError(getAuthErrorMessage(firebaseError.code));
+      setError(getAuthErrorMessage(firebaseError));
     }
   }
 
@@ -140,8 +241,15 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
   );
 });
 
-function getAuthErrorMessage(code) {
-  switch (code) {
+function getAuthErrorMessage(firebaseError) {
+  if (
+    firebaseError.message?.includes("Endast Gmail-adresser") ||
+    firebaseError.message?.includes("Du måste verifiera din e-postadress")
+  ) {
+    return firebaseError.message;
+  }
+
+  switch (firebaseError.code) {
     case "auth/email-already-in-use":
       return "Det finns redan ett konto med den e-postadressen.";
 
