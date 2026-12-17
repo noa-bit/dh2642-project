@@ -31,6 +31,8 @@ export const MainPresenter = observer(
 
     // Den valda voteringen gick inte att hämta: kortet visar ett fel och kartan tonas ner
     const docFailed = props.model.isCurrentDocFailed();
+    // En ny votering (t.ex. en annan förslagspunkt) hämtas: kartan och kortet tonas ner
+    const docLoading = props.model.isCurrentDocLoading();
 
 
 
@@ -59,6 +61,7 @@ export const MainPresenter = observer(
                 partyView={props.model.mapPartyView}
                 model={props.model}
                 stale={docFailed}
+                pending={docLoading}
                 selectMemberSeatACB={selectMemberSeatACB}/>
             </div>
             
@@ -78,6 +81,7 @@ export const MainPresenter = observer(
                   partyView={props.model.mapPartyView}
                   hoveredParty={props.model.mapHoveredParty}
                   failed={docFailed}
+                  pending={docLoading}
                   onRetryACB={retryDocACB}>
                   {/* Gilla/ogilla står i kortet, bredvid Ja/Nej/Avstår/Frånvarande */}
                   <UserLikePresenter model={props.model}/>

@@ -7,7 +7,9 @@ export const VotingsDocSummaryPresenter = observer(
   function VotingsDocSummaryPresenter(props){
     // Ingen votering laddad än: visa en laddningstext i stället för påhittad data
     const loaded = Boolean(props.currentDoc?.rubrik);
-    const question = loaded ? props.currentDoc.rubrik : "";
+    // Rubriken delas i en rad med dokumenttyp, beteckning och förslagspunkt
+    // ("Betänkande 2026/27:UbU2 · förslagspunkt 1") och själva rubriken under
+    const heading = loaded ? splitRubrik(props.currentDoc.rubrik) : { kicker: "", title: "" };
     const description = loaded ? getDescription(props.currentDoc) : "";
     const docLink = loaded ? getRiksdagenSearchLink(props.currentDoc.underrubrik) : null;
 
@@ -22,8 +24,10 @@ export const VotingsDocSummaryPresenter = observer(
       <VotingsDocSummaryView
         loaded={loaded}
         failed={props.failed}
+        pending={props.pending}
         onRetryACB={props.onRetryACB}
-        question={question}
+        question={heading.title}
+        kicker={heading.kicker}
         description={description}
         docLink={docLink}
         voteCounts={voteCounts}
@@ -40,6 +44,21 @@ export const VotingsDocSummaryPresenter = observer(
     }
   }
 );
+
+// "Omröstning: betänkande 2026/27:UbU2 Utgiftsområde 15 Studiestöd, förslagspunkt 1" ger
+// { kicker: "Betänkande 2026/27:UbU2 · förslagspunkt 1", title: "Utgiftsområde 15 Studiestöd" }.
+// Rubriker utan dokument (t.ex. "Omröstning: Prövning av talmannens förslag till
+// statsminister ...") får "Omröstning" som översta rad och resten som rubrik.
+function splitRubrik(rubrik){
+  const text = (rubrik || "").replace(/\s+/g, " ").trim().replace(/^Omröstning:\s*/i, "");
+  const match = text.match(/^(\p{Ll}+) (\d{4}\/\d{2}:\S+) (.+?)(?:, förslagspunkt (\d+))?$/u);
+  if (!match) return { kicker: "Omröstning", title: text };
+
+  const [, type, designation, title, punkt] = match;
+  const kicker = type.charAt(0).toUpperCase() + type.slice(1) + " " + designation +
+    (punkt ? " · förslagspunkt " + punkt : "");
+  return { kicker, title };
+}
 
 // Beskrivningen under rubriken: vad omröstningen gällde, t.ex.
 // "Omröstning i sakfrågan. Utskottets förslag mot reservation 2 (M, SD, KD, L)."

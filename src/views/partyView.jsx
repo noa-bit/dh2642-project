@@ -5,6 +5,7 @@ function PartyView(props) {
   const selectedParty = props.selectedParty;
   const leaders = props.leaders || [];
   const members = props.members || [];
+  const substitutes = props.substitutes || [];
   const latestVotings = props.latestVotings || [];
 
   return (
@@ -46,18 +47,40 @@ function PartyView(props) {
           <h2 className="party-section-title">
             <span className="party-count">{props.memberCount}</span>
             Ledamöter
+            {props.substituteCount > 0 && (
+              <span className="party-substitute-count">+ {props.substituteCount} ersättare</span>
+            )}
           </h2>
 
           {renderSortDropdown()}
         </div>
 
-        {props.memberCount > 0 ? (
-          <div className="party-members-grid">
-            {leaders.map(leader => renderMemberCB(leader.person, leader.role))}
-            {members.map(member => renderMemberCB(member, null))}
-          </div>
-        ) : (
+        {!props.membersLoaded ? (
           <LoadingView small/>
+        ) : props.matchCount === 0 ? (
+          <p className="party-members-empty">Ingen ledamot eller ersättare heter så.</p>
+        ) : (
+          <>
+            {leaders.length + members.length > 0 && (
+              <div className="party-members-grid">
+                {leaders.map(leader => renderMemberCB(leader.person, leader.role))}
+                {members.map(member => renderMemberCB(member, null))}
+              </div>
+            )}
+
+            {/* Ersättarna under en egen underrubrik, fortfarande i ledamotsdelen */}
+            {substitutes.length > 0 && (
+              <>
+                <h3 className="party-substitutes-title">
+                  Ersättare
+                  <span>Tjänstgör i stället för ledamöter som är lediga, t.ex. statsråd</span>
+                </h3>
+                <div className="party-members-grid">
+                  {substitutes.map(member => renderMemberCB(member, null))}
+                </div>
+              </>
+            )}
+          </>
         )}
         
         {!props.minPagesShown &&  
@@ -116,6 +139,37 @@ function PartyView(props) {
           Ordning
           <span className={"votingDropdownArrow party-sort-arrow" + (props.sortAscending ? " up" : "")} aria-hidden="true"/>
         </button>
+        {renderMemberSearch()}
+      </div>
+    );
+  }
+
+  // Förstoringsglas till höger om sorteringen. Klick fäller ut ett fält (åt vänster)
+  // där man söker på namn; fältet är utfällt så länge det har fokus eller innehåller text.
+  function renderMemberSearch() {
+    const hasText = Boolean(props.memberQuery);
+
+    function iconClickACB(event) {
+      event.currentTarget.parentElement.querySelector("input").focus();
+    }
+
+    return (
+      <div className={"party-member-search" + (hasText ? " has-text" : "")} role="search">
+        <input
+          type="search"
+          placeholder="Sök person"
+          aria-label="Sök ledamot eller ersättare"
+          autoComplete="off"
+          value={props.memberQuery}
+          onChange={event => props.onMemberQueryACB(event.target.value)}
+          onKeyDown={event => { if (event.key === "Escape") { props.onMemberQueryACB(""); event.currentTarget.blur(); } }}
+        />
+        <button type="button" className="party-member-search-icon" aria-label="Sök ledamot" onClick={iconClickACB}>
+          <svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2"/>
+            <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+          </svg>
+        </button>
       </div>
     );
   }
@@ -162,12 +216,15 @@ function PartyView(props) {
             props.onChooseVotingACB(voting);
           }
         }}>
-        <span className="party-voting-date">{voting.systemdatum?.slice(0, 10)}</span>
-        <h3>{voting.beteckning}</h3>
-        <p className="party-voting-point">Förslagspunkt {voting.punkt}</p>
-        <p className="party-voting-description">
-          {voting.rubrik || "Hämtar beskrivning..."}
-        </p>
+        {/* Beteckning och förslagspunkt till vänster, datum till höger; under det
+            rubriken, samma som i listorna på kontosidan */}
+        <div className="party-voting-meta">
+          <span>{voting.beteckning}{Number(voting.punkt) > 0 && " · förslagspunkt " + voting.punkt}</span>
+          <span>{voting.systemdatum?.slice(0, 10)}</span>
+        </div>
+        <h3 className="party-voting-title">
+          {voting.rubrik || "Hämtar rubrik…"}
+        </h3>
 
         <ul className="party-voting-results">
           {renderResult("Ja", voting.counts.Ja, "vote-yes")}
@@ -188,21 +245,23 @@ function PartyView(props) {
     );
   }
 
-  // Partiets logga och förkortning (på sidan för alla partier)
+  // Partiets logga ovanpå bilden i övre vänstra hörnet (på sidan för alla partier).
+  // Saknas loggan står förkortningen på partifärg; partilösa får en textrad under namnet.
   function renderMemberParty(code) {
     const party = props.parties.find(party => party.code === code && party.code !== "alla");
     if (!party) return <span className="party-member-party">{code === "-" ? "Politisk vilde" : code}</span>;
 
     return (
-      <span className="party-member-party">
+      <span
+        className="party-member-party-badge"
+        title={party.name}
+        style={{ backgroundColor: party.color, color: party.textColor }}>
+        <span aria-hidden="true">{party.code}</span>
         <img
-          className="party-member-party-logo"
           src={party.logo}
-          alt=""
-          style={{ backgroundColor: party.color }}
+          alt={party.name}
           onError={event => { event.currentTarget.style.display = "none"; }}
         />
-        {party.code}
       </span>
     );
   }
@@ -215,11 +274,14 @@ function PartyView(props) {
       ? person.bild_url_max || person.bild_url_192
       : person.bild_url_192;
     const detail = props.getMemberDetail?.(person);
+    // Ersättare: nedtonat kort med rollen (t.ex. "Statsrådsersättare") under namnet
+    const substitute = !isLeader && props.isSubstitute?.(person);
+    const classes = "party-member-card" + (isLeader ? " leader" : "") + (substitute ? " substitute" : "");
 
     return (
       <button
         key={person.intressent_id}
-        className={isLeader ? "party-member-card leader" : "party-member-card"}
+        className={classes}
         onClick={() => props.onChooseMemberACB(person.intressent_id)}
       >
         {image ? (
@@ -236,6 +298,7 @@ function PartyView(props) {
         )}
         <strong>{name}</strong>
         {isLeader && <span>{leaderRole}</span>}
+        {substitute && <span className="party-member-role">{props.getChamberRole(person)}</span>}
         {props.showsAllParties && renderMemberParty(person.parti)}
         {detail && <span className="party-member-detail">{detail}</span>}
       </button>

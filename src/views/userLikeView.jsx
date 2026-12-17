@@ -1,12 +1,12 @@
 // Gilla/ogilla voteringen: pil upp, poängen (gillar minus ogillar) och pil ner.
 // Den pil man har valt får färg; ett nytt klick på den tar bort rösten.
-// Går bara att använda inloggad.
+// Går bara att använda inloggad: utloggad visar ett klick en ruta om att logga in.
 export function UserLikeView(props) {
   const score = props.likesCount - props.dislikesCount;
-  const title = props.likeButtonsDisabled ? "Logga in för att gilla eller ogilla" : undefined;
+  const title = !props.loggedIn ? "Logga in för att gilla eller ogilla" : undefined;
 
   return (
-    <div className="userLike" title={title}>
+    <div className="userLike" title={props.loginPromptOpen ? undefined : title} ref={props.likeRef}>
       <button
         type="button"
         className={props.userHasLiked ? "userLikeArrow up chosen" : "userLikeArrow up"}
@@ -33,6 +33,14 @@ export function UserLikeView(props) {
         aria-label={props.userHasDisliked ? "Ta bort ogilla" : "Ogilla"}>
         {renderArrow()}
       </button>
+
+      {props.loginPromptOpen && (
+        <div className="userLikePrompt" role="dialog" aria-label="Logga in för att gilla">
+          <button type="button" className="userLikePromptClose" aria-label="Stäng" onClick={props.onClosePromptACB}>×</button>
+          <p>Logga in för att gilla eller ogilla voteringar.</p>
+          <button type="button" className="userLikePromptLogin" onClick={props.onLoginACB} autoFocus>Logga in</button>
+        </div>
+      )}
     </div>
   );
 

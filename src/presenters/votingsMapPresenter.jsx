@@ -70,6 +70,7 @@ export const VotingsMapPresenter = observer(
         voteFilter={props.voteFilter}
         loaded={loaded}
         stale={props.stale}
+        pending={props.pending}
         selectSeatACB={selectSeatACB}
         selectedSeat={props.selectedSeat}/>
     );

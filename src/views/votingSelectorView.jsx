@@ -1,6 +1,7 @@
 // Raden med rullgardiner under datumet: Fråga, Frågepunkt (förslagspunkt), Parti, Valkrets och Svar.
 // Fråga och Frågepunkt syns bara när det finns fler än en att välja mellan, och siffran
-// bredvid visar hur många, så att det syns att riksdagen röstat om flera saker samma dag.
+// bredvid visar vilken som är vald av hur många (t.ex. "1/6"), så att det syns att
+// riksdagen röstat om flera saker samma dag.
 // Valda filter visas som rutor under raden.
 // Värdet för "Alla partier"/"Alla valkretsar" (kan inte krocka med en partikod eller ett valkretsnamn)
 const ALL_VALUE = "*alla*";
@@ -20,6 +21,7 @@ export function VotingSelectorView(props){
         label: "Fråga",
         ariaLabel: "Välj fråga",
         count: props.questions.length,
+        position: props.questions.findIndex(q => q.key === question?.key) + 1,
         value: question?.key || "",
         options: props.questions.map(q => ({ value: q.key, text: q.beteckning + " – " + q.label })),
         onChange: props.onChooseQuestionACB,
@@ -29,6 +31,7 @@ export function VotingSelectorView(props){
         label: "Frågepunkt",
         ariaLabel: "Välj förslagspunkt",
         count: punkter.length,
+        position: punkter.findIndex(p => p.id === props.selectedDocId) + 1,
         value: props.selectedDocId || "",
         options: punkter.map(p => ({ value: p.id, text: "Förslagspunkt " + p.punkt })),
         onChange: props.onChooseDocumentACB,
@@ -165,7 +168,8 @@ export function VotingSelectorView(props){
 
         {dropdown.count > 0 && (
           <span className={dropdown.count > 1 ? "votingDropdownCount many" : "votingDropdownCount"}>
-            {dropdown.count}
+            {/* position: den valda (räknat från 1), visas som "1/6"; 0 = ingen vald */}
+            {dropdown.position > 0 ? dropdown.position + "/" + dropdown.count : dropdown.count}
           </span>
         )}
 

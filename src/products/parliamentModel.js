@@ -407,6 +407,13 @@ export const model = {
     return Boolean(this.docPromiseState.error) && this.currentDoc?.dok_id !== this.currentDocId;
   },
 
+  // Sant medan en nyvald votering hämtas. Kartan och kortet visar då fortfarande den
+  // förra voteringen, så vyerna måste visa att den nya är på väg.
+  isCurrentDocLoading(){
+    return Boolean(this.currentDocId) && Boolean(this.currentDoc?.dok_id) &&
+      this.currentDoc.dok_id !== this.currentDocId && !this.docPromiseState.error;
+  },
+
   retryCurrentDoc(){
     this.searchForDocument(this.currentDocId);
   },

@@ -299,3 +299,28 @@
   opacity: 0.25;
   pointer-events: none;
 }
+
+/* En ny votering hämtas (t.ex. efter byte av förslagspunkt): den förra voteringen tonas
+   ner och laddningsloggan visas ovanpå. Fördröjningen gör att det inte blinkar när
+   voteringen redan finns sparad och kommer direkt. */
+.votingMap.pending .seatFanArea {
+  opacity: 0.25;
+  pointer-events: none;
+  transition: opacity 0.2s 0.15s;
+}
+
+.votingMapPending {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  animation: votingPendingIn 0.2s 0.15s both;
+}
+
+@keyframes votingPendingIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

@@ -18,11 +18,16 @@ function initialMemberCount(leaderCount) {
 
 // Sorteringar för ledamöterna (val i rullgardinen). ascending: riktningen när man väljer sorteringen.
 // Pilen bredvid vänder riktningen: ↓ = högst först (Ö–A, äldst), ↑ = lägst först (A–Ö, yngst)
+// allPartiesOnly: bara på sidan för alla partier (partiordning V ... SD, som i riksdagen)
 const SORT_OPTIONS = [
+  { key: "attendance", label: "Närvaro", ascending: false },
   { key: "name", label: "Namn", ascending: true },
   { key: "age", label: "Ålder", ascending: true },
-  { key: "attendance", label: "Närvaro", ascending: false }
+  { key: "party", label: "Parti", ascending: true, allPartiesOnly: true }
 ];
+
+// Standard: närvaro, högst först
+const DEFAULT_SORT = SORT_OPTIONS[0];
 
 // Partiloggorna med rutan för alla partier i mitten: V S MP C [alla] L M KD SD
 const NAV_PARTIES = [...parties.slice(0, 4), ALL_PARTIES, ...parties.slice(4)];
@@ -36,8 +41,10 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const [documentTitles, setDocumentTitles] = useState({});
   // Antal gånger man klickat "visa mer"
   const [extraPages, setExtraPages] = useState(0);
-  const [sortKey, setSortKey] = useState("name");
-  const [sortAscending, setSortAscending] = useState(true);
+  const [sortKey, setSortKey] = useState(DEFAULT_SORT.key);
+  const [sortAscending, setSortAscending] = useState(DEFAULT_SORT.ascending);
+  // Sökning på namn bland ledamöterna och ersättarna
+  const [memberQuery, setMemberQuery] = useState("");
 
   // Utan parti i adressen (t.ex. via "Parti" i menyn) visas alltid alla partier
   const selectedParty =
@@ -51,10 +58,17 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     }
   }, [selectedParty.code]);
 
-  // Börja om med få ledamöter när man byter parti
+  // Börja om med få ledamöter när man byter parti. Partiordningen finns bara
+  // för alla partier: byter man till ett parti går sorteringen tillbaka till standard.
   useEffect(() => {
     setExtraPages(0);
+    if (!showsAllParties && sortKey === "party") {
+      setSortKey(DEFAULT_SORT.key);
+      setSortAscending(DEFAULT_SORT.ascending);
+    }
   }, [selectedParty.code]);
+
+  const sortOptions = SORT_OPTIONS.filter(option => showsAllParties || !option.allPartiesOnly);
 
   useEffect(() => {
     if (props.model.peopleArr.length === 0) {
@@ -83,7 +97,42 @@ const PartyPresenter = observer(function PartyPresenter(props) {
 
   // På sidan för alla partier visas partiledarna som vanliga kort
   function isPartyLeader(person) {
-    return !showsAllParties && getLeaderRole(person) !== null;
+    return !showsAllParties && !isSubstitute(person) && getLeaderRole(person) !== null;
+  }
+
+  function isCurrent(uppdrag) {
+    return (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today) &&
+      (!uppdrag.from || uppdrag.from.slice(0, 10) <= today);
+  }
+
+  // Platsen i kammaren just nu: som ordinarie ledamot, annars som ersättare
+  // (t.ex. "Statsrådsersättare" för ett statsråd som är ledigt), eller null
+  function getChamberRole(person) {
+    const roles = getAssignments(person)
+      .filter(uppdrag => uppdrag.typ === "kammaruppdrag" && isCurrent(uppdrag))
+      .map(uppdrag => uppdrag.roll_kod || "");
+    if (roles.includes("Riksdagsledamot")) return "Riksdagsledamot";
+    return roles.find(role => /ersättare/i.test(role)) || null;
+  }
+
+  // Ersättarna visas efter ledamöterna, nedtonade och märkta med sin roll
+  function isSubstitute(person) {
+    const role = getChamberRole(person);
+    return role !== null && role !== "Riksdagsledamot";
+  }
+
+  // Sökningen jämför med för- och efternamn, utan hänsyn till stora/små bokstäver
+  const query = memberQuery.trim().toLocaleLowerCase("sv");
+  function matchesQuery(person) {
+    if (!query) return true;
+    const name = (person.tilltalsnamn + " " + person.efternamn).toLocaleLowerCase("sv");
+    return name.includes(query);
+  }
+
+  // Partiets plats i riksdagens ordning (V först, SD sist). Partilösa hamnar sist.
+  function getPartyIndex(person) {
+    const index = parties.findIndex(party => party.code === person.parti);
+    return index === -1 ? parties.length : index;
   }
 
   function getAge(person) {
@@ -106,6 +155,7 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   function getSortValue(person) {
     if (sortKey === "age") return getAge(person);
     if (sortKey === "attendance") return getAttendance(person);
+    if (sortKey === "party") return getPartyIndex(person);
     return null;
   }
 
@@ -137,26 +187,23 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     return null;
   }
 
-  const partyMembers = allMembers
-    .filter(person => {
-      const hasCurrentChamberAssignment =
-        getAssignments(person).some(uppdrag =>
-          uppdrag.typ === "kammaruppdrag" &&
-          uppdrag.roll_kod === "Riksdagsledamot" &&
-          (!uppdrag.tom || uppdrag.tom.slice(0, 10) >= today)
-        );
+  // Alla som sitter i kammaren för partiet: ledamöterna och sedan ersättarna
+  const seatedMembers = allMembers.filter(person =>
+    (showsAllParties || person.parti === selectedParty.code) &&
+    getChamberRole(person) !== null
+  );
+  const memberCount = seatedMembers.filter(person => !isSubstitute(person)).length;
+  const substituteCount = seatedMembers.length - memberCount;
 
-      return (
-        (showsAllParties || person.parti === selectedParty.code) &&
-        hasCurrentChamberAssignment
-      );
-    })
-    .sort((a, b) => {
-      if (isPartyLeader(a) && !isPartyLeader(b)) return -1;
-      if (!isPartyLeader(a) && isPartyLeader(b)) return 1;
+  // Partiledarna först, ersättarna sist, oavsett sortering
+  function groupOrder(person) {
+    if (isPartyLeader(person)) return 0;
+    return isSubstitute(person) ? 2 : 1;
+  }
 
-      return compareMembersCB(a, b);
-    });
+  const partyMembers = seatedMembers
+    .filter(matchesQuery)
+    .sort((a, b) => (groupOrder(a) - groupOrder(b)) || compareMembersCB(a, b));
 
   // Samla de fyra senaste unika voteringarna
   const latestVotings = useMemo(() => {
@@ -202,11 +249,25 @@ const PartyPresenter = observer(function PartyPresenter(props) {
 
         return {
           ...voting,
+          // Samma rubrik som i listorna på kontosidan, t.ex. "Förbättrat stöd i skolan"
+          title: getVotingTitle(voting),
           counts,
           total: partyVotes.length
         };
       });
-  }, [allVotes, selectedParty.code]);
+  }, [allVotes, selectedParty.code, props.model.votingDocsArr]);
+
+  // Rubriken från voteringsdokumentet (undertiteln), hittat på riksmöte, beteckning och
+  // förslagspunkt. null om dokumentet inte finns bland de hämtade.
+  function getVotingTitle(voting) {
+    const doc = props.model.votingDocsArr.find(d =>
+      d.rm === voting.rm &&
+      d.beteckning === voting.beteckning &&
+      (Number(d.tempbeteckning) || 0) === (Number(voting.punkt) || 0)
+    );
+    if (!doc) return null;
+    return doc.undertitel || (doc.titel || "").replace(/^Omröstning:\s*/, "") || null;
+  }
 
   console.log("SENASTE VOTERINGAR:", latestVotings);
 
@@ -223,6 +284,8 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       const documentIds = [
         ...new Set(
           latestVotings
+            // Rubriken hämtas bara från dokumentet när den inte redan finns
+            .filter(voting => !voting.title)
             .map(voting => voting.dok_id)
             .filter(Boolean)
         )
@@ -305,7 +368,7 @@ const PartyPresenter = observer(function PartyPresenter(props) {
 
   const votingsWithTitles = latestVotings.map(voting => ({
     ...voting,
-    rubrik: documentTitles[voting.dok_id] || null
+    rubrik: voting.title || documentTitles[voting.dok_id] || null
   }));
 
   // Partiledare, eller båda språkrören för MP, visas som stora kort först
@@ -313,8 +376,14 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     .filter(isPartyLeader)
     .map(person => ({ person, role: getLeaderRole(person) }));
   const otherMembers = partyMembers.filter(person => !isPartyLeader(person));
-  const visibleMembers =
-    initialMemberCount(leaders.length) + extraPages * MEMBERS_PER_PAGE;
+  // Vid sökning visas alla träffar direkt
+  const visibleMembers = query
+    ? otherMembers.length
+    : initialMemberCount(leaders.length) + extraPages * MEMBERS_PER_PAGE;
+
+  // Ersättarna ligger sist i listan, så de syns först när alla ledamöter visas
+  // (eller vid sökning) och står då under en egen rubrik
+  const visibleList = otherMembers.slice(0, visibleMembers);
 
   function onChoosePartyACB(code) {
     navigate(`/party/${code}`);
@@ -345,6 +414,10 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     setSortAscending(!sortAscending);
   }
 
+  function onMemberQueryACB(text) {
+    setMemberQuery(text);
+  }
+
   function onShowMoreACB() {
     setExtraPages(Math.ceil(otherMembers.length / MEMBERS_PER_PAGE));
   }
@@ -358,22 +431,30 @@ const PartyPresenter = observer(function PartyPresenter(props) {
       parties={NAV_PARTIES}
       selectedParty={selectedParty}
       showsAllParties={showsAllParties}
-      sortOptions={SORT_OPTIONS}
+      sortOptions={sortOptions}
+      memberQuery={memberQuery}
+      onMemberQueryACB={onMemberQueryACB}
+      isSubstitute={isSubstitute}
+      getChamberRole={getChamberRole}
       sortKey={sortKey}
       sortAscending={sortAscending}
       onToggleSortDirectionACB={onToggleSortDirectionACB}
       onSortACB={onSortACB}
       getMemberDetail={getMemberDetail}
       leaders={leaders}
-      members={otherMembers.slice(0, visibleMembers)}
-      memberCount={partyMembers.length}
+      members={visibleList.filter(person => !isSubstitute(person))}
+      substitutes={visibleList.filter(isSubstitute)}
+      memberCount={memberCount}
+      substituteCount={substituteCount}
+      membersLoaded={seatedMembers.length > 0}
+      matchCount={query ? partyMembers.length : null}
       hasMoreMembers={otherMembers.length > visibleMembers}
       latestVotings={votingsWithTitles}
       onChoosePartyACB={onChoosePartyACB}
       onChooseMemberACB={onChooseMemberACB}
       onChooseVotingACB={onChooseVotingACB}
       onShowMoreACB={onShowMoreACB}
-      minPagesShown={extraPages===0}
+      minPagesShown={extraPages === 0 || Boolean(query)}
       onShowLessACB={onShowLessACB}
     />
   );

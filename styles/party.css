@@ -180,6 +180,31 @@
   opacity: 0.55;
 }
 
+/* Överst: beteckning och förslagspunkt till vänster, datum till höger */
+.party-voting-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: calc(0.7 * var(--ps));
+  color: var(--muted-text);
+}
+
+/* Rubriken (voteringens undertitel). Alltid plats för tre rader, så att korten
+   (och allt under) inte hoppar när rubrikerna laddas. */
+.party-voting-title {
+  margin: 8px 0 14px;
+  font-size: calc(1.05 * var(--ps));
+  font-weight: 600;
+  line-height: 1.3;
+  min-height: calc(3 * 1.3em);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Sökresultaten i menyn (docSearchBarResultView.jsx) använder de gamla korten:
+   datum uppe till höger, beteckning, förslagspunkt och beskrivning */
 .party-voting-date {
   position: absolute;
   top: 8px;
@@ -187,7 +212,7 @@
   font-size: calc(0.75 * var(--ps));
 }
 
-.party-voting-card h3 {
+.search-results .party-voting-card h3 {
   margin: 14px 0 0;
   font-size: calc(1.4 * var(--ps));
 }
@@ -337,11 +362,38 @@
   gap: 5px;
 }
 
-.party-member-card .party-member-party-logo {
-  width: 1.7em;
-  height: 1.7em;
+/* Partiloggan ovanpå porträttet, i övre vänstra hörnet (sidan för alla partier) */
+.party-member-card {
+  position: relative;
+}
+
+.party-member-card .party-member-party-badge {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(22px, 2vw, 30px);
+  height: clamp(22px, 2vw, 30px);
   border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  font-size: 0.55rem;
+  font-weight: 700;
+}
+
+/* Loggan täcker förkortningen; går den inte att ladda syns förkortningen */
+.party-member-card .party-member-party-badge img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
   object-fit: cover;
+  border-radius: 50%;
+  opacity: 1;
 }
 
 /* Rubriken "Ledamöter" med sorteringen till höger */
@@ -370,6 +422,130 @@
 }
 
 /* "Ordning" ser ut som rullgardinerna men är en knapp som vänder ordningen */
+/* Sökningen bland ledamöterna: förstoringsglaset står till höger om sorteringen och
+   fältet fälls ut åt vänster (samma stil som sökfältet i menyn) */
+.party-member-search {
+  --search-h: 2.2em;
+  display: flex;
+  align-items: center;
+  height: var(--search-h);
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.party-member-search input {
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--text-color);
+  font: inherit;
+  opacity: 0;
+  transition: width 0.3s ease, padding 0.3s ease, opacity 0.2s ease;
+}
+
+.party-member-search input::placeholder {
+  color: var(--calendar-muted-text);
+}
+
+/* Krysset som tömmer fältet: marinblått, som i menyn */
+.party-member-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0.65em;
+  height: 0.65em;
+  cursor: pointer;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1 1l8 8M9 1l-8 8' stroke='%230d1b36' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.party-member-search:hover,
+.party-member-search:focus-within,
+.party-member-search.has-text {
+  border-color: #dcdcdc;
+  background-color: #fafafa;
+}
+
+.party-member-search:focus-within {
+  border-color: #c4c4c4;
+}
+
+/* Fälls ut när man hovrar över förstoringsglaset, som sökfältet i menyn,
+   och stannar utfällt medan man skriver eller har text i det */
+.party-member-search:hover input,
+.party-member-search:focus-within input,
+.party-member-search.has-text input {
+  width: clamp(110px, 14vw, 180px);
+  padding-left: 10px;
+  opacity: 1;
+}
+
+.party-member-search-icon {
+  flex: 0 0 var(--search-h);
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-color);
+  font-size: calc(1.15 * var(--ps));
+  cursor: pointer;
+}
+
+/* "+ 30 ersättare" efter rubriken */
+.party-substitute-count {
+  font-size: calc(0.6 * var(--ps));
+  font-weight: 400;
+  color: var(--muted-text);
+}
+
+.party-members-empty {
+  margin: 8px 0;
+  color: var(--muted-text);
+}
+
+/* Underrubriken "Ersättare" över ersättarnas kort, med en tunn linje ovanför */
+.party-substitutes-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 28px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e2e2;
+  font-size: calc(0.95 * var(--ps));
+
+  span {
+    font-size: calc(0.65 * var(--ps));
+    font-weight: 400;
+    color: var(--muted-text);
+  }
+}
+
+/* Ersättare: lite nedtonade kort (ljusare ruta, streckad kant, blekare porträtt) med rollen under namnet.
+   Partiloggan i hörnet tonas inte ner. */
+.party-member-card.substitute {
+  background-color: #fafafa;
+  border-style: dashed;
+  color: var(--muted-text);
+}
+
+.party-member-card.substitute > img,
+.party-member-card.substitute > .party-member-no-image {
+  opacity: 0.85;
+}
+
+.party-member-card .party-member-role {
+  margin-top: -3px;
+  font-size: calc(0.6 * var(--ps));
+  font-style: italic;
+}
+
 .party-sort-direction {
   border: none;
   background: none;

@@ -16,7 +16,9 @@ export function VotingsDocSummaryView(props){
   if (!props.loaded) return <LoadingView small/>;
 
   return (
-    <div className="votingQuestion">
+    // pending: en ny votering hämtas, texten tonas ner tills den är på plats
+    <div className={props.pending ? "votingQuestion pending" : "votingQuestion"} aria-busy={props.pending || undefined}>
+      {props.kicker && <p className="votingQuestionKicker">{props.kicker}</p>}
       <h1>{props.question}</h1>
       {props.description && <p>{props.description}</p>}
       {props.docLink && (

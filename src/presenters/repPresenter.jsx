@@ -162,12 +162,18 @@ const RepPresenter = observer(function RepPresenter(props) {
 
     const substitute = getSubstitute(current);
     const isMinister = /minister/i.test(person.status || "");
-    if (current.status !== "Ledig" && !substitute && !isMinister) return null;
+    // Talmannen leder kammarens arbete och röstar inte; en ersättare röstar i stället
+    const isSpeaker = getAssignments(person).some(
+      assignment => assignment.typ === "talmansuppdrag" && assignment.roll_kod === "Talman" && isActive(assignment)
+    );
+    if (current.status !== "Ledig" && !substitute && !isMinister && !isSpeaker) return null;
 
     const name = person.tilltalsnamn + " " + person.efternamn;
     const intro = isMinister
       ? name + " är " + person.status.toLowerCase() + " och därför ledig från riksdagen. Statsråd röstar inte."
-      : name + " är ledig från riksdagen.";
+      : isSpeaker
+        ? name + " är riksdagens talman och röstar därför inte."
+        : name + " är ledig från riksdagen.";
 
     // Ersättaren får en länk till sin egen ruta om hen finns i ledamotslistan
     const substitutePerson = substitute && props.model.peopleArr.find(
@@ -185,9 +191,7 @@ const RepPresenter = observer(function RepPresenter(props) {
 
   // Ersättaren vars period gäller i dag, eller null
   function getSubstitute(assignment) {
-    const text = (Array.isArray(assignment.uppgift) ? assignment.uppgift : [assignment.uppgift])
-      .filter(part => typeof part === "string")
-      .join(", ");
+    const text = getTexts(assignment.uppgift).join(", ");
     const periods = [...text.matchAll(/([^,]+?) (\d{4}-\d{2}-\d{2}) - (\d{4}-\d{2}-\d{2})/g)];
     const now = periods.find(match => match[2] <= today && today <= match[3]);
     return now ? now[1].trim() : null;
@@ -223,14 +227,16 @@ const RepPresenter = observer(function RepPresenter(props) {
           assignment.roll_kod !== "Riksdagsledamot"
       )
       .map(assignment => {
-        const assignmentName = Array.isArray(assignment.uppgift)
-          ? assignment.uppgift.join(", ")
-          : assignment.uppgift;
+        // uppgift är text, en lista med text eller ibland tomma objekt (t.ex. talmannens
+        // uppdrag har uppgift [{}]): bara texten används, annars blev det "[object Object]"
+        const assignmentName = getTexts(assignment.uppgift).join(", ");
 
         return {
           role: assignment.roll_kod || "Uppdrag",
           organization:
-            assignmentName || assignment.organ || assignment.organ_kod || ""
+            // "kam" (kammaren) säger inget mer än rollen, t.ex. talmannens uppdrag
+            assignmentName || assignment.organ ||
+            (assignment.organ_kod !== "kam" ? assignment.organ_kod : "") || ""
         };
       });
 
@@ -253,6 +259,8 @@ const RepPresenter = observer(function RepPresenter(props) {
 
     if (isWild) {
       roleTitle = "Politisk vilde";
+    } else if (isCurrentlyMember && person.status === "Talman") {
+      roleTitle = `Talman (${partyName})`;
     } else if (isCurrentlyMember) {
       roleTitle = `${getLeaderRole(person) || (isSubstitute ? "Ersättare" : "Ledamot")} för ${partyName}`;
     } else {
@@ -283,5 +291,11 @@ const RepPresenter = observer(function RepPresenter(props) {
     />
   );
 });
+
+// Bara texten i uppdragets uppgift (text, lista med text eller tomma objekt)
+function getTexts(uppgift) {
+  return (Array.isArray(uppgift) ? uppgift : [uppgift])
+    .filter(part => typeof part === "string" && part.trim() !== "");
+}
 
 export { RepPresenter };

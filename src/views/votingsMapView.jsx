@@ -44,7 +44,13 @@ export function VotingsMapView(props){
 
     return (
       // stale: kartan visar en äldre votering än den valda (den nya gick inte att hämta)
-      <div className={props.stale ? "votingMap stale" : "votingMap"}>
+      // pending: den valda voteringen hämtas fortfarande, den förra visas nedtonad under tiden
+      <div className={"votingMap" + (props.stale ? " stale" : "") + (props.pending ? " pending" : "")} aria-busy={props.pending || undefined}>
+        {props.pending && (
+          <div className="votingMapPending">
+            <LoadingView small/>
+          </div>
+        )}
         <div className="seatFanArea">
           <div className="seatFanRow">
             <div
