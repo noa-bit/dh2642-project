@@ -414,6 +414,9 @@
   display: flex;
   align-items: center;
   gap: 18px;
+  /* Alltid längst till höger, även när raden bryts under rubriken på smala skärmar,
+     så att sökfältet fälls ut från förstoringsglaset åt vänster */
+  margin-left: auto;
   font-size: calc(0.75 * var(--ps));
 
   .votingDropdown {
@@ -423,7 +426,8 @@
 
 /* "Ordning" ser ut som rullgardinerna men är en knapp som vänder ordningen */
 /* Sökningen bland ledamöterna: förstoringsglaset står till höger om sorteringen och
-   fältet fälls ut åt vänster (samma stil som sökfältet i menyn) */
+   fältet fälls ut till höger om glaset, så att glaset och sorteringen flyttas åt
+   vänster (samma stil som sökfältet i menyn) */
 .party-member-search {
   --search-h: 2.2em;
   display: flex;
@@ -479,7 +483,7 @@
 .party-member-search:focus-within input,
 .party-member-search.has-text input {
   width: clamp(110px, 14vw, 180px);
-  padding-left: 10px;
+  padding-right: 10px;
   opacity: 1;
 }
 

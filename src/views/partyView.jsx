@@ -144,8 +144,9 @@ function PartyView(props) {
     );
   }
 
-  // Förstoringsglas till höger om sorteringen. Klick fäller ut ett fält (åt vänster)
-  // där man söker på namn; fältet är utfällt så länge det har fokus eller innehåller text.
+  // Förstoringsglas till höger om sorteringen. Hover eller klick fäller ut ett fält till
+  // höger om glaset; rutan står kvar vid högerkanten, så glaset och sorteringen flyttas
+  // åt vänster. Fältet är utfällt så länge det har fokus eller innehåller text.
   function renderMemberSearch() {
     const hasText = Boolean(props.memberQuery);
 
@@ -155,6 +156,12 @@ function PartyView(props) {
 
     return (
       <div className={"party-member-search" + (hasText ? " has-text" : "")} role="search">
+        <button type="button" className="party-member-search-icon" aria-label="Sök ledamot" onClick={iconClickACB}>
+          <svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2"/>
+            <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+          </svg>
+        </button>
         <input
           type="search"
           placeholder="Sök person"
@@ -164,12 +171,6 @@ function PartyView(props) {
           onChange={event => props.onMemberQueryACB(event.target.value)}
           onKeyDown={event => { if (event.key === "Escape") { props.onMemberQueryACB(""); event.currentTarget.blur(); } }}
         />
-        <button type="button" className="party-member-search-icon" aria-label="Sök ledamot" onClick={iconClickACB}>
-          <svg viewBox="0 0 24 24" width="1.15em" height="1.15em" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2.2"/>
-            <line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
-          </svg>
-        </button>
       </div>
     );
   }
