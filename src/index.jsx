@@ -15,8 +15,3 @@ createRoot(document.getElementById('root')).render(<App model={reactiveModel}/>)
 // Before initialize(): it sets model.ready, which initialize() waits for
 connectToPersistence(reactiveModel);
 reactiveModel.initialize();
-
-
-// For debugging 
-
-window.myModel = reactiveModel;

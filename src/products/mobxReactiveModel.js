@@ -1,4 +1,4 @@
-import { observable, configure, autorun, reaction } from "mobx";
+import { observable } from "mobx";
 
 import {model} from "./parliamentModel.js";
 

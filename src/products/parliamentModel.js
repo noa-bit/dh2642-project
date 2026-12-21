@@ -1,7 +1,7 @@
-import { searchDocumentList, searchVoteList, searchDocument, searchPersonList, searchMemberVotes, searchAllMemberVotes } from "./govSource.js";
+import { searchDocumentList, searchVoteList, searchPersonList, searchMemberVotes, searchAllMemberVotes } from "./govSource.js";
 import { getVoting, getPersonList, getLikes } from "./firestoreSource.js";
 import { resolvePromise } from "./resolvePromise.js";
-import { parseHtmlToJson, todayAsString } from "./utilities.js";
+import { todayAsString } from "./utilities.js";
 import { when, runInAction } from "mobx";
 
 export const model = {
@@ -13,7 +13,6 @@ export const model = {
   // några få datum i december). Sorterat på datum, nyast först.
   docSearchParams: { sok: "", utformat: "json", doktyp: "", sz: "500", sort: "datum", sortorder: "desc"},
   voteSearchParams: { sz: "5000", utformat: "json"},
-  personSearchParams: {utformat: "json", rdlstatus: "tjanst"},
 
   // promise states
   votingDocsPromiseState: {},
@@ -27,7 +26,6 @@ export const model = {
   votingDocsArr: [],
   votesArr: [],
   peopleArr: [],
-  currentDocHtml: "",
   currentDoc: {},
   // dok_id (t.ex. "HE19SoU3p3") för den votering som är vald, sätts direkt vid val
   currentDocId: null,
@@ -129,7 +127,6 @@ export const model = {
 
     // Ve import the data once
     await this.searchForVotingDocs();
-    //await this.searchForPeople();
 
     
     // When we have gotten the votings we alter the date to be the date for the last voting
@@ -317,40 +314,6 @@ export const model = {
       ()=>{
         if(this.votingListPromiseState.data){
           this.setVotesArr(this.votingListPromiseState.data.voteringlista.votering);
-                    
-          console.log(
-            "RÖSTALTERNATIV:",
-            [...new Set(this.votesArr.map(vote => vote.rost))]
-          );
-
-          console.log(
-            "DE FÖRSTA 10 RÖSTPOSTERNA:",
-            this.votesArr.slice(0, 10).map(vote => ({
-              votering_id: vote.votering_id,
-              datum: vote.systemdatum,
-              namn: vote.namn,
-              parti: vote.parti,
-              rost: vote.rost,
-              votering: vote.votering
-            }))
-          );
-
-          const uniqueVotings = [
-            ...new Map(
-              this.votesArr.map(vote => [vote.votering_id, vote])
-            ).values()
-          ];
-
-          console.log(
-            "DE 10 FÖRSTA UNIKA VOTERINGARNA:",
-            uniqueVotings.slice(0, 10).map(vote => ({
-              votering_id: vote.votering_id,
-              datum: vote.systemdatum,
-              beteckning: vote.beteckning,
-              punkt: vote.punkt,
-              avser: vote.avser
-            }))
-          );
         }
       }
     );
@@ -388,16 +351,6 @@ export const model = {
   setVotesArr(arr){
     this.votesArr = [...arr];
   },
-
-  addToVotingsArr(arr){
-    this.votingDocsArr = [...this.votingDocsArr, ...arr];
-  },
-
-  getVotingsArr(){
-    return [...this.votingDocsArr];
-  },
-
-  setCurrentDocHtml(docHtml){ this.currentDocHtml = docHtml; },
 
   setCurrentDoc(doc){ this.currentDoc = doc; },
 
@@ -468,10 +421,6 @@ export const model = {
         this.peopleArr = this.peoplePromiseState.data;
       });
     });
-  },
-
-  getCurrentMembers() {
-    return this.peopleArr;
   },
 
   // Hämtar hur en ledamot har röstat under de angivna riksmötena (en gång per ledamot)

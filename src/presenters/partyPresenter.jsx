@@ -33,7 +33,6 @@ const DEFAULT_SORT = SORT_OPTIONS[0];
 const NAV_PARTIES = [...parties.slice(0, 4), ALL_PARTIES, ...parties.slice(4)];
 
 const PartyPresenter = observer(function PartyPresenter(props) {
-  console.log("PARTYPRESENTER KÖRS!");
 
   const { partyCode } = useParams();
   const navigate = useNavigate();
@@ -93,7 +92,6 @@ const PartyPresenter = observer(function PartyPresenter(props) {
   const today = new Date().toISOString().slice(0, 10);
   const currentYear = Number(today.slice(0, 4));
 
-  console.log("ANTAL RÖSTER I MODELLEN:", allVotes.length);
 
   // På sidan för alla partier visas partiledarna som vanliga kort
   function isPartyLeader(person) {
@@ -269,18 +267,11 @@ const PartyPresenter = observer(function PartyPresenter(props) {
     return doc.undertitel || (doc.titel || "").replace(/^Omröstning:\s*/, "") || null;
   }
 
-  console.log("SENASTE VOTERINGAR:", latestVotings);
-
   // Hämta dokumentrubriker från API:et
   useEffect(() => {
     let cancelled = false;
 
-    console.log("DOKUMENT-EFFECT KÖRS!");
-    console.log("SENASTE VOTERINGAR I EFFECT:", latestVotings);
-
     async function loadDocumentTitles() {
-      console.log("LOAD DOCUMENT TITLES KÖRS!");
-
       const documentIds = [
         ...new Set(
           latestVotings
@@ -291,54 +282,17 @@ const PartyPresenter = observer(function PartyPresenter(props) {
         )
       ];
 
-      console.log("DOKUMENT-ID:N FRÅN VOTERINGAR:", documentIds);
-
       const results = await Promise.all(
         documentIds.map(async id => {
           try {
-            console.log("HÄMTAR DOKUMENT:", id);
-
             const response = await searchDocument(id);
-
-            console.log("API-SVAR FÖR DOKUMENT:", id, response);
-
             const html = response?.dokumentstatus?.dokument?.html;
 
-            console.log("DOKUMENT-HTML:", id, html);
-
             if (!html) {
-              console.warn("INGEN HTML HITTADES FÖR:", id);
               return [id, null];
             }
 
-            // Undersök rubrik-kandidater för dokumentet HE01JuU9
-            if (id === "HE01JuU9") {
-              const doc = new DOMParser().parseFromString(
-                html,
-                "text/html"
-              );
-
-              const candidates = [
-                ...doc.querySelectorAll("h1, h2, h3, h4, p, title")
-              ]
-                .map(element => ({
-                  tag: element.tagName,
-                  className: element.className,
-                  text: element.textContent.trim()
-                }))
-                .filter(element => element.text.length > 0)
-                .slice(0, 40);
-
-              console.log(
-                "RUBRIK-KANDIDATER:",
-                JSON.stringify(candidates, null, 2)
-              );
-            }
-
             const document = parseHtmlToJson(html);
-
-            console.log("PARSAT DOKUMENT:", id, document);
-
             return [id, document?.rubrik || null];
 
           } catch (error) {
@@ -348,8 +302,6 @@ const PartyPresenter = observer(function PartyPresenter(props) {
         })
       );
 
-      console.log("HÄMTADE DOKUMENTRUBRIKER:", results);
-
       if (!cancelled) {
         setDocumentTitles(Object.fromEntries(results));
       }
@@ -357,8 +309,6 @@ const PartyPresenter = observer(function PartyPresenter(props) {
 
     if (latestVotings.length > 0) {
       loadDocumentTitles();
-    } else {
-      console.log("INGA VOTERINGAR ATT HÄMTA DOKUMENT FÖR ÄNNU.");
     }
 
     return () => {

@@ -58,7 +58,6 @@ export function DocSearchBarResult (props){
   }
 
   function onChooseDocumentACB(id, date){
-    console.log("I ResultV, " + date)
     props.onChooseDocumentACB(id, date);
   }
 

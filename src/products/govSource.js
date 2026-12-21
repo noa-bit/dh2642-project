@@ -33,26 +33,17 @@ function fetchWithRetry(url, attempt = 1){
 
 
 export function searchDocumentList(searchParams){
-
-  // For debuging 
-  console.log( DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString());
-
   return fetchWithRetry(DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 }
 
 export function searchVoteList(searchParams){
-  console.log( VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString());
-
   return fetchWithRetry(VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 
 }
 
 export function searchDocument(doc_name){
-  
-  console.log( DOC_URL + doc_name + ".json");
-
   return fetchWithRetry(DOC_URL + doc_name + ".json")
     .catch(errorACB);
   
@@ -77,12 +68,6 @@ export function searchAllMemberVotes(riksmoten) {
 }
 
 export function searchPersonList(searchParams) {
-
-  console.log(
-    PERSON_LIST_URL + "?" +
-    new URLSearchParams(searchParams).toString()
-  );
-
   return fetchWithRetry(
     PERSON_LIST_URL + "?" +
     new URLSearchParams(searchParams).toString()

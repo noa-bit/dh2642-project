@@ -9,7 +9,6 @@ export const VotingsMapPresenter = observer(
   function VotingsMapPresenter(props){
     // Bara riktiga voteringar: tom lista tills en votering har laddats
     const members = props.currentDoc?.ledamoter || [];
-    console.log("LEDAMÖTER I VOTERINGEN:", members.slice(0, 3));
     const loaded = members.length > 0;
 
     const navigate = useNavigate();
