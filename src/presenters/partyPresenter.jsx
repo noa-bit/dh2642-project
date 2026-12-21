@@ -3,9 +3,9 @@ import { observer } from "mobx-react-lite";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import { PartyView } from "../views/partyView.jsx";
-import { searchDocument } from "../products/govSource.js";
-import { parseHtmlToJson, currentTermRiksmoten } from "../products/utilities.js";
-import { parties, ALL_PARTIES, getAssignments, getLeaderRole } from "../products/parties.js";
+import { searchDocument } from "../products/govSourceService.js";
+import { parseHtmlToJson, currentTermRiksmoten } from "../products/utilitiesModel.js";
+import { parties, ALL_PARTIES, getAssignments, getLeaderRole } from "../products/partiesModel.js";
 
 // Antal ledamöter som visas från början och per klick på "visa mer"
 // Rutnätet har 6 kolumner och varje ledarkort tar 2x2 rutor. Från början visas

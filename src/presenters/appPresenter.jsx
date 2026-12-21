@@ -2,12 +2,12 @@
 import { observer } from "mobx-react-lite";
 import { createHashRouter, RouterProvider, Outlet } from "react-router-dom";
 
-import { MainPresenter } from "../presenters/mainPresenter.jsx";
-import { PartyPresenter } from "../presenters/partyPresenter.jsx";
-import { RepPresenter } from "../presenters/repPresenter.jsx";
-import { MenuPresenter } from "../presenters/menuPresenter.jsx";
-import { LoadingPresenter } from "../presenters/loadingPresenter.jsx";
-import { AuthPresenter } from "../presenters/authPresenter.jsx";
+import { MainPresenter } from "./mainPresenter.jsx";
+import { PartyPresenter } from "./partyPresenter.jsx";
+import { RepPresenter } from "./repPresenter.jsx";
+import { MenuPresenter } from "./menuPresenter.jsx";
+import { LoadingPresenter } from "./loadingPresenter.jsx";
+import { AuthPresenter } from "./authPresenter.jsx";
 
 const App = observer(function AppRoot(props) {
   function makeRouter(model) {

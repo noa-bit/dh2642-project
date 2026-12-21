@@ -1,7 +1,7 @@
-import { searchDocumentList, searchVoteList, searchPersonList, searchMemberVotes, searchAllMemberVotes } from "./govSource.js";
-import { getVoting, getPersonList, getLikes } from "./firestoreSource.js";
-import { resolvePromise } from "./resolvePromise.js";
-import { todayAsString } from "./utilities.js";
+import { searchDocumentList, searchVoteList, searchPersonList, searchMemberVotes, searchAllMemberVotes } from "./govSourceService.js";
+import { getVoting, getPersonList, getLikes } from "./firestoreService.js";
+import { resolvePromise } from "./resolvePromiseModel.js";
+import { todayAsString } from "./utilitiesModel.js";
 import { when, runInAction } from "mobx";
 
 export const model = {

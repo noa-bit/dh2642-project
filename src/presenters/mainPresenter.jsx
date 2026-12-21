@@ -5,7 +5,7 @@ import { VotingsMapPresenter } from "../presenters/votingsMapPresenter.jsx";
 import { TimelinePresenter } from "../presenters/timelinePresenter.jsx";
 import { BackButtonView } from "../views/backButtonView.jsx";
 import { useLocation, useNavigate } from "react-router-dom";
-import { findParty, ALL_PARTIES } from "../products/parties.js";
+import { findParty, ALL_PARTIES } from "../products/partiesModel.js";
 import "/style.css";
 
 export const MainPresenter = observer(

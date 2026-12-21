@@ -1,10 +1,10 @@
 import { createRoot } from "react-dom/client";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import "../style.css";
-import { App } from "./app/app.jsx";
+import { App } from "./presenters/appPresenter.jsx";
 import { reactiveModel } from "./products/mobxReactiveModel.js";
 import { connectToPersistence } from "./products/userPersistence.js";
-import { app } from "./products/firebaseConfig.js";
+import { app } from "./products/firebaseService.js";
 
 onAuthStateChanged(getAuth(app), (user) => {
   reactiveModel.setLoggedIn(Boolean(user));

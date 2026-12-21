@@ -2,7 +2,7 @@ import { observer } from "mobx-react-lite";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 import { RepView } from "../views/repView.jsx";
-import { findParty, getLeaderRole } from "../products/parties.js";
+import { findParty, getLeaderRole } from "../products/partiesModel.js";
 
 const RepPresenter = observer(function RepPresenter(props) {
   const [searchParams] = useSearchParams();

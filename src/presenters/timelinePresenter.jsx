@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { TimelineView } from "../views/timelineView.jsx";
 import { MonthCalendarView } from "../views/monthCalendarView.jsx";
 import { VotingSelectorView } from "../views/votingSelectorView.jsx";
-import { parties } from "../products/parties.js";
-import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
+import { parties } from "../products/partiesModel.js";
+import { VOTE_OPTIONS, getConstituencies } from "../products/utilitiesModel.js";
 
 
 // "Partiet" för ledamöter utan parti, i partifiltret

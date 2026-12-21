@@ -1,7 +1,7 @@
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { reaction, runInAction } from "mobx";
-import { auth, db } from "./firebaseConfig.js";
+import { auth, db } from "./firebaseService.js";
 
 // What is saved. Arrays are copied so Firestore gets plain arrays, not MobX proxies.
 function modelToPersistence(model) {

@@ -1,4 +1,4 @@
-import { app, db } from "./firebaseConfig.js";
+import { app, db } from "./firebaseService.js";
 
 import {
   doc,

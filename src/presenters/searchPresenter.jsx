@@ -2,8 +2,8 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { DocSearchBarView } from "../views/docSearchBarView.jsx";
-import { DocSearchBarResult } from "../views/docSearchBarResultView.jsx";
-import { getRiksdagenSearchLink } from "../products/utilities.js";
+import { DocSearchBarResultView } from "../views/docSearchBarResultView.jsx";
+import { getRiksdagenSearchLink } from "../products/utilitiesModel.js";
 
 // Sökfältet i menyn (se menuPresenter.jsx). Fältet fälls ut när man hovrar över
 // förstoringsglaset (eller klickar, på pekskärm) och fälls ihop när musen lämnar det,
@@ -58,7 +58,7 @@ const SearchPresenter = observer(function SearchPresenter(props) {
       </div>
       {resultsOpen && query && (
         <div className="search-panel" aria-label="Sökresultat">
-          <DocSearchBarResult
+          <DocSearchBarResultView
             resultArr={props.model.docSearchBarSearchVotingDocsArr}
             onChooseDocumentACB={onChooseDocumentACB}
             triedToSearch={true}
