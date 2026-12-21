@@ -338,10 +338,14 @@ export const model = {
       this.likesForDocPromiseState,
       () => {
         if (this.likesForDocPromiseState.data) {
-          this.likesForDoc = this.likesForDocPromiseState.data;
+          this.setLikesForDoc(this.likesForDocPromiseState.data);
         }
       }
     );
+  },
+
+  setLikesForDoc(arr){
+    this.likesForDoc = [...arr];
   },
 
   setVotingDocsArr(arr){
