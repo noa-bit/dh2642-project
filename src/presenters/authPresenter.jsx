@@ -3,7 +3,7 @@ import { observer } from "mobx-react-lite";
 import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AuthView } from "../views/authView.jsx";
-import { getUserLikedDocs } from "../products/firestoreSource.js";
+import { getUserLikedDocs } from "../products/firestoreService.js";
 import {
   registerUser,
   loginUser,

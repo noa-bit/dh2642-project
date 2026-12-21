@@ -1,7 +1,7 @@
 import { observer } from "mobx-react-lite";
 import { VotingsDocSummaryView } from "../views/votingsDocSummaryView.jsx";
-import { getRiksdagenSearchLink, countVotes } from "../products/utilities.js";
-import { findParty } from "../products/parties.js";
+import { getRiksdagenSearchLink, countVotes } from "../products/utilitiesModel.js";
+import { findParty } from "../products/partiesModel.js";
 
 export const VotingsDocSummaryPresenter = observer(
   function VotingsDocSummaryPresenter(props){
