@@ -1,5 +1,5 @@
-import { votingsType } from "./types/votings.js";
-import { personListType } from "./types/personList.js";
+import { votingsType } from "./types/votingsService.js";
+import { personListType } from "./types/personListService.js";
 // will add more types later
 
 const types = { votings: votingsType, personList: personListType }; // will add more types later
