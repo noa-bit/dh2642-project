@@ -6,15 +6,16 @@
         "serve": "vite preview"
     },
     "devDependencies": {
-        "vite": "latest",
-        "@vitejs/plugin-react": "latest"
+        "@vitejs/plugin-react": "latest",
+        "vite": "latest"
     },
     "dependencies": {
-      "firebase": "latest",
-      "mobx": "latest",
-      "mobx-react-lite": "latest",
-      "react": "latest",
-     "react-dom": "latest",
-  "react-router-dom": "latest"
+        "firebase": "latest",
+        "mobx": "latest",
+        "mobx-react-lite": "latest",
+        "react": "latest",
+        "react-day-picker": "^10.0.3",
+        "react-dom": "latest",
+        "react-router-dom": "latest"
     }
 }

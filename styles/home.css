@@ -190,53 +190,111 @@
   font-size: var(--home-text);
 }
 
-.monthCalendarHeader{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+/* Innehållet är DayPicker (react-day-picker, se monthCalendarView.jsx). Dess egen stil
+   (react-day-picker/style.css) anpassas här till samma utseende som resten av startsidan:
+   grå rutor med raka hörn, fet vald dag och en punkt under dagar med voteringar. */
+.monthCalendar .rdp-root{
+  --rdp-accent-color: var(--text-color);
+  --rdp-accent-background-color: var(--calendar-box-selected);
+  --rdp-day-width: calc((var(--home-text) * 17) / 7);
+  --rdp-day-height: calc((var(--home-text) * 17) / 7);
+  --rdp-day_button-width: calc(100% - 2px);
+  --rdp-day_button-height: calc(100% - 2px);
+  --rdp-day_button-border: none;
+  --rdp-day_button-border-radius: var(--radius);
+  --rdp-selected-border: none;
+  --rdp-disabled-opacity: 1;
+  --rdp-nav-height: calc(var(--home-text) * 2);
+  --rdp-nav_button-width: calc(var(--home-text) * 1.6);
+  --rdp-nav_button-height: calc(var(--home-text) * 1.6);
+  --rdp-nav_button-disabled-opacity: 1;
+  --rdp-weekday-opacity: 1;
+  --rdp-weekday-padding: 0 0 0.3em;
+  font-size: var(--home-text);
+}
+
+.monthCalendar .rdp-months,
+.monthCalendar .rdp-month,
+.monthCalendar .rdp-month_grid{
+  width: 100%;
+  max-width: none;
+}
+
+/* Månaden i mitten, pilarna på var sin sida (navLayout="around") */
+.monthCalendar .rdp-month_caption{
   margin-bottom: 0.6em;
+  font-size: inherit;
 }
 
-.monthCalendarGrid{
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 2px;
+.monthCalendar .rdp-caption_label{
+  font-weight: 700;
 }
 
-.monthCalendarWeekday{
-  padding-bottom: 0.3em;
+.monthCalendar .rdp-button_previous,
+.monthCalendar .rdp-button_next{
+  padding: 3px 6px;
+  border-radius: 0;
+  color: var(--text-color);
+}
+
+.monthCalendar .rdp-button_previous:disabled,
+.monthCalendar .rdp-button_next:disabled,
+.monthCalendar .rdp-button_previous[aria-disabled="true"],
+.monthCalendar .rdp-button_next[aria-disabled="true"]{
+  color: var(--calendar-disabled);
+}
+
+.monthCalendarArrow{
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.monthCalendar .rdp-weekday{
   color: var(--calendar-muted-text);
   font-size: 0.75em;
-  text-align: center;
+  font-weight: 400;
+  text-transform: lowercase;
 }
 
-.monthCalendarDay{
+.monthCalendar .rdp-day{
+  padding: 1px;
+}
+
+.monthCalendar .rdp-day_button{
   position: relative;
-  aspect-ratio: 1;
-  padding: 0 0 0.3em;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
-  font: inherit;
-  cursor: pointer;
+  padding-bottom: 0.3em;
 }
 
-.monthCalendarDay:disabled{
+/* Dagar utan voteringar: grå och går inte att välja */
+.monthCalendar .rdp-disabled .rdp-day_button{
   color: var(--calendar-muted-text);
   cursor: default;
 }
 
-.monthCalendarDay:not(:disabled):hover{
+.monthCalendar .rdp-day:not(.rdp-disabled) .rdp-day_button:hover{
   background-color: var(--calendar-box-hover);
 }
 
-.monthCalendarDay.selected{
+.monthCalendar .rdp-selected{
+  font-size: inherit;
+}
+
+.monthCalendar .rdp-selected .rdp-day_button{
   background-color: var(--calendar-box-selected);
   font-weight: 700;
 }
 
+/* Dagens datum markeras inte särskilt (bara dagar med voteringar spelar roll) */
+.monthCalendar .rdp-today:not(.rdp-outside){
+  color: inherit;
+}
+
 /* Punkten: dagen har haft omröstning */
-.monthCalendarDot{
+.monthCalendar .hasVoting .rdp-day_button::after{
+  content: "";
   position: absolute;
   bottom: 12%;
   left: 50%;
