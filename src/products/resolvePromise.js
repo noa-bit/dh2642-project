@@ -1,16 +1,4 @@
 export function resolvePromise(promise, promiseState, callback = ()=>{}){
-  /*
-    console.log("promiseState:", promiseState);
-  console.log("is object:", typeof promiseState);
-  console.log("frozen:", Object.isFrozen(promiseState));
-  console.log("promise descriptor:",
-    Object.getOwnPropertyDescriptor(promiseState, "promise")
-  );
-  */
-
-
-
-
   promiseState.promise = promise;
   promiseState.data = null;
   promiseState.error= null;
