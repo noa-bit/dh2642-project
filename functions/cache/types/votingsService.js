@@ -1,6 +1,6 @@
 // The votings type: how to fetch one voting and what to store.
 
-import { getDocument, getVoteRows } from "../../riksdagen/client.js";
+import { getDocument, getVoteRows } from "../../riksdagen/riksdagenService.js";
 
 const SCHEMA_VERSION = 2;   // raise when the stored shape changes → old records get re-fetched
 const MAX_ID_LENGTH = 32;
