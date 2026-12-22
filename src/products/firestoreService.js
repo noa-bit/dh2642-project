@@ -1,12 +1,10 @@
-import { app, db } from "./firebaseConfig.js";
+import { app, db } from "./firebaseService.js";
 
 import {
   doc,
   getDoc,
   getDocs,
-  deleteDoc,
   collection,
-  setDoc,
   serverTimestamp,
   writeBatch,
   arrayUnion,
@@ -23,7 +21,6 @@ import {
 import { getAuth } from "firebase/auth";
 
 
-//const db = getFirestore(app);
 const functions = getFunctions(app, "europe-west1");
 
 // Local testing against the emulators: VITE_USE_EMULATORS=true npm run dev

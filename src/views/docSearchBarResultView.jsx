@@ -1,6 +1,6 @@
 import { LoadingView } from "./loadingView.jsx";
 
-export function DocSearchBarResult (props){
+export function DocSearchBarResultView(props){
 
   return (
     <div className="search-results">
@@ -58,7 +58,6 @@ export function DocSearchBarResult (props){
   }
 
   function onChooseDocumentACB(id, date){
-    console.log("I ResultV, " + date)
     props.onChooseDocumentACB(id, date);
   }
 

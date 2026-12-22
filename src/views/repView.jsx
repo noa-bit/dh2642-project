@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { portraitErrorACB } from "./portraitFallback.js";
+import { portraitErrorACB } from "./portraitFallbackView.js";
 import { LoadingView } from "./loadingView.jsx";
 
 function RepView(props) {

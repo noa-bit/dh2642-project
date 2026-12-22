@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { TimelineView } from "../views/timelineView.jsx";
 import { MonthCalendarView } from "../views/monthCalendarView.jsx";
 import { VotingSelectorView } from "../views/votingSelectorView.jsx";
-import { parties } from "../products/parties.js";
-import { VOTE_OPTIONS, getConstituencies } from "../products/utilities.js";
+import { parties } from "../products/partiesModel.js";
+import { VOTE_OPTIONS, getConstituencies } from "../products/utilitiesModel.js";
 
 
 // "Partiet" för ledamöter utan parti, i partifiltret
@@ -53,10 +53,9 @@ export const TimelinePresenter = observer(
               month={calendarMonth}
               votingDates={dates}
               selectedDate={props.model.selectedDate}
-              hasPreviousMonth={calendarMonth > dates[0].slice(0, 7)}
-              hasNextMonth={calendarMonth < dates[dates.length - 1].slice(0, 7)}
-              onPreviousMonthACB={onPreviousMonthACB}
-              onNextMonthACB={onNextMonthACB}
+              firstMonth={dates[0].slice(0, 7)}
+              lastMonth={dates[dates.length - 1].slice(0, 7)}
+              onMonthChangeACB={onMonthChangeACB}
               onSelectDateACB={onSelectDateACB}/>
           )}
         </TimelineView>
@@ -141,11 +140,9 @@ export const TimelinePresenter = observer(
     function onToggleCalendarACB(){
       setCalendarMonth(calendarOpen ? null : props.model.selectedDate.slice(0, 7));
     }
-    function onPreviousMonthACB(){
-      setCalendarMonth(moveMonth(calendarMonth, -1));
-    }
-    function onNextMonthACB(){
-      setCalendarMonth(moveMonth(calendarMonth, 1));
+    // Kalendern (DayPicker) bläddrade till en annan månad ("2026-11")
+    function onMonthChangeACB(month){
+      setCalendarMonth(month);
     }
 
     // Stänger kalendern vid klick utanför den eller med Escape
@@ -167,10 +164,3 @@ export const TimelinePresenter = observer(
     }
   }
 );
-
-// "2026-12" och 1 ger "2027-01"
-function moveMonth(month, steps){
-  const [year, number] = month.split("-").map(Number);
-  const date = new Date(year, number - 1 + steps, 1);
-  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
-}

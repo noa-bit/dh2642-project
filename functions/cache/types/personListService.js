@@ -1,4 +1,4 @@
-import { getPersonList } from "../../riksdagen/client.js";
+import { getPersonList } from "../../riksdagen/riksdagenService.js";
 
 const SCHEMA_VERSION = 1;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;   // re-fetched when older than a day

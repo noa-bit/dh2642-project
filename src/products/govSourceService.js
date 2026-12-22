@@ -1,11 +1,8 @@
-
-import { PROXY_URL } from "./apiConfig.js";
-
-const DOC_LIST_URL = PROXY_URL + "dokumentlista/";
-const DOC_URL = PROXY_URL + "dokument/";
-const VOTE_URL = PROXY_URL + "voteringlista/";
-const PERSON_LIST_URL = PROXY_URL + "personlista/";
-
+const RIKSDAGEN_URL = "https://data.riksdagen.se/"
+const DOC_LIST_URL = RIKSDAGEN_URL + "dokumentlista/";
+const DOC_URL = RIKSDAGEN_URL + "dokument/";
+const VOTE_URL = RIKSDAGEN_URL + "voteringlista/";
+const PERSON_LIST_URL = RIKSDAGEN_URL + "personlista/";
 
 function respToJsonACB(resp){ 
   if(!resp.ok){
@@ -33,26 +30,17 @@ function fetchWithRetry(url, attempt = 1){
 
 
 export function searchDocumentList(searchParams){
-
-  // For debuging 
-  console.log( DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString());
-
   return fetchWithRetry(DOC_LIST_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 }
 
 export function searchVoteList(searchParams){
-  console.log( VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString());
-
   return fetchWithRetry(VOTE_URL + "?" + (new URLSearchParams(searchParams)).toString())
     .catch(errorACB);
 
 }
 
 export function searchDocument(doc_name){
-  
-  console.log( DOC_URL + doc_name + ".json");
-
   return fetchWithRetry(DOC_URL + doc_name + ".json")
     .catch(errorACB);
   
@@ -77,12 +65,6 @@ export function searchAllMemberVotes(riksmoten) {
 }
 
 export function searchPersonList(searchParams) {
-
-  console.log(
-    PERSON_LIST_URL + "?" +
-    new URLSearchParams(searchParams).toString()
-  );
-
   return fetchWithRetry(
     PERSON_LIST_URL + "?" +
     new URLSearchParams(searchParams).toString()

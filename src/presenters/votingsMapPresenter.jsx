@@ -2,14 +2,13 @@ import { observer } from "mobx-react-lite";
 import { useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { VotingsMapView } from "../views/votingsMapView.jsx";
-import { parties, findParty } from "../products/parties.js";
-import { getVoteCategory, getConstituencyIndex } from "../products/utilities.js";
+import { parties, findParty } from "../products/partiesModel.js";
+import { getVoteCategory, getConstituencyIndex } from "../products/utilitiesModel.js";
 
 export const VotingsMapPresenter = observer(
   function VotingsMapPresenter(props){
     // Bara riktiga voteringar: tom lista tills en votering har laddats
     const members = props.currentDoc?.ledamoter || [];
-    console.log("LEDAMÖTER I VOTERINGEN:", members.slice(0, 3));
     const loaded = members.length > 0;
 
     const navigate = useNavigate();

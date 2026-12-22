@@ -1,4 +1,4 @@
-import { fanLayout, partyFanLayout } from "../fanLayout.js";
+import { fanLayout, partyFanLayout } from "./fanLayoutView.js";
 import { LoadingView } from "./loadingView.jsx";
 import { PartyAreasView } from "./partyAreasView.jsx";
 

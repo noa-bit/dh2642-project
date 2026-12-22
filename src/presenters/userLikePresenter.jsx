@@ -1,6 +1,6 @@
 import { observer } from "mobx-react-lite";
 import { UserLikeView } from "../views/userLikeView.jsx";
-import { castUserLike, removeUserLike } from "../products/firestoreSource.js";
+import { castUserLike, removeUserLike } from "../products/firestoreService.js";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 

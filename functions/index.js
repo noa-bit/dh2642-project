@@ -1,8 +1,8 @@
 // functions/index.js
 import { setGlobalOptions } from "firebase-functions";
 import { onCall, HttpsError } from "firebase-functions/https";
-import { getType } from "./cache/registry.js";
-import { getOrFetch } from "./cache/engine.js";
+import { getType } from "./cache/cacheRegistryService.js";
+import { getOrFetch } from "./cache/cacheService.js";
 
 setGlobalOptions({ region: "europe-west1", maxInstances: 10 });
 

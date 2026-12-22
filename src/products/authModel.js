@@ -9,7 +9,7 @@ import {
   deleteUser
 } from "firebase/auth";
 
-import { auth } from "./firebaseConfig.js";
+import { auth } from "./firebaseService.js";
 
 function isGmailAddress(email) {
   return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email.trim());

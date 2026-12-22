@@ -1,4 +1,4 @@
-import { portraitErrorACB } from "./portraitFallback.js";
+import { portraitErrorACB } from "./portraitFallbackView.js";
 import { LoadingView } from "./loadingView.jsx";
 
 function PartyView(props) {
