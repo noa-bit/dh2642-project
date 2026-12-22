@@ -7,6 +7,7 @@ import { getUserLikedDocs } from "../products/firestoreService.js";
 import {
   registerUser,
   loginUser,
+  loginWithGoogle,
   logoutUser,
   observeAuthState,
   authCurrentUser
@@ -26,7 +27,7 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
   // Lyssna på ändringar i Firebase Authentication.
   useEffect(() => {
-    const unsubscribe = observeAuthState((currentUser) => {
+    const unsubscribe = observeAuthState(async (currentUser) => {
       if (!currentUser) {
         setUser(null);
         setLikedDocs(null);
@@ -35,22 +36,23 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
         return;
       }
 
-      // Kontrollera aktuell verifieringsstatus.
-      currentUser.reload().then(() => {
+      try {
+        await currentUser.reload();
+
         if (currentUser.emailVerified) {
           setUser(currentUser);
           props.model.setLoggedIn(true);
         } else {
           setUser(null);
           props.model.setLoggedIn(false);
+          await logoutUser();
         }
-
-        setAuthReady(true);
-      }).catch(() => {
+      } catch (error) {
         setUser(null);
         props.model.setLoggedIn(false);
-        setAuthReady(true);
-      });
+      }
+
+      setAuthReady(true);
     });
 
     return unsubscribe;
@@ -185,7 +187,7 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
         setPassword("");
         setError(
-          "Ett verifieringsmejl har skickats till din Gmail-adress. Klicka på länken innan du loggar in."
+          "Ett verifieringsmejl har skickats till din e-postadress. Klicka på länken innan du loggar in."
         );
         setMode("login");
         return;
@@ -194,6 +196,23 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
       await loginUser(email, password);
 
       setPassword("");
+      props.model.setLoggedIn(true);
+      navigate(location.state?.from || "/", { replace: true });
+    } catch (firebaseError) {
+      setError(getAuthErrorMessage(firebaseError));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Logga in med Google.
+  async function onGoogleLoginACB() {
+    setError("");
+    setLoading(true);
+
+    try {
+      await loginWithGoogle();
+
       props.model.setLoggedIn(true);
       navigate(location.state?.from || "/", { replace: true });
     } catch (firebaseError) {
@@ -232,6 +251,7 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
       onPasswordChangeACB={onPasswordChangeACB}
       onSwitchModeACB={onSwitchModeACB}
       onSubmitACB={onSubmitACB}
+      onGoogleLoginACB={onGoogleLoginACB}
       onLogoutACB={onLogoutACB}
       upVoted={likedDocs ? getVotingItems(likedDocs.liked, "up") : null}
       downVoted={likedDocs ? getVotingItems(likedDocs.disliked, "down") : null}
@@ -243,7 +263,6 @@ export const AuthPresenter = observer(function AuthPresenter(props) {
 
 function getAuthErrorMessage(firebaseError) {
   if (
-    firebaseError.message?.includes("Endast Gmail-adresser") ||
     firebaseError.message?.includes("Du måste verifiera din e-postadress")
   ) {
     return firebaseError.message;
@@ -272,7 +291,16 @@ function getAuthErrorMessage(firebaseError) {
     case "auth/network-request-failed":
       return "Nätverksfel. Kontrollera din internetanslutning.";
 
+    case "auth/popup-closed-by-user":
+      return "Google-inloggningen avbröts.";
+
+    case "auth/popup-blocked":
+      return "Webbläsaren blockerade inloggningsfönstret. Tillåt popup-fönster och försök igen.";
+
+    case "auth/account-exists-with-different-credential":
+      return "Det finns redan ett konto med denna e-postadress via en annan inloggningsmetod.";
+
     default:
-      return "Något gick fel. Försök igen.";
+      return firebaseError.message || "Något gick fel. Försök igen.";
   }
 }

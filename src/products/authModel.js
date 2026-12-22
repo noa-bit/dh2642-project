@@ -5,22 +5,17 @@ import {
   signOut,
   onAuthStateChanged,
   sendEmailVerification,
+  GoogleAuthProvider,
+  signInWithPopup,
   reload,
   deleteUser
 } from "firebase/auth";
 
 import { auth } from "./firebaseService.js";
 
-function isGmailAddress(email) {
-  return /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email.trim());
-}
-
+// Registrera konto med valfri giltig e-postadress
 export async function registerUser(email, password) {
   const cleanEmail = email.trim();
-
-  if (!isGmailAddress(cleanEmail)) {
-    throw new Error("Endast Gmail-adresser (@gmail.com) tillåts.");
-  }
 
   const userCredential = await createUserWithEmailAndPassword(
     auth,
@@ -30,23 +25,24 @@ export async function registerUser(email, password) {
 
   try {
     await sendEmailVerification(userCredential.user);
+    await signOut(auth);
     return userCredential;
   } catch (error) {
-    await deleteUser(userCredential.user);
+    // Ta bort kontot om verifieringsmejlet inte kunde skickas.
+    try {
+      await deleteUser(userCredential.user);
+    } catch (deleteError) {
+      await signOut(auth);
+    }
     throw error;
   }
 }
 
+// Logga in med e-post och lösenord
 export async function loginUser(email, password) {
-  const cleanEmail = email.trim();
-
-  if (!isGmailAddress(cleanEmail)) {
-    throw new Error("Endast Gmail-adresser (@gmail.com) tillåts.");
-  }
-
   const userCredential = await signInWithEmailAndPassword(
     auth,
-    cleanEmail,
+    email.trim(),
     password
   );
 
@@ -62,14 +58,23 @@ export async function loginUser(email, password) {
   return userCredential;
 }
 
+// Logga in med Google
+export async function loginWithGoogle() {
+  const provider = new GoogleAuthProvider();
+  return signInWithPopup(auth, provider);
+}
+
+// Logga ut
 export function logoutUser() {
   return signOut(auth);
 }
 
+// Lyssna på ändringar i Firebase Authentication
 export function observeAuthState(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
+// Hämta aktuell användare
 export function authCurrentUser() {
   return auth.currentUser;
 }
