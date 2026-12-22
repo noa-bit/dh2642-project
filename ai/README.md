@@ -17,6 +17,7 @@ We did not use any project-level AI configuration such as `CLAUDE.md`, `.claude/
 - **Claude Code** (Anthropic, Claude Opus models), run in the VS Code extension. Ebba used it as a coding assistant for front end work. It read and edited files in the repo, ran `vite build`, and tested pages in headless Chrome.
 - **Duck.ai** (GPT model). Leo used it for help with data parsing (see `logs/leo-ai-help.md`).
 - **Claude API** (Haiku). This was only planned, not used: it would have generated voting summaries inside the app (see `logs/noa-llm-plan.md`). The app does not call any AI at runtime.
+- **ChatGPT**. Erik used this for to rework code, ask for explanations, and generate some functions for the model
 
 <!-- TODO Erik / Noa / Leo: add any other tools you used (ChatGPT, Copilot, etc.). -->
 
@@ -41,6 +42,26 @@ We did not use any project-level AI configuration such as `CLAUDE.md`, `.claude/
 - Deciding which features to build and how the app should behave.
 - The user consultation and its interpretation.
 - Integration decisions with the rest of the group, and all commits and merges.
+
+### Erik (fullstack, MVPs)
+
+**Done with AI help:** (not only done through AI)
+- The Riksdag API: Retrieved information about members of parliament, political parties, constituencies, assignments, and votes.
+- Parliamentary Images: Connected profile pictures to members of parliament and investigated how to retrieve images of former members.
+- Voting Maps: Visualized how members vote and enabled users to click on a member to open their profile.
+- Member Profiles: Displayed information about current and former members, including party affiliation and political assignments.
+- Party Filtering: Filtered members by political party and ensured that only active members appear in the party view.
+- Calendar and Timeline: Developed the calendar functionality and solved layout issues involving pop-up windows and CSS.
+- Firebase and User Accounts: Implemented account registration, email verification, login, Google authentication, and logout.
+- Saved Votes: Added functionality for users to save and view their upvoted and downvoted parliamentary votes.
+- Technology and Debugging: Worked with React, MobX, React Router, Vite, and the installation of external packages.
+
+**Done without AI:**
+- All foundational work on MVPs
+- Deciding which features to build and how the app should behave.
+- The user consultation and its interpretation.
+- Integration decisions with the rest of the group, and all commits and merges.
+
 
 <!-- TODO Erik, Leo, Noa: describe your own use, e.g. model/API code, Firebase cache, auth, persistence. -->
 
