@@ -50,8 +50,6 @@ We also saved some notes from working with AI:
 - Deciding what to build, and running and interpreting the user consultation.
 - Integrating his work with the rest of the group's.
 
-> **TODO Erik:** say what ChatGPT actually did, with one or two examples, and which model you used.
-
 ### Leo (API)
 
 **With AI:**
