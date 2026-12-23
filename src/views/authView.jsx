@@ -1,22 +1,34 @@
+
 // Samma tunna pil som gilla/ogilla och filtren på startsidan
 function renderArrow(direction) {
-  return <span className={"accountArrow " + direction} aria-hidden="true"/>;
+  return (
+    <span
+      className={"accountArrow " + direction}
+      aria-hidden="true"
+    />
+  );
 }
 
-// Inloggad: rubriken "Mitt konto" och de upp- och nedröstade voteringarna i två
-// kolumner bredvid varandra. Utloggad: ett grått kort med presentation och formulär.
 export function AuthView(props) {
-
-  // Pilen (upp eller ner) fungerar som punkt i listan
   function renderItemCB(item) {
     return (
       <li key={item.id}>
-        <button type="button" className="accountItem" onClick={() => props.onOpenVotingACB(item)}>
+        <button
+          type="button"
+          className="accountItem"
+          onClick={() => props.onOpenVotingACB(item)}
+        >
           {renderArrow(item.direction)}
           <span className="accountItemText">
             <span className="accountItemTitle">{item.title}</span>
             <span className="accountItemDetails">
-              {[item.beteckning, item.beteckning && item.punkt ? "förslagspunkt " + item.punkt : "", item.date].filter(Boolean).join(" · ")}
+              {[
+                item.beteckning,
+                item.beteckning && item.punkt
+                  ? "förslagspunkt " + item.punkt
+                  : "",
+                item.date
+              ].filter(Boolean).join(" · ")}
             </span>
           </span>
         </button>
@@ -24,18 +36,23 @@ export function AuthView(props) {
     );
   }
 
-  // En kolumn: antalet i en färgad ruta före rubriken, sedan listan med voteringar
   function renderColumn(direction, label, items, emptyText) {
     return (
       <section className={"accountColumn " + direction}>
         <h2 className="accountColumnTitle">
-          <span className="accountCount">{items ? items.length : "–"}</span>
+          <span className="accountCount">
+            {items ? items.length : "–"}
+          </span>
           {label}
         </h2>
-        {props.likesFailed ? <p className="accountMessage">Kunde inte hämta dina röster.</p>
-          : !items ? <p className="accountMessage">Hämtar…</p>
-          : items.length === 0 ? <p className="accountMessage">{emptyText}</p>
-          : <ul className="accountList">{items.map(renderItemCB)}</ul>}
+
+        {props.likesFailed
+          ? <p className="accountMessage">Kunde inte hämta dina röster.</p>
+          : !items
+            ? <p className="accountMessage">Hämtar…</p>
+            : items.length === 0
+              ? <p className="accountMessage">{emptyText}</p>
+              : <ul className="accountList">{items.map(renderItemCB)}</ul>}
       </section>
     );
   }
@@ -46,14 +63,28 @@ export function AuthView(props) {
         <header className="accountHeader">
           <h1>Mitt konto</h1>
           <p>Inloggad som {props.user.email}</p>
-          <button type="button" className="accountLink" onClick={props.onLogoutACB}>
+          <button
+            type="button"
+            className="accountLink"
+            onClick={props.onLogoutACB}
+          >
             Logga ut
           </button>
         </header>
 
         <div className="accountColumns">
-          {renderColumn("up", "Uppröstade", props.upVoted, "Du har inte röstat upp någon votering än.")}
-          {renderColumn("down", "Nedröstade", props.downVoted, "Du har inte röstat ner någon votering än.")}
+          {renderColumn(
+            "up",
+            "Uppröstade",
+            props.upVoted,
+            "Du har inte röstat upp någon votering än."
+          )}
+          {renderColumn(
+            "down",
+            "Nedröstade",
+            props.downVoted,
+            "Du har inte röstat ner någon votering än."
+          )}
         </div>
       </div>
     );
@@ -108,10 +139,30 @@ export function AuthView(props) {
             <p className="authError">{props.error}</p>
           )}
 
+          {!registering && (
+            <>
+              <div className="authDivider">
+                <span>eller</span>
+              </div>
+
+              <button
+                type="button"
+                className="googleLoginButton"
+                onClick={props.onGoogleLoginACB}
+                disabled={props.loading}
+              >
+                {props.loading
+                  ? "Vänta..."
+                  : "Fortsätt med Google"}
+              </button>
+            </>
+          )}
+
           <button
             type="button"
             className="accountLink"
             onClick={props.onSwitchModeACB}
+            disabled={props.loading}
           >
             {registering
               ? "Har du redan ett konto? Logga in"

@@ -1,5 +1,5 @@
 import { FieldValue } from "firebase-admin/firestore";
-import { db } from "../firestore.js";
+import { db } from "../firestoreAdminService.js";
 
 const LOCK_STALE_MS = 5 * 60 * 1000;   // a "pending" lock older than this is ignored
 
