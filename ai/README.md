@@ -1,84 +1,89 @@
-# AI usage – ParlaView (group Byte Me)
+# AI usage: ParlaView (group Byte Me)
 
-This folder documents how we used AI tools in the project.
+## Tools
 
-## Files in this folder
+| Who | Tool | Used for |
+|---|---|---|
+| Ebba | Claude Code (Claude Opus) in VS Code | Front end code and debugging |
+| Erik | ChatGPT | Reworking code, explanations, and some functions for the model |
+| Leo | Duck.ai (GPT-6 Luna) | Parsing the Riksdag's voting data |
+| Noa | Claude Code (Claude Opus 5.5 and 5.6) in the Claude desktop app and VS Code | The Firestore cache, saved user settings, and clean-up before submission |
 
-| File | What it is |
-|---|---|
-| `logs/ebba-prompts-early.md` | Ebba's first prompt log (prompts and short summaries of the answers), from the start of the project. It was in the repo root as `prompts.md` and is restored here from git history. |
-| `logs/leo-ai-help.md` | Leo's notes on a prompt and answer used for parsing Riksdagen's voting HTML. It was in `notes/ai-help.md`. |
-| `logs/noa-llm-plan.md` | Noa's plan for an LLM feature (AI summaries of votings via the Claude API). It was in `functions/llm/llm.md`. The feature was dropped and its code was removed. |
+The app itself does not use AI.
 
-We did not use any project-level AI configuration such as `CLAUDE.md`, `.claude/settings.json`, custom agents or rules files. The tools ran with their default settings, so there are no config files to commit.
+## Setup files
 
-## What AI tooling we used
+Noa gave Claude Code standing instructions. They were kept outside the repo during the project, and copies are in [`config/noa/`](config/noa/). The rest of us used our tools with default settings.
 
-- **Claude Code** (Anthropic, Claude Opus models), run in the VS Code extension. Ebba used it as a coding assistant for front end work. It read and edited files in the repo, ran `vite build`, and tested pages in headless Chrome.
-- **Duck.ai** (GPT model). Leo used it for help with data parsing (see `logs/leo-ai-help.md`).
-- **Claude API** (Haiku). This was only planned, not used: it would have generated voting summaries inside the app (see `logs/noa-llm-plan.md`). The app does not call any AI at runtime.
-- **ChatGPT**. Erik used this for to rework code, ask for explanations, and generate some functions for the model
+We also saved some notes from working with AI:
 
-<!-- TODO Erik / Noa / Leo: add any other tools you used (ChatGPT, Copilot, etc.). -->
+- [`logs/ebba-prompts-early.md`](logs/ebba-prompts-early.md): Ebba's prompts from the start of the project, with short summaries of the answers.
+- [`logs/leo-ai-help.md`](logs/leo-ai-help.md): the prompt and answer behind our voting parser.
 
 ## What we used AI for, and what we did without it
 
 ### Ebba (front end, UI/UX)
 
-**Done with AI help:**
-- Turning her own design sketches and screenshots into CSS and JSX: the party page layout, member cards, the voting map styling and the menu.
-- Debugging, for example a blank page caused by a missing import and a component rendering itself, `style.css` not being loaded, and API edge cases such as the speaker showing "[object Object]".
-- Features after the user consultation:
-  - member search, substitutes and sorting on the party page
-  - a login prompt for likes
-  - loading states when switching between votings
-  - the "1/6" counters
-  - clearer voting headings
-- Replacing our own calendar with the external component `react-day-picker`.
-- Splitting the large `style.css` into one file per part of the page (`styles/`).
+**With AI:**
+- Turning her own sketches and screenshots into JSX and CSS: the party page, member cards, voting map and menu.
+- Debugging, for example a blank page caused by a missing import and a component that rendered itself.
+- Changes after the user consultation: member search, substitutes and sorting on the party page, the login prompt for likes, loading states, the "1/6" counter and clearer voting headings.
+- Replacing our own calendar with `react-day-picker`.
+- Splitting `style.css` into one file per part of the page.
 
-**Done without AI:**
-- The visual design itself: layout, colours, logo and the idea of the seat-fan map.
-- Deciding which features to build and how the app should behave.
-- The user consultation and its interpretation.
-- Integration decisions with the rest of the group, and all commits and merges.
+**Without AI:**
+- The visual design: layout, colours, logo and the idea of showing votes as a seat map.
+- Deciding what to build, and running and interpreting the user consultation.
+- Integrating her work with the rest of the group's.
 
-### Erik (fullstack, MVPs)
+### Erik (full stack, MVPs)
 
-**Done with AI help:** (not only done through AI)
-- The Riksdag API: Retrieved information about members of parliament, political parties, constituencies, assignments, and votes.
-- Parliamentary Images: Connected profile pictures to members of parliament and investigated how to retrieve images of former members.
-- Voting Maps: Visualized how members vote and enabled users to click on a member to open their profile.
-- Member Profiles: Displayed information about current and former members, including party affiliation and political assignments.
-- Party Filtering: Filtered members by political party and ensured that only active members appear in the party view.
-- Calendar and Timeline: Developed the calendar functionality and solved layout issues involving pop-up windows and CSS.
-- Firebase and User Accounts: Implemented account registration, email verification, login, Google authentication, and logout.
-- Saved Votes: Added functionality for users to save and view their upvoted and downvoted parliamentary votes.
-- Technology and Debugging: Worked with React, MobX, React Router, Vite, and the installation of external packages.
+**With AI:** ChatGPT helped with parts of the following. It did not write all of it.
+- Fetching members, parties and votes from the Riksdag API, including portraits of former members.
+- The voting map, member profiles and party filter.
+- The calendar and timeline, including layout problems with pop-ups.
+- Accounts: registration, email verification, login and Google login.
+- The list of a user's upvoted and downvoted votings.
 
-**Done without AI:**
-- All foundational work on MVPs
-- Deciding which features to build and how the app should behave.
-- The user consultation and its interpretation.
-- Integration decisions with the rest of the group, and all commits and merges.
+**Without AI:**
+- The foundational work on the MVPs.
+- Deciding what to build, and running and interpreting the user consultation.
+- Integrating his work with the rest of the group's.
 
+> **TODO Erik:** say what ChatGPT actually did, with one or two examples, and which model you used.
 
-<!-- TODO Erik, Leo, Noa: describe your own use, e.g. model/API code, Firebase cache, auth, persistence. -->
+### Leo (API)
 
-## How we verified the AI output
+**With AI:**
+- A function that turns the Riksdag's voting HTML into a JavaScript object. Duck.ai wrote the first version, which became `parseHtmlToJson` in `src/products/utilitiesModel.js`.
 
-- **Running the app:** every change was tested by hand in the browser on the dev server (and later on the deployed Firebase site) before it was committed.
-- **Builds:** `npx vite build` was run after changes to catch import and syntax errors.
-- **Automated browser checks:** Claude Code used headless Chrome to take screenshots and read the DOM. Examples are confirming that the sort order on the party page starts with the right member, that a search returns the expected person, and that the calendar moves between months.
-- **Checking against the API:** when the AI made assumptions about the Riksdagen API, for example the speaker's role data or how substitutes are marked, we compared them with the real JSON responses.
-- **Checking against the course rules:** we checked the code against the course's architecture rules (MVP, with views that only take props and callbacks). One early AI suggestion would have put a presenter inside a view, and we did not follow it.
-- **Review:** we read the diff ourselves before committing. Group members' code was merged through pull requests on GitHub.
+> **TODO Leo:** add anything else you used AI for, and what you did without it.
 
-## What we learned about working with AI
+### Noa (persistence, API fetching and caching)
 
-- **Precise instructions work best.** Vague wording got misread. For example, "more opacity on the images" first made the images more faded when we meant less faded. Screenshots and concrete references ("like the headings on the account page") gave much better results.
-- **Small steps are easier to check.** One change at a time, tested in the browser, was easier to verify and roll back than large batches.
-- **The AI does not know the context unless you give it.** This includes the course rules (MVP, no logic in views) and the API's quirks. It also cannot see the app the way a user does, so a human still has to judge whether something looks and feels right.
-- **External problems can look like code bugs.** The Riksdagen API sometimes reset connections, which looked like a bug in our code. Knowing that saved time.
-- **You stay responsible for the code.** We still had to understand what was committed, especially when integrating with teammates' code, and keeping commits manual helped with that.
-- **AI speeds up the boring parts but not the decisions.** CSS tweaks, refactoring and boilerplate went fast. Design and user experience decisions were still ours.
+**With AI:**
+- The Firestore cache in `functions/`. Claude wrote the plan after interviewing Noa, then drafted the code one file at a time.
+- Reading votings and members from Firestore, and saving user settings.
+- Removing dead code, updating imports and checking the repo against the grading criteria.
+
+**Without AI:**
+- The idea of caching the Riksdag's data in our own database, and deciding what to build and what to leave out.
+- Running the deployments, setting up Firebase and managing Firebase/Firestore.
+- Integrating his work with the rest of the group's.
+
+More detail: [`noa-ai-disclosure.md`](noa-ai-disclosure.md).
+
+## How we verified the output
+
+- **In the browser:** we tried changes on the dev server, and later on the deployed site.
+- **Builds:** `vite build` caught broken imports and syntax errors.
+- **Automated checks (Ebba):** Claude Code opened pages in headless Chrome, for example to check that members were sorted correctly and that a search found the right person.
+- **Real API responses (Ebba):** when Claude made assumptions about the Riksdag API, such as how substitutes are marked, they were compared with the actual JSON.
+- **Emulators (Noa):** the cache and saved settings were tested in the Firebase emulators before they were deployed.
+
+## What we learned
+
+- **Be precise.** "More opacity on the images" made them more faded when we meant less. Screenshots and references like "the same as the headings on the account page" worked much better.
+- **AI only knows what you tell it.** It needed to be told the course's MVP rules and the quirks of the Riksdag API. It also can't judge whether something feels right to a user.
+- **Not every error is in the code.** The Riksdag API sometimes dropped connections, which looked like a bug in our app.
+- **It can be confidently wrong.** You have to understand what it says and does to catch it when it's off.
