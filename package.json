@@ -10,7 +10,7 @@
         "vite": "latest"
     },
     "dependencies": {
-        "firebase": "latest",
+        "firebase": "^13.5.1",
         "mobx": "latest",
         "mobx-react-lite": "latest",
         "react": "latest",

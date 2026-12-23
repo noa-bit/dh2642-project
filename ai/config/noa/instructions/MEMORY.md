@@ -1,0 +1,6 @@
+- [Ask before any change](ask-before-any-change.md) — always ask before making OR proposing changes; explain by default
+- [Project context](dh2642-project-context.md) — KTH DH2642 group project; old AI log notes/ai-help.md deleted, new location unknown
+- [Context files outside repo](context-files-outside-repo.md) — never put CLAUDE.md or similar in the repo; use this folder
+- [LLM summary pipeline](llm-summary-pipeline.md) — planned Haiku 5.5 summaries cached in Firebase, /llm/ folder; advice given
+- [Riksdagen cache spec](riksdagen-cache-spec.md) — Firestore cache of riksdagen API (votings first); spec in ../specs/, outside repo
+- [File suffix rule](dh2642-file-suffix-rule.md) — course requires Model/View/Presenter/Service/Persistence suffixes; 2026-12-20 final-submission audit
