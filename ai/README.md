@@ -56,8 +56,14 @@ We also saved some notes from working with AI:
 
 **With AI:**
 - A function that turns the Riksdag's voting HTML into a JavaScript object. Duck.ai wrote the first version, which became `parseHtmlToJson` in `src/products/utilitiesModel.js`.
+Documented in leo-ai-help.md
+- General AI chat usage to understand code written and new features I considered implementing. 
+- I used DuckAI for these things. 
 
-> **TODO Leo:** add anything else you used AI for, and what you did without it.
+**Without AI:**
+- Ideation. 
+- User testing. 
+- All code contributed by me was written by me after consulting the internet, ai or course material. 
 
 ### Noa (persistence, API fetching and caching)
 
